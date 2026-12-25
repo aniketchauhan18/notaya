@@ -53,6 +53,14 @@ delivers the `.tex` source and diagram files.
 | `examples/` | Sample diagram spec |
 | `evals/` | Trigger queries for testing |
 
+## Example gallery
+
+- `examples/cache.spec.json`: cache hit/miss flow, audited and verified.
+- Cycle layout: `cycleSpec` in `scripts/layouts.ts` for ring diagrams.
+- Tree layout: `treeSpec` in `scripts/layouts.ts` for taxonomy maps.
+
+Every gallery example must pass `scripts/verify.ts`.
+
 ## Contributing
 
 Open to all collaborations. See [CONTRIBUTING.md](CONTRIBUTING.md).
