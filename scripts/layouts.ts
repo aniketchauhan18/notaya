@@ -5,20 +5,39 @@ import type { Box, Connector, DiagramSpec } from "./diagrams.js";
 
 const FILLS = ["#a5d8ff", "#d0bfff", "#ffc9c9", "#ffec99", "#b2f2bb", "#99e9f2"];
 
+// Points on the facing edges of two boxes, so the segment between them
+// never crosses either box interior.
+function edgePoints(a: Box, b: Box) {
+  const ax = a.x + a.w / 2,
+    ay = a.y + a.h / 2,
+    bx = b.x + b.w / 2,
+    by = b.y + b.h / 2;
+  const dx = bx - ax,
+    dy = by - ay;
+  const t = (box: Box) =>
+    Math.min(dx !== 0 ? box.w / 2 / Math.abs(dx) : 1, dy !== 0 ? box.h / 2 / Math.abs(dy) : 1);
+  const ta = t(a),
+    tb = t(b);
+  return [
+    { x: Math.round(ax + dx * ta), y: Math.round(ay + dy * ta) },
+    { x: Math.round(bx - dx * tb), y: Math.round(by - dy * tb) },
+  ];
+}
+
 // Ring layout for cycles (Krebs, Calvin, life cycles). Connectors run
 // box to box along the ring; labels stay inside boxes.
 export function cycleSpec(title: string, labels: string[], alt?: string): DiagramSpec {
   const cx = 800,
-    cy = 520,
-    r = 300;
+    cy = 540,
+    r = 330;
   const boxes: Box[] = labels.map((label, i) => {
     const a = (i / labels.length) * Math.PI * 2 - Math.PI / 2;
     return {
       id: `n${i}`,
-      x: Math.round(cx + r * Math.cos(a) - 110),
-      y: Math.round(cy + r * Math.sin(a) - 50),
-      w: 220,
-      h: 100,
+      x: Math.round(cx + r * Math.cos(a) - 95),
+      y: Math.round(cy + r * Math.sin(a) - 42),
+      w: 190,
+      h: 84,
       fill: FILLS[i % FILLS.length],
       label,
     };
@@ -28,10 +47,7 @@ export function cycleSpec(title: string, labels: string[], alt?: string): Diagra
     return {
       from: b.id,
       to: next.id,
-      points: [
-        { x: b.x + b.w / 2, y: b.y + b.h / 2 },
-        { x: next.x + next.w / 2, y: next.y + next.h / 2 },
-      ],
+      points: edgePoints(b, next),
     };
   });
   return { title, alt, boxes, connectors };
