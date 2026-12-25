@@ -80,6 +80,16 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
   DB, queues, metrics), not abstract shapes.
 - Split diagrams over ~20 nodes. Labels never clipped, never on a border.
 
+## References
+- references/diagram-rules.md, references/diagram-spec.md: diagram system
+- references/typography.md: type scale and margins
+- references/code-blocks.md: Plan D code blocks
+- references/excalidraw.md: editable exports
+- references/fonts.md: font choices and fetching
+- references/profiles.md: document profiles
+- references/large-documents.md: long documents, BibTeX, index
+- references/troubleshooting.md: when builds fail
+
 ## Gotchas
 
 - resvg ignores `@font-face`; pass font files via `fontFiles` and
