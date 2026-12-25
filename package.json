@@ -9,7 +9,7 @@
     "doctor": "tsx scripts/doctor.ts",
     "build": "tsx scripts/build-pdf.ts",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"scripts/**/*.ts\" \"*.json\" \"examples/*.json\" \"evals/*.json\"",
+    "format": "prettier --write \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \"examples/*.json\"",
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
