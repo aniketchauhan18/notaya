@@ -51,7 +51,6 @@ delivers the `.tex` source and diagram files.
 | `references/` | Diagram rules, spec format, typography, troubleshooting |
 | `assets/` | LaTeX notes template |
 | `examples/` | Sample diagram spec |
-| `evals/` | Trigger queries for testing |
 
 ## Example gallery
 
