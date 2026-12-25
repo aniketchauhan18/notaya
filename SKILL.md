@@ -9,7 +9,7 @@ metadata:
 allowed-tools: Read Write Edit Bash(node:*) Bash(npx:*) Bash(pdflatex:*) Bash(tectonic:*) Bash(pdftoppm:*) Bash(pdfinfo:*) Bash(pdftotext:*)
 ---
 
-# Notaya — Excalidraw-Style LaTeX Notes PDF
+# Notaya, Excalidraw-Style LaTeX Notes PDF
 
 Notes + "aya". Produces a notes document (never call it a research
 paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
@@ -76,8 +76,8 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
 
 - resvg ignores `@font-face`; pass font files via `fontFiles` and
   `loadSystemFonts:false`. Variable fonts render at default weight.
-- sharp/librsvg silently falls back fonts for SVG text — do not use for labels.
-- `@excalidraw/excalidraw` export assumes browser/CDN fonts — emit `.excalidraw`
+- sharp/librsvg silently falls back fonts for SVG text, do not use for labels.
+- `@excalidraw/excalidraw` export assumes browser/CDN fonts, emit `.excalidraw`
   as sidecar only, render PNG yourself.
 - Escape LaTeX specials in prose and URLs; check `pdftotext` for `??`.
 - Feedback arrows through the middle and shared-lane overlaps are the two most
