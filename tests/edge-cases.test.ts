@@ -215,8 +215,29 @@ test("tree layout routes parent to children with elbows", () => {
 });
 
 test("missing Caveat font fails loudly instead of blank labels", () => {
-  assert.throws(
-    () => assertFontExists("/nonexistent/Caveat.ttf"),
-    /fetch-font\.ts/,
-  );
+  assert.throws(() => assertFontExists("/nonexistent/Caveat.ttf"), /fetch-font\.ts/);
+});
+
+import { toExcalidraw } from "../scripts/export-excalidraw.js";
+import { toMermaid } from "../scripts/export-mermaid.js";
+import { readFileSync } from "node:fs";
+
+test("excalidraw export keeps every box, arrow, and label", () => {
+  const spec = JSON.parse(readFileSync("examples/cache.spec.json", "utf8"));
+  const doc = toExcalidraw(spec) as { elements: Array<Record<string, unknown>> };
+  const arrows = doc.elements.filter((e) => e.type === "arrow");
+  assert.equal(arrows.length, spec.connectors.length);
+  for (const e of doc.elements) {
+    for (const k of ["id", "type", "x", "y", "width", "height"]) assert.ok(k in e, k);
+  }
+  const texts = doc.elements.filter((e) => e.type === "text").map((e) => e.text);
+  assert.ok(texts.some((t) => String(t).includes("Redis")));
+});
+
+test("mermaid export names every node and edge", () => {
+  const spec = JSON.parse(readFileSync("examples/cache.spec.json", "utf8"));
+  const mmd = toMermaid(spec);
+  assert.ok(mmd.startsWith("flowchart LR"));
+  for (const b of spec.boxes) assert.ok(mmd.includes(b.id), b.id);
+  assert.equal((mmd.match(/-->/g) ?? []).length, spec.connectors.length);
 });

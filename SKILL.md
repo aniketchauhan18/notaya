@@ -50,7 +50,10 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
    Read the log: errors, undefined references, overfull boxes, missing chars.
 6. Visual QA: `pdftoppm -png -r 90` title, contents, a diagram page, references;
    view them. Fix and recompile.
-7. Deliver PDF + `.tex` + diagrams together, with page count and what changed.
+7. Export editable sidecars: `scripts/export-excalidraw.ts <spec> <name>.excalidraw`
+   and, for docs, `scripts/export-mermaid.ts <spec> <name>.mmd`
+   (see references/excalidraw.md).
+8. Deliver PDF + `.tex` + diagrams + sidecars, with page count and what changed.
 
 ## Document spec (summary; details in references/typography.md)
 

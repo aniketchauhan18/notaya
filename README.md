@@ -29,6 +29,8 @@ Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
   full-width abstract, non-bold contents, letterspaced running header,
   centred figures, and no em dashes.
 - **Verification**: compile twice, check warnings, render pages, look at them.
+- **Editable exports**: every diagram also exports to native `.excalidraw`
+  (bound arrows, bound text) and Mermaid DSL, from the same audited spec.
 
 ## Quick start (without an agent)
 
@@ -91,6 +93,11 @@ Notaya stands on open-source shoulders. Thank you to:
 - Robert Bringhurst, *The Elements of Typographic Style*, and Matthew
   Butterick, *Practical Typography*, for measure, leading, and indentation.
 - [resvg](https://github.com/RazrFalcon/resvg) for fast SVG to PNG rendering.
+- [github/awesome-copilot](https://github.com/github/awesome-copilot)
+  excalidraw-diagram-generator and
+  [coleam00/excalidraw-diagram-skill](https://github.com/coleam00/excalidraw-diagram-skill)
+  for editable-output and multi-zoom ideas; [Eraser](https://eraser.io)
+  and [Mermaid](https://mermaid.js.org) for diagram-type coverage and DSL export.
 - The [Agent Skills](https://agentskills.io) format and the
   [skills CLI](https://github.com/vercel-labs/skills) for making skills
   installable with one command.
