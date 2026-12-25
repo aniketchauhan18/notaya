@@ -14,3 +14,5 @@ jobs:
       - run: npm test
       - run: npx tsx scripts/audit-lines.ts examples/cache.spec.json
       - run: npx tsx scripts/feedback-loop.ts examples/cache.spec.json
+      - run: npx tsx scripts/fetch-font.ts
+      - run: npx tsx scripts/diagrams.ts examples/cache.spec.json /tmp/cache.png
