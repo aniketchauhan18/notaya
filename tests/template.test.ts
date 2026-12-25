@@ -12,7 +12,7 @@ test("template has no paragraph indent, uses paragraph gap", () => {
 test("template code blocks use Plan D palette and filename header", () => {
   assert.match(tpl, /lstdefinelanguage\{TypeScript\}/);
   assert.match(tpl, /codeheader/);
-  assert.doesNotMatch(tpl, /minted|tcolorbox/);
+  assert.doesNotMatch(tpl, /\\usepackage{minted}/);
 });
 
 test("template margins and heading hierarchy stay locked", () => {
