@@ -1,5 +1,6 @@
 % Notaya notes template. Compile twice with pdflatex or tectonic
-% so the contents and references resolve.
+% so the contents and references resolve. Replace TITLE, SERIES,
+% AUTHOR, and the placeholder sections. No em dashes.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[left=2.2cm,right=2.2cm,top=2.2cm,bottom=2.8cm,headheight=14pt,headsep=0.7cm,footskip=1.1cm]{geometry}
@@ -18,764 +19,101 @@
 \usepackage{fancyhdr}
 \usepackage{caption}
 \usepackage{graphicx}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric,backgrounds}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
 \urlstyle{same}
+\usepackage{tocloft}
 
-\definecolor{accent}{HTML}{000000}
-\definecolor{accentlight}{HTML}{FFFFFF}
-\definecolor{rulegrey}{HTML}{000000}
+\hypersetup{pdftitle={TITLE}, pdfauthor={AUTHOR}, pdfsubject={SERIES}}
 
-\hypersetup{
-  pdftitle={Measuring Before Building: Requirements, Scale, and Estimation as the Foundation of System Design},
-  pdfauthor={Aniket},
-  pdfsubject={Week 1 HLD research paper}
-}
-
-\titleformat{\section}{\normalfont\large\bfseries\color{accent}}{\thesection}{0.9em}{}[\vspace{-0.35em}]
-\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.8em}{}
-\titlespacing*{\section}{0pt}{20pt}{7pt}
-\titlespacing*{\subsection}{0pt}{14pt}{5pt}
+% Heading hierarchy: section 13pt, subsection 12pt, subsubsection 11pt.
+\titleformat{\section}{\normalfont\fontsize{13}{16}\selectfont\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\small\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{26pt plus 4pt}{9pt}
+\titlespacing*{\subsection}{0pt}{18pt plus 3pt}{6pt}
 \setlist[itemize]{leftmargin=2.2em,labelsep=0.7em,itemsep=2pt,topsep=4pt,parsep=0pt,partopsep=0pt}
 \setlist[enumerate]{leftmargin=2.2em,labelsep=0.7em,itemsep=2pt,topsep=4pt,parsep=0pt,partopsep=0pt}
-\captionsetup{font={small,stretch=1.05},labelfont={bf,color=accent},labelsep=period,margin=0.6cm,skip=8pt}
+\captionsetup{font={small,stretch=1.05},labelfont={bf},labelsep=period,margin=0.6cm,skip=8pt}
 \renewcommand{\arraystretch}{1.15}
-\usepackage{indentfirst}
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{0pt}
 \linespread{1.18}
 \setlength{\emergencystretch}{2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\hyphenpenalty=500
+\frenchspacing
 \raggedbottom
 
+% Contents entries are never bold.
+\setlength{\cftbeforesecskip}{6pt}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsubsecfont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\normalfont}
+
+% Letterspaced uppercase running header over a full-width rule.
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{accent}Measuring Before Building}
-\fancyhead[R]{\small Week 1 \textperiodcentered{} HLD from First Principles}
+\fancyhead[L]{\small\lsstyle\MakeUppercase{TITLE}}
+\fancyhead[R]{\small\lsstyle\MakeUppercase{SERIES}}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\color{rulegrey}\hrule width\headwidth height\headrulewidth}
 
+% Abstract spans the full text width, aligned with body pages.
+\renewenvironment{abstract}
+  {\begin{center}\bfseries\fontsize{13}{16}\selectfont Abstract\end{center}\vspace{6pt}\noindent\ignorespaces}
+  {\par\vspace{12pt}}
 
 \newtcolorbox{keyidea}{
-  colback=accentlight, colframe=accent, boxrule=0.6pt, arc=0mm,
+  colback=white, colframe=black, boxrule=0.6pt, arc=0mm,
   left=3mm, right=3mm, top=2mm, bottom=2mm, before skip=8pt, after skip=8pt}
-\newtcolorbox{exercise}{
-  colback=white, colframe=rulegrey, boxrule=0.6pt, arc=0mm,
-  left=3mm, right=3mm, top=2mm, bottom=2mm, before skip=8pt, after skip=8pt,
-  title={\small\bfseries Exercise}, coltitle=accent,
-  fonttitle=\small, colbacktitle=accentlight}
-
-\tikzset{
-  box/.style={draw=black, fill=white, rectangle, minimum width=2.35cm, minimum height=0.85cm, align=center, font=\small},
-  widebox/.style={box, minimum width=3.1cm},
-  arrow/.style={-Latex, draw=black, thick},
-  label/.style={font=\small, align=center},
-  actor/.style={draw=black, fill=white, ellipse, minimum width=2.2cm, minimum height=0.85cm, align=center, font=\small},
-  store/.style={draw=black, fill=white, cylinder, shape border rotate=90, aspect=0.35, minimum width=2.2cm, minimum height=0.95cm, align=center, font=\small},
-  decision/.style={draw=black, fill=white, diamond, aspect=1.8, minimum width=2.6cm, minimum height=1.1cm, align=center, font=\small},
-  boundary/.style={draw=black, dashed, inner sep=0.35cm},
-  note/.style={font=\footnotesize\upshape, align=center}
-}
-% Latin Modern (same family as screenshot), upright only: no italics anywhere
-\renewcommand{\itshape}{\upshape}
-\renewcommand{\slshape}{\upshape}
-\renewcommand{\emph}[1]{\textup{#1}}
-\DeclareMathAlphabet{\mathnormal}{OT1}{lmr}{m}{n}
-\newcommand{\qps}{\ensuremath{\mathrm{QPS}}}
 
 \begin{document}
 
 \begin{titlepage}
 \thispagestyle{empty}
+\vspace*{\fill}
 \begin{center}
-\vspace*{2.6cm}
-{\LARGE\bfseries Measuring Before Building\par}
-\vspace{0.3cm}
-{\large Requirements, Scale, and Estimation as the Foundation of System Design\par}
-\vspace{1.1cm}
-{HLD Mastery Programme \textperiodcentered{} 24 December 2026\par}
-\vfill
-\begin{minipage}{0.82\textwidth}
-\centering\small\upshape If a designer cannot state the load, the latency distribution, the
-failure budget, and the dominant bottleneck in numbers, the design is not yet
-a design. It is a guess.
-\end{minipage}
-\vspace{1.2cm}
+{\fontsize{28}{34}\selectfont\bfseries TITLE\par}
+\vspace{14pt}
+{\large SERIES\par}
+\vspace{28pt}
+{\normalsize AUTHOR\par}
 \end{center}
+\vspace*{\fill}
 \end{titlepage}
 
 \begin{abstract}
-\noindent High-level design (HLD) is often taught as a catalogue of components:
-load balancers, caches, queues, and databases. This paper argues the opposite
-order. Architecture is a consequence of constraints, and constraints must be
-measured before components are chosen. Week~1 therefore studies requirements,
-scope, traffic, latency, throughput, tail behaviour, availability,
-service-level objectives, back-of-the-envelope estimation, and cost. Using
-Playfolio, a platform for gamers, and an enterprise resource planning (ERP)
-system as running examples, the paper derives the core quantities of HLD from
-first principles, presents worked estimates, and ends with a project gate: an
-estimation calculator and a load-test report. The central claim is simple: if
-a designer cannot state the load, the latency distribution, the failure
-budget, and the dominant bottleneck in numbers, the design is not yet a
-design. It is a guess.
-
-\vspace{4pt}
-\noindent\textbf{Keywords:} system design; requirements; estimation; latency;
-throughput; tail latency; availability; SLO; error budget; unit economics
+Write the abstract here. State what these notes cover, the order of
+ideas, and what the reader will be able to do afterwards.
 \end{abstract}
-
 \newpage
-\setcounter{tocdepth}{1}
+
 \tableofcontents
 \newpage
 
-\section{Introduction: components are answers, constraints are questions}
+\section{First section}
+First paragraph after a heading is not indented. Subsequent paragraphs
+use a 1.2em indent with no vertical space between them.
 
-Every system transforms inputs into outputs under constraints. A profile page,
-an invoice, a search result, and a payment confirmation are transformations.
-Speed, scale, correctness, durability, security, and cost are constraints.
-Beginners reverse this relationship: they memorise components and then search
-for places to insert them. Experienced designers begin with the constraint
-that would break the simplest possible system, and add a component only when
-a measured limit demands it. That discipline is the subject of this week.
-
-No database technology is selected here, and no queue is justified yet.
-Instead, the paper builds the measurement language that later weeks will use:
-functional and non-functional requirements, scope and assumptions, daily
-active users (DAU) and queries per second (QPS), latency and throughput,
-percentiles, availability, service-level indicators and objectives,
-estimation, and cost. Each topic follows the same method: state the first
-principle, derive the quantity, test it on an example, and name the failure
-mode when it is ignored.
+\begin{figure}[htbp]
+\centering
+% \includegraphics[width=\textwidth]{figures/example.png}
+\caption{Describe what the diagram proves, not only what it shows.}
+\label{fig:example}
+\end{figure}
 
 \begin{keyidea}
-\textbf{Week outcome.} Given any product idea, you can clarify requirements,
-estimate traffic, storage, and bandwidth, set latency and availability
-targets, identify the dominant bottleneck, and defend the first architecture
-decisions with numbers. The week ends with a project gate (Section~10): build
-an HLD estimation calculator and a load-test report before moving to Week~2.
+\textbf{Key idea.} One sentence the reader should remember.
 \end{keyidea}
-
-The study order mirrors the derivation order. Day~1 covers requirements and
-scope; Day~2 traffic; Day~3 latency, throughput, and resources; Day~4
-percentiles and tail latency; Day~5 availability and service levels; Day~6
-estimation and cost; Day~7 the project build and review. For each topic, read
-the first-principles definition, write it in your own words, and solve the
-exercise without looking at the answer key in Appendix~A.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-excalidraw-design-order.png}
-\caption{Design order in Week 1: constraints are measured first; components are chosen only after the bottleneck is known.}
-\label{fig:design-order}
-\end{figure}
-
-\section{Functional vs.\ non-functional requirements}
-
-\subsection{First principle}
-A system transforms inputs into outputs under constraints. Functional
-requirements define the transformation: what the system must do.
-Non-functional requirements (NFRs) define the constraints: how fast, how
-reliably, how safely, at what scale, and at what cost it must do it.
-
-\subsection{Functional requirements}
-A \textbf{functional requirement} is a specific behaviour or capability the
-system must provide. For Playfolio: create a gamer profile; add games, ranks,
-achievements, and proof; follow players; endorse skills; search players by
-game, rank, role, college, city, and language; set a ``Looking for Team''
-status. For an ERP: create invoices, track inventory, record payments,
-generate GST reports, and manage users and roles. If a functional requirement
-is missing, the feature does not exist.
-
-\subsection{Non-functional requirements}
-A \textbf{non-functional requirement} is a quality or constraint under which
-functional behaviour must work. The main categories are scale (DAU, QPS, data
-volume, growth), latency (p50/p95/p99 response time), throughput (requests,
-messages, or megabytes per second), availability (uptime target and downtime
-budget), consistency (how stale data may be, and what must never be wrong),
-durability (data-loss tolerance, backup and recovery), security and privacy
-(authentication, authorisation, encryption, audit, tenant isolation), cost
-(infrastructure budget, free-tier limits, unit economics), operability
-(monitoring, deployment, rollback, incident response), and compliance and
-retention (legal retention, deletion, export). If an NFR is missed, the
-feature exists but fails in production.
-
-\subsection{Why it matters}
-Functional requirements decide features and components; NFRs decide
-architecture. The same feature under different NFRs is a different system:
-chat for 100 students may need only a simple API and database, whereas chat
-for 100M users, global and low-latency with offline delivery, needs
-WebSockets, queues, sharding, presence, push notifications, caching, and a
-multi-region design. In HLD interviews, therefore, spend the first minutes
-clarifying: Who are the users? What are the core actions? What scale (DAU,
-QPS, data size, geography)? Read-heavy or write-heavy? What latency and
-availability targets? What may be stale and what must be exact? What
-retention, security, and cost constraints apply?
-
-\begin{exercise}
-Classify for Playfolio: (1) a user can upload achievement proof; (2) profile
-page p95 latency below 300\,ms; (3) search supports 1M DAU; (4) only the
-profile owner can edit achievements; (5) a user can endorse another player.
-\end{exercise}
-
-\section{Users, use cases, scope, and assumptions}
-
-\subsection{First principle}
-Every design is finite. Scope defines what is inside the system boundary,
-what is outside, who uses it, and which assumptions make the design valid.
-Without scope, every design becomes infinite: chat, payments, analytics, AI,
-admin, abuse handling, global scale, offline mode, and compliance all at
-once. Good engineers cut scope explicitly.
-
-\subsection{What to define}
-Five things must be stated before designing: \textup{primary users}
-(consumers, businesses, admins, internal teams, developers); \textup{core use
-cases} (the top three to five actions that create value); \textup{out of
-scope} (features deliberately not built now); \textup{assumptions} (DAU,
-geography, device, traffic pattern, data size, consistency tolerance); and
-\textup{constraints} (budget, team size, deadline, free tier, existing stack).
-
-\subsection{Example: Playfolio MVP scope}
-In scope: profile, games and ranks, achievements with proof, follow, endorse,
-search, and ``Looking for Team''. Out of scope for the MVP: full chat, video
-calling, tournament hosting, payments, and a coaching marketplace.
-Assumptions: the initial wedge is Indian college and community gamers; proof
-is manual first, with API verification later; the free Cloudflare stack is
-used initially. Each assumption is a load-bearing claim: if it changes, the
-architecture must be revisited.
-
-\begin{exercise}
-Write the scope for an ERP MVP in ten lines: users, core use cases, out of
-scope, assumptions, and constraints.
-\end{exercise}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-excalidraw-system-context.png}
-\caption{Scope as a system-context diagram: users, MVP boundary, data stores, and external systems that are deliberately deferred.}
-\label{fig:scope}
-\end{figure}
-
-\section{DAU/MAU, QPS/RPS, read/write ratio, peak vs.\ average}
-
-\subsection{First-principles definitions}
-\textbf{DAU} (daily active users) measures the daily demand base.
-\textbf{MAU} (monthly active users) measures reach, not daily load.
-\textbf{QPS/RPS} (queries or requests per second) measures instantaneous load
-on the system. The \textbf{read/write ratio} is the proportion of reads to
-writes; it decides caching, replicas, indexing, and storage design.
-\textbf{Average traffic} spreads total load evenly over time;
-\textbf{peak traffic} is the maximum load during busy periods. Systems must
-survive peaks, not averages.
-
-\subsection{Formulas}
-\begin{align}
-\text{Requests/day} &= \text{DAU} \times \text{actions per user per day} \\
-\text{Average \qps} &= \frac{\text{requests/day}}{86{,}400} \\
-\text{Peak \qps} &= \text{average \qps} \times \text{peak factor} \\
-\text{Read \qps} &= \text{total \qps} \times \text{read fraction}, \qquad
-\text{Write \qps} = \text{total \qps} \times \text{write fraction}
-\end{align}
-The peak factor depends on the product: roughly $2$--$3\times$ for a global
-consumer app, $3$--$5\times$ for an India-only consumer app, $10$--$100\times$
-for college, event, or ticketing spikes. For batch and business systems the
-peak may be month-end, salary day, or the GST filing date.
-
-\subsection{Worked example}
-Consider 100M DAU, each reading 20 posts/day and writing 1 post/day. Reads
-are 2B/day and writes 100M/day, so average read QPS is
-$2{,}000{,}000{,}000 / 86{,}400 \approx 23{,}148$ and average write QPS is
-$100{,}000{,}000 / 86{,}400 \approx 1{,}157$. With a $3\times$ peak factor,
-reads reach $\approx 69{,}444$ QPS and writes $\approx 3{,}472$ QPS; the
-read/write ratio is $20{:}1$. Interpretation: read scaling dominates, so
-caching, read replicas, CDN, precomputation, and the feed fan-out strategy
-matter more than write throughput initially.
-
-Common failure modes: designing for the average and failing at peak;
-ignoring hot users, tenants, or keys; counting page views but forgetting the
-API calls per page; and forgetting retries, bots, health checks, and
-background jobs.
-
-\begin{exercise}
-Playfolio at 1M DAU: each user views 30 profiles/day, searches 5 times/day,
-updates their profile once a week, and uploads 0.1 proof images/day.
-Estimate average and peak QPS for reads, searches, writes, and uploads,
-assuming a $4\times$ peak factor.
-\end{exercise}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-excalidraw-traffic.png}
-\caption{Traffic estimation flow with a worked Playfolio example: DAU becomes actions, average QPS, peak QPS, and finally read/write design load.}
-\label{fig:traffic-flow}
-\end{figure}
-
-\section{Latency, throughput, bandwidth, storage, memory, connections}
-
-\subsection{Latency and throughput}
-\textbf{Latency} is the time one operation takes to complete; user-perceived
-latency includes network, queueing, processing, database, cache, downstream
-calls, and rendering. Distance and queueing create latency: even perfect code
-cannot beat the speed of light, disk I/O, or waiting behind other requests.
-\textbf{Throughput} is how much work the system completes per unit time:
-requests, messages, or megabytes per second, or transactions per second. A
-system can have high throughput and poor latency if many requests are
-processed in parallel but each waits in queues~\cite{bytebytego-latency}.
-
-\subsection{Bandwidth, storage, memory}
-\textbf{Bandwidth} is data-transfer capacity per unit time; required
-bandwidth is $\qps \times \text{payload size}$, and egress bandwidth often
-decides CDN and media architecture. \textbf{Storage} is data retained over
-time:
-\begin{equation}
-\text{Storage} = \text{records} \times \text{size/record} \times \text{retention}
-\times \text{replication factor} \times \text{index overhead},
-\end{equation}
-including backups, logs, media, indexes, and deleted-but-retained data.
-\textbf{Memory} is fast but limited and expensive; cache memory is roughly
-$\text{hot keys} \times \text{average value size} \times \text{overhead}$.
-If the working set fits in memory, latency drops dramatically; if not, cache
-hit ratio and eviction policy matter.
-
-\subsection{Connections and Little's Law}
-Connections are stateful resources: WebSockets, long polling, database
-connections, and TCP connections consume memory, file descriptors, and
-load-balancer capacity. Concurrency follows \textbf{Little's Law}:
-\begin{equation}
-\text{Concurrency} = \text{throughput} \times \text{latency}.
-\end{equation}
-For example, $1{,}000$ req/sec at $0.2$ sec latency means $200$ requests in
-flight. Table~\ref{tab:latency} lists latency orders of magnitude worth
-memorising for estimation~\cite{bytebytego-numbers}.
-
-\begin{table}[htbp]
-\centering
-\caption{Latency orders of magnitude (approximate, for estimation).}
-\label{tab:latency}
-\begin{tabularx}{0.92\textwidth}{@{}Xr@{}}
-\toprule
-Operation & Typical latency \\
-\midrule
-L1 cache access & $\sim$1\,ns \\
-RAM access & $\sim$100\,ns \\
-SSD random read & $\sim$100\,$\mu$s \\
-Same-datacentre network round trip & $\sim$0.5\,ms \\
-Database query (indexed, healthy) & $\sim$1--10\,ms \\
-Cross-region network & tens to hundreds of ms \\
-Human perception & $\sim$100\,ms feels instant; 1\,sec feels slow \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{exercise}
-A video app has 10M DAU; each user watches 20 videos/day at an average
-bitrate of 2\,Mbps for 60 seconds per video. Estimate daily egress data and
-average bandwidth, then peak bandwidth at a $4\times$ peak factor.
-\end{exercise}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-excalidraw-request-path.png}
-\caption{Request path for a profile page. Each hop adds latency; queues appear when arrival rate approaches service capacity.}
-\label{fig:request-path}
-\end{figure}
-
-\section{Percentiles, p50/p95/p99, and tail latency}
-
-\subsection{First principle}
-Latency is a distribution, not a single number. Percentiles describe where a
-request sits in that distribution: p50 is the median (half of requests are
-faster), p95 means 95\% of requests are faster and 5\% slower, p99 leaves 1\%
-slower, and p99.9 isolates the slowest 0.1\%, which often matters at large
-scale. Average latency hides pain: if most requests take 50\,ms but 1\% take
-5 seconds, the average may look acceptable while many users suffer.
-
-\subsection{Why the tail dominates at scale}
-At scale, rare events become common. If a user makes 100 requests and each
-has a 1\% chance of being slow, the probability that at least one is slow is
-\begin{equation}
-1 - 0.99^{100} \approx 63\%.
-\end{equation}
-Fan-out makes this worse: one page may call profile, feed, search,
-notifications, recommendations, and ads services, and the page is as slow as
-the slowest required dependency~\cite{dean-tail}. Causes of tail latency
-include queueing under load, garbage-collection pauses, disk and network
-variability, hot partitions and keys, lock contention, retries, cold caches,
-noisy neighbours, large payloads, and slow downstream dependencies.
-Mitigations: set timeouts, use hedged requests carefully, cache hot data,
-precompute expensive results, shed load before queues explode, isolate slow
-dependencies with bulkheads and circuit breakers, and measure p95/p99 by
-endpoint, region, device, and user segment.
-
-\begin{exercise}
-An API has p50 $= 80$\,ms, p95 $= 400$\,ms, p99 $= 2$\,sec. At 50{,}000 QPS,
-how many requests per second are slower than p95? Slower than p99? Why does
-the business care?
-\end{exercise}
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-excalidraw-tail-latency.png}
-\caption{Latency is a distribution. Percentiles expose the slow tail that averages hide.}
-\label{fig:tail-latency}
-\end{figure}
-
-\section{Availability and downtime budgets}
-
-\subsection{First principle}
-Availability is the proportion of time, or of requests, for which the system
-successfully serves users within an acceptable definition of success:
-\begin{equation}
-\text{Availability} = \frac{\text{successful requests}}{\text{total valid requests}}
-\quad\text{or}\quad \frac{\text{uptime}}{\text{total time}}.
-\end{equation}
-Table~\ref{tab:nines} converts the ``nines'' into downtime budgets. Each
-extra nine is much more expensive: higher availability requires redundancy,
-automation, testing, multi-AZ/region design, careful deployments, and
-operational maturity.
-
-\begin{table}[htbp]
-\centering
-\caption{Availability nines and approximate allowed downtime per month.}
-\label{tab:nines}
-\begin{tabularx}{0.92\textwidth}{@{}Xr@{}}
-\toprule
-Availability target & Downtime allowed \\
-\midrule
-99\% & 7.2 hours/month \\
-99.9\% & 43.2 minutes/month \\
-99.95\% & 21.6 minutes/month \\
-99.99\% & 4.32 minutes/month \\
-99.999\% & 25.9 seconds/month \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Why 100\% is usually wrong}
-Users connect through phones, ISPs, browsers, and networks that are not 100\%
-reliable. Chasing 100\% can slow feature development and increase cost
-without proportional user benefit. The correct target depends on harm: a
-social feed may need only 99.9\%; payments, ERP invoices, and hospital
-systems need higher reliability and correctness; an internal dashboard can
-accept lower availability. Availability must also be distinguished from its
-neighbours: \textup{availability} asks whether users can access the system
-now, \textup{durability} whether acknowledged data survives failures, and
-\textup{consistency} whether users see correct, up-to-date data. A system can
-be available but stale, durable but temporarily unavailable, or consistent
-but slow.
-
-\begin{exercise}
-Calculate the monthly downtime budget for 99\%, 99.9\%, and 99.99\%. Then
-decide targets for Playfolio profile pages, Playfolio search, ERP invoice
-creation, and payment confirmation, and justify each.
-\end{exercise}
-
-\section{SLA, SLO, SLI, and error budget}
-
-\subsection{Definitions}
-An \textbf{SLI} (service level indicator) is a measured quantity, such as
-the successful-request ratio or p95 latency. An \textbf{SLO} (service level
-objective) is a target for an SLI over a window, such as 99.9\% successful
-requests over 30 days. An \textbf{SLA} (service level agreement) is a
-contractual promise with consequences if missed. The \textbf{error budget}
-is the allowed failure, $1 - \text{SLO}$: the amount of unreliability the
-team may spend on releases, experiments, and incidents~\cite{google-sre,google-sre-workbook,google-slo}.
-
-\subsection{First principle}
-Reliability is a resource. Error budgets turn reliability into an engineering
-and product decision instead of an argument: if error budget remains, ship
-features; if the budget is exhausted, freeze risky changes and invest in
-reliability.
-
-\subsection{Good SLIs and alerting}
-Measure user experience, not only server health: successful profile page
-loads over total attempts; search requests returning within 500\,ms over
-total search requests; invoice creation success ratio; payment confirmation
-correctness and latency. CPU utilisation alone is a bad SLI: CPU can be high
-while users are fine, or low while users are failing. Alert on symptoms and
-burn rate, not every cause: page humans when users are harmed or the error
-budget is burning too fast, and create tickets for slower degradation.
-
-\begin{exercise}
-Define the SLI, SLO, SLA, and error budget for Playfolio search and for ERP
-invoice creation.
-\end{exercise}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-excalidraw-error-budget.png}
-\caption{Error-budget decision flow: measured user experience is compared with the SLO to decide whether to ship or stabilise.}
-\label{fig:error-budget}
-\end{figure}
-
-\section{Back-of-the-envelope estimation}
-
-\subsection{First principle}
-Estimation is approximate quantitative reasoning used to choose architecture
-before building. The goal is the correct order of magnitude and bottleneck
-identification, not exact prediction.
-
-\subsection{Estimation workflow}
-\begin{enumerate}
-\item State assumptions.
-\item Estimate users and actions.
-\item Convert daily actions to average QPS.
-\item Apply the peak factor.
-\item Split reads and writes.
-\item Estimate payload size and bandwidth.
-\item Estimate storage per day and per year.
-\item Estimate cache memory for hot data.
-\item Estimate connections and concurrency.
-\item Identify the dominant bottleneck: reads, writes, storage, bandwidth,
-fan-out, consistency, cost, or operations.
-\item State what would change the design at $10\times$ scale.
-\end{enumerate}
-
-\subsection{Core formulas}
-{\small
-\begin{align}
-\qps &= \frac{\text{requests/day}}{86{,}400}, &
-\text{Peak \qps} &= \text{average \qps} \times \text{peak factor} \\
-\text{Bandwidth} &= \qps \times \text{payload size}, &
-\text{Storage/day} &= \text{writes/day} \times \text{record size} \\
-\text{Storage/year} &= \text{storage/day} \times 365 \times \text{repl.\ factor}, &
-\text{Concurrency} &= \text{throughput} \times \text{latency} \\
-\text{Origin \qps} &= \text{read \qps} \times (1 - \text{cache hit ratio}), &
-\text{Downtime budget} &= (1 - \text{availability}) \times \text{period}
-\end{align}
-}
-
-\subsection{Worked example: URL shortener}
-Assumptions: 100M new URLs/month, 10B redirects/month, 500-byte URL records,
-5-year retention, replication factor 3, peak factor $3\times$.
-
-\textbf{Writes.} $100\text{M}/30 \approx 3.33$M writes/day, so average write
-QPS $\approx 3.33\text{M}/86{,}400 \approx 39$ and peak write QPS $\approx
-116$.
-
-\textbf{Reads.} $10\text{B}/30 \approx 333$M redirects/day, so average read
-QPS $\approx 333\text{M}/86{,}400 \approx 3{,}858$ and peak read QPS
-$\approx 11{,}574$.
-
-\textbf{Storage.} Records in 5 years: $100\text{M} \times 12 \times 5 = 6$B.
-Raw storage is $6\text{B} \times 500$ bytes $= 3$\,TB; with replication
-factor 3, $9$\,TB before indexes and backups.
-
-Interpretation: reads dominate writes by about $100{:}1$. Cache hot URLs, use
-CDN or edge redirects where possible, index the short-code lookup, and
-protect against hot links. Common estimation mistakes include using MAU
-instead of DAU for QPS, forgetting the peak factor, payload size, and media,
-ignoring indexes, replication, backups, and logs, assuming all users act
-evenly across the day, ignoring fan-out (one user action creating many
-internal operations), and giving exact-looking numbers from rough
-assumptions~\cite{system-design-primer}.
-
-\begin{exercise}
-Estimate each in under ten minutes: (1) a chat app with 50M DAU, 40
-messages/user/day, 200-byte messages, media in 5\% of messages averaging
-200\,KB; (2) an Instagram-like app with 100M DAU, 2 uploads/user/week,
-2\,MB images, 50 image views/user/day; (3) an ERP with 10{,}000 companies,
-50 users/company, 200 invoices/company/day, 5\,KB invoice records, 8-year
-retention; (4) Playfolio at 1M DAU, 30 profile views and 5 searches per
-user/day, 0.1 proof uploads/user/day, 500\,KB proof images.
-\end{exercise}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-excalidraw-estimation-loop2.png}
-\caption{Estimation loop: assumptions produce traffic, data, and memory estimates; the bottleneck decides the first design choice.}
-\label{fig:estimation-loop}
-\end{figure}
-
-\section{Cost estimation and unit economics}
-
-\subsection{First principle}
-Every architecture consumes resources that someone pays for: compute,
-storage, bandwidth, requests, database operations, logs, backups, and human
-operations. Cost estimation connects technical design to business viability.
-
-\subsection{Cost drivers and unit economics}
-The drivers are compute (CPU/memory time, containers, functions, edge
-requests), storage (GB-month, object and database storage, backups), network
-(egress bandwidth, cross-region traffic, CDN delivery), requests and
-operations (API calls, database reads/writes, queue operations),
-observability (logs, metrics, traces, retention), and human cost (on-call,
-maintenance, migrations, support). Useful unit-economics ratios are cost
-per DAU/month, cost per 1{,}000 requests, cost per GB stored or delivered,
-cost per transaction, order, or invoice, and gross margin after
-infrastructure cost.
-
-Design implications follow directly. A CDN reduces origin bandwidth but adds
-CDN cost. A cache reduces database load but adds memory cost and invalidation
-complexity. Logs help debugging but can become a major cost. Multi-region
-improves availability and latency but multiplies cost and complexity. Free
-tiers are useful for an MVP but have hard limits; know which limit breaks
-first.
-
-\begin{exercise}
-Estimate monthly cost drivers for Playfolio at 10k, 100k, and 1M DAU.
-Identify which cost grows fastest: compute, storage, bandwidth, database
-operations, or logs.
-\end{exercise}
-
-\section{Week 1 project gate: estimation calculator and load-test report}
-
-Maximum learning happens by building, so the week ends with a project, and
-Week~2 does not begin until it passes.
-
-\subsection{Part A: estimation calculator}
-Build a script, spreadsheet, or simple web page with inputs: DAU;
-reads, writes, searches, and uploads per user per day; payload sizes; record
-size; retention; replication factor; peak factor; latency and availability
-targets; and a cache-hit-ratio assumption. Outputs: average and peak read
-and write QPS, read/write ratio, average and peak bandwidth, storage per day
-and per year, cache-memory estimate for hot data, origin QPS after cache,
-monthly downtime budget, the dominant bottleneck, and what breaks first at
-$10\times$ scale. Test it on four cases: the URL shortener, Playfolio at 1M
-DAU, an ERP for 10{,}000 companies, and a chat app at 50M DAU.
-
-\subsection{Part B: load-test report}
-Create a tiny HTTP endpoint that returns JSON and optionally simulates
-database delay. Measure throughput (requests/sec), latency (p50, p95, p99),
-error rate, CPU and memory, in-flight concurrency via Little's Law, behaviour
-when downstream delay increases, and behaviour when the request rate exceeds
-capacity. Tools such as k6, wrk, Apache Bench, or hey all work; the tool
-matters less than the report. The report itself has eight parts: requirements
-and assumptions, estimation table, architecture sketch, load-test setup,
-results table or graph, bottleneck found, what you would change next, and
-what you learned.
-
-\begin{keyidea}
-\textbf{Pass condition.} You pass Week~1 when you can estimate Playfolio at
-1M DAU, run a basic load test, explain p95/p99 latency, calculate a downtime
-budget, and defend which resource breaks first.
-\end{keyidea}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-excalidraw-project-gate.png}
-\caption{Week 1 project gate as a feedback loop: estimate, load-test, measure, compare, and revise until the model explains reality.}
-\label{fig:project-gate}
-\end{figure}
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-software-load-test.png}
-\caption{Load-test software architecture: a load generator drives traffic through a load balancer to API servers and the database, while metrics capture QPS, percentiles, and errors.}
-\label{fig:anatomy-rig}
-\end{figure}
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-software-estimation-calculator.png}
-\caption{Estimation calculator software design: inputs feed an estimation engine that outputs peak QPS, storage, bandwidth, cost, and a bottleneck report.}
-\label{fig:excalidraw-estimation}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/fig-software-cache.png}
-\caption{Cache-aside software architecture for hot profiles: client, CDN, API service, Redis cache with TTL, and PostgreSQL as source of truth.}
-\label{fig:anatomy-cache}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/fig-software-observability.png}
-\caption{Observability pipeline for SLI/SLO measurement: API servers emit logs and metrics through a collector into time-series and log stores feeding dashboards and alerts.}
-\label{fig:anatomy-estimation}
-\end{figure}
-
-\section{Conclusion}
-
-Week~1 deliberately built no system. It built the instruments: requirements
-that separate behaviour from constraint, scope that keeps design finite,
-traffic arithmetic that turns users into load, latency distributions that
-expose the tail, availability budgets that price reliability, service levels
-that turn reliability into a spendable resource, estimation that finds the
-bottleneck before code does, and cost reasoning that keeps architecture
-honest about who pays. Every later component --- cache, queue, replica,
-shard --- is an answer to a number derived here. The rule for the weeks ahead
-follows directly: if a concept cannot be explained simply, with numbers, it
-is not known yet.
-
-\appendix
-\section{Answer key}
-
-\subsection*{Topic 1: classification}
-(1) Functional: a user capability. (2) Non-functional: a latency constraint.
-(3) Non-functional: a scale constraint. (4) Non-functional: a security and
-authorisation constraint, although it also affects feature behaviour.
-(5) Functional: a user capability.
-
-\subsection*{Topic 3: Playfolio traffic}
-With 1M DAU and a $4\times$ peak factor: profile views are 30M/day, average
-$\approx 347$ QPS, peak $\approx 1{,}389$ QPS. Searches are 5M/day, average
-$\approx 58$ QPS, peak $\approx 231$ QPS. Profile updates are
-$1\text{M}/7 \approx 142{,}857$/day, average $\approx 1.65$ QPS, peak
-$\approx 6.6$ QPS. Uploads are 100{,}000/day, average $\approx 1.16$ QPS,
-peak $\approx 4.63$ QPS. Interpretation: reads and search dominate; uploads
-are low-QPS but may dominate bandwidth and storage if images are large.
-
-\subsection*{Topic 4: video bandwidth}
-$10\text{M DAU} \times 20$ videos $\times 60$ sec $\times 2$\,Mbps gives
-12B streamed seconds/day and $12\text{B} \times 2$\,Mb $= 24$B\,Mb $\approx
-3$\,PB/day (decimal approximation). Average bandwidth is
-$3\,\text{PB/day} / 86{,}400 \approx 34.7$\,GB/sec $\approx 278$\,Gbps; peak
-at $4\times$ is $\approx 1.11$\,Tbps. Interpretation: media systems are
-bandwidth and CDN problems before they are database problems.
-
-\subsection*{Topic 5: percentiles}
-At 50{,}000 QPS, requests slower than p95 are $5\% \times 50{,}000 =
-2{,}500$/sec, and slower than p99 are $1\% \times 50{,}000 = 500$/sec. The
-business cares because hundreds to thousands of users every second
-experience slow responses: at scale, tail latency \textup{is} user experience.
-
-\subsection*{Topic 6: downtime budgets}
-For a 30-day month: 99\% allows 432 minutes (7.2 hours), 99.9\% allows 43.2
-minutes, and 99.99\% allows 4.32 minutes.
-
-\section{Mastery checklist}
-
-Before Week~2, you should be able to explain without notes: functional vs.\
-non-functional requirements; scope and assumptions; DAU/MAU and why DAU
-matters more for load; QPS, peak factor, and read/write ratio; latency vs.\
-throughput; bandwidth, storage, memory, and connections; Little's Law;
-p50/p95/p99 and tail latency; availability nines and downtime budgets;
-SLI/SLO/SLA and error budget; the back-of-the-envelope estimation workflow;
-cost drivers and unit economics; and how to identify the dominant bottleneck.
-Each item should be explainable in plain language, defended with a worked
-number, and connected to Playfolio or the ERP system. If you cannot explain
-it simply with numbers, you do not know it yet.
 
 \begin{thebibliography}{9}
 \small\raggedright
 \setlength{\itemsep}{6pt}
-\setlength{\parskip}{0pt}
-\bibitem{bytebytego-latency} ByteByteGo. ``Latency vs.\ Throughput.''
-\newline\url{https://blog.bytebytego.com/p/ep186-latency-vs-throughput}
-\bibitem{bytebytego-numbers} ByteByteGo. ``Latency Numbers You Should Know.''
-\newline\url{https://blog.bytebytego.com/p/ep22-latency-numbers-you-should-know}
-\bibitem{dean-tail} Dean, J., and Barroso, L.~A. ``The Tail at Scale.''
-\newline\url{https://cseweb.ucsd.edu/classes/sp18/cse291-c/post/schedule/p74-dean.pdf}
-\bibitem{google-slo} Google Cloud. ``Concepts in Service Monitoring.''
-\newline\url{https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring}
-\bibitem{google-sre} Google. \textup{Site Reliability Engineering}.
-\newline\url{https://sre.google/sre-book/}
-\bibitem{google-sre-workbook} Google. \textup{The Site Reliability Workbook}.
-\newline\url{https://sre.google/workbook/table-of-contents/}
-\bibitem{system-design-primer} Martin, D. ``System Design Primer.''
-\newline\url{https://github.com/donnemartin/system-design-primer}
+\bibitem{example} Author. \textup{Title.}
+\newline\url{https://example.com}
 \end{thebibliography}
-
-\noindent\small Primary source for these notes: Week~1 Full Resource,
-``Requirements, Scale, and Estimation,'' HLD first-principles mastery plan,
-December 2026. Worked examples for Playfolio and the ERP system follow that
-resource.
 
 \end{document}
