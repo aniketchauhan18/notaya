@@ -26,24 +26,42 @@
 \usepackage{listings}
 \usepackage{textcomp}
 
-% Code blocks: black only, framed, line numbers, break long lines.
-\lstdefinestyle{notaya}{
-  basicstyle=\ttfamily\small,
-  keywordstyle=\bfseries,
-  commentstyle=\color{black!60},
-  stringstyle=\color{black},
-  numbers=left, numberstyle=\tiny\color{black!50},
-  numbersep=8pt, frame=single, rulecolor=\color{black},
-  framesep=6pt, xleftmargin=18pt, framexleftmargin=14pt,
-  breaklines=true, breakatwhitespace=false,
-  showstringspaces=false, tabsize=2,
-  aboveskip=10pt, belowskip=10pt, captionpos=b}
-\lstset{style=notaya}
+% Code blocks (Plan D): listings minimal, colour palette, line numbers.
+\definecolor{codekw}{HTML}{0550AE}
+\definecolor{codestr}{HTML}{0A3069}
+\definecolor{codecom}{HTML}{6E7781}
+\definecolor{codetype}{HTML}{8250DF}
 \lstdefinelanguage{TypeScript}{
   keywords={class,interface,implements,extends,constructor,private,public,
-    readonly,async,await,return,new,this,const,let,function,if,else,throw},
+    readonly,async,await,return,new,this,const,let,function,if,else,throw,for,of},
+  keywordstyle=\color{codekw}\bfseries,
+  ndkeywords={string,number,boolean,void,Promise},
+  ndkeywordstyle=\color{codetype},
   sensitive=true, morecomment=[l]{//}, morecomment=[s]{/*}{*/},
-  morestring=[b]", morestring=[b]'}
+  commentstyle=\color{codecom}\itshape,
+  morestring=[b]", morestring=[b]', stringstyle=\color{codestr}}
+\lstdefinestyle{notaya}{
+  basicstyle=\ttfamily\small, keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecom}, stringstyle=\color{codestr},
+  numbers=left, numberstyle=\tiny\color{codecom}, numbersep=10pt,
+  frame=single, rulecolor=\color{black!35}, framesep=6pt,
+  xleftmargin=26pt, framexleftmargin=22pt,
+  keepspaces=true, columns=fullflexible, tabsize=2,
+  breaklines=true, breakatwhitespace=true,
+  postbreak=\mbox{\textcolor{codecom}{$\hookrightarrow$}\space},
+  showstringspaces=false, upquote=true,
+  aboveskip=10pt, belowskip=10pt, captionpos=b}
+\lstset{style=notaya}
+% Code header: filename left, copy affordance right. In a PDF the copy
+% label is visual; the code text itself stays selectable for copying.
+\newcommand{\copyicon}{%
+  \begin{tikzpicture}[baseline=-1pt,scale=0.09,line width=0.7pt]
+    \draw[rounded corners=1pt,fill=white] (0.45,0) rectangle (2.2,2.3);
+    \draw[rounded corners=1pt,fill=white] (0,0.45) rectangle (1.75,2.75);
+  \end{tikzpicture}}
+\newcommand{\codeheader}[1]{%
+  \par\noindent{\small\ttfamily #1}%
+  \par\vspace{-6pt}}
 
 \hypersetup{pdftitle={TITLE}, pdfauthor={AUTHOR}, pdfsubject={SERIES}}
 

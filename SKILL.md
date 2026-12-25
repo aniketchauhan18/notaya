@@ -64,9 +64,9 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
 - Header on content pages: short title left, series right, **full-width rule
   under the header**; centered page number footer. No other full-width rules.
 - Book paragraphs: indent 1.2em, parskip 0, linespread 1.18, justified.
-- Code blocks: `listings` with the template `notaya` style (black only,
-  framed, numbered, breaklines); see references/code-blocks.md. Never
-  minted (Python + shell escape).
+- Code blocks: Plan D listings minimal, colour palette, line numbers,
+  plain filename header aligned to frame left, fully formatted code
+  (never one-liners); see references/code-blocks.md. Never minted.
 - References: `xurl` + `\urlstyle{same}`, URL on its own line, clickable,
   ragged-right. Never invent URLs.
 

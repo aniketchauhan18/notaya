@@ -1,18 +1,29 @@
 # Code blocks in notes
 
-Use `listings` with the `notaya` style from the template: black only,
-single frame, line numbers, long lines break instead of overflowing.
-No minted: it needs Python Pygments and shell escape, which breaks the
-TypeScript-only, no-shell-escape build. listings is pure LaTeX.
+Plan D: listings minimal. Colour palette, line numbers, single frame.
+No minted (Python + shell escape), no Shiki image (code must stay
+selectable), no tcolorbox title bar.
 
-Rules:
-- One idea per block, ideally under 25 lines. Trim imports and bodies
-  that do not teach; mark elisions with `// ...`.
-- Set `language=` (TypeScript is not built in; use JavaScript or define
-  keywords). Caption states what the block proves, like figures.
-- Code is evidence: show the violation and the fix as a pair when the
-  contrast is the lesson.
-- Never paste code wider than the measure without breaklines; check the
-  rendered page, listings will not warn about ugly breaks.
-- Escape nothing inside lstlisting except ending the environment;
-  backslashes and braces are literal there.
+## Style
+- Keywords blue bold, types purple, strings dark blue, comments grey
+  italic. Custom TypeScript language definition in the template;
+  listings ships Java/Python/Go/SQL.
+- Indentation: keepspaces, fullflexible columns, tabsize 2, long lines
+  break at whitespace with a continuation marker.
+
+## Formatting rule (most important)
+Code is fully formatted, never compressed: one statement per line,
+nested indentation, blank lines between classes/functions. One-liner
+classes are a defect. Trim bodies that do not teach with `// ...`,
+but keep the structure readable.
+
+## Filename header
+`\codeheader{file-name.ts}` before the listing: plain monospace
+filename, no background, no copy icon, starting exactly at the frame's
+left border. No copy button: PDFs cannot copy to clipboard reliably;
+the code text is selectable, which is the copy mechanism.
+
+## Checklist
+- Caption states what the block proves, like figures.
+- Header aligns with frame edges; check rendered page at high zoom.
+- No line overflows the frame; breaks look intentional.
