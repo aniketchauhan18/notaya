@@ -34,7 +34,8 @@ Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
 
 ```bash
 npm install
-npx tsx scripts/doctor.ts                      # probe Node / TeX / Poppler
+npx tsx scripts/fetch-font.ts                  # Caveat font (not in git; labels are blank without it)
+npx tsx scripts/doctor.ts                      # probe Node / font / TeX / Poppler
 npx tsx scripts/audit-lines.ts examples/cache.spec.json
 npx tsx scripts/diagrams.ts examples/cache.spec.json examples/cache.png
 npx tsx scripts/verify.ts examples/cache.spec.json   # machine-readable report

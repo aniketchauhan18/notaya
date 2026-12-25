@@ -1,6 +1,6 @@
 // Notaya diagram generator: spec JSON -> Excalidraw-style SVG -> PNG (resvg)
 // Routing rules: elbow connectors, separate lanes, feedback outside, no line over any box.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import roughImport from "roughjs";
@@ -233,11 +233,23 @@ export function renderSvg(rawSpec: DiagramSpec): string {
   const desc = spec.alt ? `<title>${esc(spec.title)}</title><desc>${esc(spec.alt)}</desc>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">${desc}${parts.join("")}</svg>`;
 }
+// resvg silently renders no text at all when the font file is missing
+// (loadSystemFonts is off), so a fresh clone used to produce blank boxes
+// with exit code 0. Fail loudly instead, with the one command that fixes it.
+export function assertFontExists(fontPath: string): void {
+  if (!existsSync(fontPath))
+    throw new Error(
+      `Caveat font not found at ${fontPath}. ` +
+        "Run: npx tsx scripts/fetch-font.ts (the font binary is not committed to git).",
+    );
+}
+
 export function renderPng(spec: DiagramSpec, outPng: string): void {
   const errors = audit(spec);
   if (errors.length) throw new Error("Overlap audit failed:\n" + errors.join("\n"));
   const here = dirname(fileURLToPath(import.meta.url));
   const font = join(here, "..", "assets", "fonts", "Caveat.ttf");
+  assertFontExists(font);
   const svg = renderSvg(spec);
   writeFileSync(outPng.replace(/\.png$/, ".svg"), svg);
   const png = new Resvg(svg, {

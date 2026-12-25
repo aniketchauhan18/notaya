@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  assertFontExists,
   audit,
   centerSpec,
   fitLabel,
@@ -37,7 +38,14 @@ test("feedback loop routed outside passes; through boxes fails", () => {
     title: "Loop",
     boxes,
     connectors: [
-      { from: "client", to: "api", points: [{ x: 320, y: 400 }, { x: 500, y: 400 }] },
+      {
+        from: "client",
+        to: "api",
+        points: [
+          { x: 320, y: 400 },
+          { x: 500, y: 400 },
+        ],
+      },
       {
         from: "db",
         to: "client",
@@ -52,7 +60,10 @@ test("feedback loop routed outside passes; through boxes fails", () => {
   };
   assert.deepEqual(audit(good), []);
   const bad = structuredClone(good);
-  bad.connectors[1].points = [{ x: 900, y: 400 }, { x: 320, y: 400 }];
+  bad.connectors[1].points = [
+    { x: 900, y: 400 },
+    { x: 320, y: 400 },
+  ];
   assert.ok(audit(bad).length > 0);
 });
 
@@ -61,7 +72,14 @@ test("two connectors sharing one lane are rejected", () => {
     title: "Lanes",
     boxes: [box("a", 100, 300), box("b", 700, 300), box("c", 100, 550), box("d", 700, 550)],
     connectors: [
-      { from: "a", to: "b", points: [{ x: 320, y: 350 }, { x: 700, y: 350 }] },
+      {
+        from: "a",
+        to: "b",
+        points: [
+          { x: 320, y: 350 },
+          { x: 700, y: 350 },
+        ],
+      },
       {
         from: "c",
         to: "d",
@@ -81,7 +99,16 @@ test("diagonal and zero-length segments are rejected", () => {
   const spec: DiagramSpec = {
     title: "Diag",
     boxes: [box("a", 100, 300), box("b", 700, 500)],
-    connectors: [{ from: "a", to: "b", points: [{ x: 320, y: 350 }, { x: 700, y: 550 }] }],
+    connectors: [
+      {
+        from: "a",
+        to: "b",
+        points: [
+          { x: 320, y: 350 },
+          { x: 700, y: 550 },
+        ],
+      },
+    ],
   };
   assert.ok(pixelAudit(spec).some((e) => e.includes("diagonal")));
 });
@@ -118,13 +145,26 @@ test("duplicate ids and ghost endpoints fail validation", () => {
     validateSpec({
       title: "x",
       boxes: [box("a", 0, 0)],
-      connectors: [{ from: "a", to: "ghost", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }],
+      connectors: [
+        {
+          from: "a",
+          to: "ghost",
+          points: [
+            { x: 0, y: 0 },
+            { x: 1, y: 1 },
+          ],
+        },
+      ],
     }),
   );
 });
 
 test("left-hugging content gets centred on the canvas", () => {
-  const spec: DiagramSpec = { title: "C", boxes: [box("a", 40, 350), box("b", 320, 350)], connectors: [] };
+  const spec: DiagramSpec = {
+    title: "C",
+    boxes: [box("a", 40, 350), box("b", 320, 350)],
+    connectors: [],
+  };
   const centered = centerSpec(spec);
   const left = Math.min(...centered.boxes.map((b) => b.x));
   const right = Math.max(...centered.boxes.map((b) => b.x + b.w));
@@ -148,7 +188,14 @@ test("empty connectors and single box are valid", () => {
 import { cycleSpec, treeSpec } from "../scripts/layouts.js";
 
 test("cycle layout generates a closed ring of connectors", () => {
-  const spec = cycleSpec("Krebs cycle", ["Citrate", "Isocitrate", "Alpha-KG", "Succinate", "Malate", "Oxaloacetate"]);
+  const spec = cycleSpec("Krebs cycle", [
+    "Citrate",
+    "Isocitrate",
+    "Alpha-KG",
+    "Succinate",
+    "Malate",
+    "Oxaloacetate",
+  ]);
   assert.equal(spec.boxes.length, 6);
   assert.equal(spec.connectors.length, 6);
   assert.ok(renderSvg(spec).includes("<svg"));
@@ -161,5 +208,15 @@ test("tree layout routes parent to children with elbows", () => {
     Animals: ["Fish", "Bird"],
   });
   assert.equal(spec.boxes.length, 7);
-  assert.deepEqual(pixelAudit(spec).filter((e) => e.includes("diagonal")), []);
+  assert.deepEqual(
+    pixelAudit(spec).filter((e) => e.includes("diagonal")),
+    [],
+  );
+});
+
+test("missing Caveat font fails loudly instead of blank labels", () => {
+  assert.throws(
+    () => assertFontExists("/nonexistent/Caveat.ttf"),
+    /fetch-font\.ts/,
+  );
 });

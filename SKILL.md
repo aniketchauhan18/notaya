@@ -34,7 +34,9 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
 ## Workflow
 
 1. **Plan first**: sections, which diagrams go where, what each shows. Show it.
-2. Probe environment: `npx tsx scripts/doctor.ts`. No TeX → install TinyTeX
+2. Probe environment: `npx tsx scripts/doctor.ts`. If `caveatFont` is null,
+   run `npx tsx scripts/fetch-font.ts` first: the font binary is not in git
+   and diagram labels render blank without it. No TeX → install TinyTeX
    into a durable workspace folder, call `pdflatex` by full path, add missing
    packages one at a time with `tlmgr`. Never apt first.
 3. Write diagram spec JSON files (schema: references/diagram-spec.md), then
