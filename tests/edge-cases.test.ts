@@ -144,3 +144,22 @@ test("empty connectors and single box are valid", () => {
   const spec = validateSpec({ title: "One", boxes: [box("a", 600, 350)], connectors: [] });
   assert.deepEqual(audit(spec), []);
 });
+
+import { cycleSpec, treeSpec } from "../scripts/layouts.js";
+
+test("cycle layout generates a closed ring of connectors", () => {
+  const spec = cycleSpec("Krebs cycle", ["Citrate", "Isocitrate", "Alpha-KG", "Succinate", "Malate", "Oxaloacetate"]);
+  assert.equal(spec.boxes.length, 6);
+  assert.equal(spec.connectors.length, 6);
+  assert.ok(renderSvg(spec).includes("<svg"));
+});
+
+test("tree layout routes parent to children with elbows", () => {
+  const spec = treeSpec("Life", "Life", {
+    Life: ["Plants", "Animals"],
+    Plants: ["Moss", "Fern"],
+    Animals: ["Fish", "Bird"],
+  });
+  assert.equal(spec.boxes.length, 7);
+  assert.deepEqual(pixelAudit(spec).filter((e) => e.includes("diagonal")), []);
+});
