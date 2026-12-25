@@ -23,6 +23,22 @@
 \usepackage{xurl}
 \urlstyle{same}
 \usepackage{tocloft}
+\usepackage{listings}
+\usepackage{textcomp}
+
+% Code blocks: black only, framed, line numbers, break long lines.
+\lstdefinestyle{notaya}{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  commentstyle=\color{black!60},
+  stringstyle=\color{black},
+  numbers=left, numberstyle=\tiny\color{black!50},
+  numbersep=8pt, frame=single, rulecolor=\color{black},
+  framesep=6pt, xleftmargin=18pt, framexleftmargin=14pt,
+  breaklines=true, breakatwhitespace=false,
+  showstringspaces=false, tabsize=2,
+  aboveskip=10pt, belowskip=10pt, captionpos=b}
+\lstset{style=notaya}
 
 \hypersetup{pdftitle={TITLE}, pdfauthor={AUTHOR}, pdfsubject={SERIES}}
 
