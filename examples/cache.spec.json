@@ -1,0 +1,106 @@
+{
+  "title": "Cache architecture — hot profiles",
+  "footer": "cache-aside: read cache, miss, DB, fill cache",
+  "boxes": [
+    {
+      "id": "client",
+      "x": 50,
+      "y": 350,
+      "w": 270,
+      "h": 160,
+      "fill": "#e5dbff",
+      "label": "Client",
+      "shape": "ellipse"
+    },
+    {
+      "id": "cdn",
+      "x": 410,
+      "y": 350,
+      "w": 250,
+      "h": 160,
+      "fill": "#a5d8ff",
+      "label": "CDN /\nedge cache"
+    },
+    {
+      "id": "api",
+      "x": 750,
+      "y": 350,
+      "w": 260,
+      "h": 160,
+      "fill": "#b2f2bb",
+      "label": "API service"
+    },
+    {
+      "id": "redis",
+      "x": 1180,
+      "y": 210,
+      "w": 320,
+      "h": 160,
+      "fill": "#ffc9c9",
+      "label": "Redis cache\nTTL 60s"
+    },
+    {
+      "id": "db",
+      "x": 1180,
+      "y": 530,
+      "w": 320,
+      "h": 160,
+      "fill": "#ffec99",
+      "label": "PostgreSQL\nsource of truth"
+    }
+  ],
+  "connectors": [
+    {
+      "from": "client",
+      "to": "cdn",
+      "points": [
+        { "x": 320, "y": 430 },
+        { "x": 410, "y": 430 }
+      ]
+    },
+    {
+      "from": "cdn",
+      "to": "api",
+      "points": [
+        { "x": 660, "y": 430 },
+        { "x": 750, "y": 430 }
+      ]
+    },
+    {
+      "from": "api",
+      "to": "redis",
+      "color": "#2b8a3e",
+      "label": "hit?",
+      "points": [
+        { "x": 1010, "y": 395 },
+        { "x": 1095, "y": 395 },
+        { "x": 1095, "y": 290 },
+        { "x": 1180, "y": 290 }
+      ]
+    },
+    {
+      "from": "api",
+      "to": "db",
+      "color": "#e03131",
+      "label": "miss",
+      "points": [
+        { "x": 1010, "y": 465 },
+        { "x": 1095, "y": 465 },
+        { "x": 1095, "y": 610 },
+        { "x": 1180, "y": 610 }
+      ]
+    },
+    {
+      "from": "db",
+      "to": "redis",
+      "color": "#868e96",
+      "label": "fill",
+      "points": [
+        { "x": 1500, "y": 610 },
+        { "x": 1545, "y": 610 },
+        { "x": 1545, "y": 290 },
+        { "x": 1500, "y": 290 }
+      ]
+    }
+  ]
+}

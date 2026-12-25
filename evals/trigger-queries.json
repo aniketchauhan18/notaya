@@ -1,0 +1,22 @@
+{
+  "should": [
+    "make study notes PDF on caching",
+    "turn these lecture notes into a PDF with diagrams",
+    "Week 2 HLD notes like last time",
+    "add excalidraw diagrams to my latex notes",
+    "fix overlapping flowchart lines in my notes",
+    "cheat sheet PDF for OS",
+    "revision notes with flowcharts",
+    "notes document with architecture diagrams"
+  ],
+  "should_not": [
+    "summarize this PDF",
+    "make slides for my talk",
+    "draw this in Figma",
+    "fix my resume",
+    "write an essay",
+    "convert docx to pdf",
+    "make a poster",
+    "translate this document"
+  ]
+}
