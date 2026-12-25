@@ -1,5 +1,5 @@
 # Typography
-Latin Modern upright only. parindent 1.2em, parskip 0, linespread 1.18, justified,
+Latin Modern upright only. parno paragraph indent, 6pt paragraph gap, linespread 1.18, justified,
 emergencystretch 2em. Lists leftmargin 2.2em labelsep 0.7em. Captions small, bold
 label, labelsep period, margin 0.6cm. Boxes square, thin black frame, white fill.
 Header: title left, series right, full-width 0.4pt rule under header, footer page
@@ -9,7 +9,7 @@ own page. References xurl, urlstyle same, URL own line, raggedright, itemsep 6pt
 ## Research-backed refinements (Bringhurst / Butterick)
 - Measure: 45-75 chars/line, ~66 ideal. A4 side margins 2.2cm.
 - Leading 120-145% of type size: linespread 1.18 at 11pt.
-- Paragraph indent 1.2em, parskip 0 (never both indent + spacing); first paragraph
+- Paragraph no paragraph indent, 6pt paragraph gap (never both indent + spacing); first paragraph
   after a heading NOT indented (no indentfirst).
 - Section spacing 26pt before / 9pt after; subsection 18/6. Hierarchy by size+space.
 - Widow/club penalties 10000; hyphenpenalty 500; frenchspacing (one space after period).

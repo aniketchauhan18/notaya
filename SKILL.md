@@ -63,7 +63,7 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
 - Abstract page, then **contents on its own page**, then body.
 - Header on content pages: short title left, series right, **full-width rule
   under the header**; centered page number footer. No other full-width rules.
-- Book paragraphs: indent 1.2em, parskip 0, linespread 1.18, justified.
+- Book paragraphs: no paragraph indent, 6pt paragraph gap, linespread 1.18, justified.
 - Code blocks: Plan D listings minimal, colour palette, line numbers,
   plain filename header aligned to frame left, fully formatted code
   (never one-liners); see references/code-blocks.md. Never minted.
@@ -146,7 +146,6 @@ Every diagram must pass BOTH audits before rendering; rendering throws on failur
 
 - **Image centering:** diagram content is auto-centred on the canvas (`centerSpec`) so the image centre in the PDF is the diagram centre; never ship a diagram whose content hugs one side.
 - **Typography:** 2.2cm side margins at 11pt, leading
-  ~130% (linespread 1.18), parindent 1.2em with parskip 0, first paragraph after
-  heading unindented, generous section spacing, widow/club control, frenchspacing.
+  ~130% (linespread 1.18), no paragraph indent, 6pt paragraph gap, generous section spacing, widow/club control, frenchspacing.
 - **No em dashes** in generated documents : use commas,
   colons, or parentheses instead of --- / —.
