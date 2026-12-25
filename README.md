@@ -1,5 +1,7 @@
 # Notaya
 
+[![CI](https://github.com/aniketchauhan18/notaya/actions/workflows/ci.yml/badge.svg)](https://github.com/aniketchauhan18/notaya/actions/workflows/ci.yml)
+
 **Excalidraw-style diagrams and LaTeX notes PDFs, as a skill for AI agents.**
 
 Notaya teaches an AI agent (Claude Code, Cursor, Codex, and other
@@ -34,7 +36,9 @@ Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
 npm install
 npx tsx scripts/doctor.ts                      # probe Node / TeX / Poppler
 npx tsx scripts/audit-lines.ts examples/cache.spec.json
-npx tsx scripts/diagrams.ts examples/cache.spec.json
+npx tsx scripts/diagrams.ts examples/cache.spec.json examples/cache.png
+npx tsx scripts/verify.ts examples/cache.spec.json   # machine-readable report
+npm test                                             # edge-case tests
 npx tsx scripts/build-pdf.ts your-notes.tex     # needs pdflatex or tectonic
 ```
 
@@ -50,7 +54,8 @@ delivers the `.tex` source and diagram files.
 | `scripts/` | TypeScript pipeline: diagrams, audit, feedback loop, doctor, build |
 | `references/` | Diagram rules, spec format, typography, troubleshooting |
 | `assets/` | LaTeX notes template |
-| `examples/` | Sample diagram spec |
+| `examples/` | Sample spec and generated diagrams |
+| `tests/` | Real-world edge-case tests |
 
 ## Example gallery
 
