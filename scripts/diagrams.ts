@@ -45,6 +45,7 @@ export interface DiagramSpec {
   boxes: Box[];
   connectors: Connector[];
   footer?: string;
+  alt?: string;
   containers?: Container[];
 }
 
@@ -229,7 +230,8 @@ export function renderSvg(rawSpec: DiagramSpec): string {
     parts.push(
       `<text x="${W / 2}" y="${H - 60}" text-anchor="middle" font-family="Caveat" font-size="46" fill="#1971c2">${esc(spec.footer)}</text>`,
     );
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${parts.join("")}</svg>`;
+  const desc = spec.alt ? `<title>${esc(spec.title)}</title><desc>${esc(spec.alt)}</desc>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">${desc}${parts.join("")}</svg>`;
 }
 export function renderPng(spec: DiagramSpec, outPng: string): void {
   const errors = audit(spec);
