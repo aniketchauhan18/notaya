@@ -1,0 +1,35 @@
+{
+  "name": "notaya",
+  "version": "1.5.0",
+  "type": "module",
+  "private": false,
+  "scripts": {
+    "diagrams": "tsx scripts/diagrams.ts",
+    "audit": "tsx scripts/audit-lines.ts",
+    "doctor": "tsx scripts/doctor.ts",
+    "build": "tsx scripts/build-pdf.ts",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"scripts/**/*.ts\" \"*.json\" \"examples/*.json\" \"evals/*.json\"",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "roughjs": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  },
+  "license": "MIT",
+  "description": "Excalidraw-style diagrams and LaTeX notes PDFs: a TypeScript skill for AI agents",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aniketchauhan18/notaya"
+  },
+  "author": "aniketchauhan18"
+}
