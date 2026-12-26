@@ -15,7 +15,7 @@ const scores = z.object({
   pdf: dimension,
 });
 const run = z.object({
-  trial: z.enum(["A", "B", "C", "D", "E", "F", "G", "H", "I"]),
+  trial: z.enum(["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"]),
   version: z.enum(["baseline", "candidate"]),
   attempt: z.number().int().min(1).max(3),
   commit: text,
@@ -28,12 +28,31 @@ const run = z.object({
   routePassed: z.boolean(),
   criticalDefects: z.array(text),
   scores: scores.optional(),
+  metrics: z
+    .object({
+      elapsedMs: z.number().nonnegative(),
+      toolCalls: z.number().int().nonnegative(),
+      manualFields: z.number().int().nonnegative(),
+      diagramRepairs: z.number().int().nonnegative(),
+      compilations: z.number().int().nonnegative(),
+      verificationFailures: z.number().int().nonnegative(),
+      sourceCoverage: z.number().min(0).max(1),
+      reviewFindings: z.number().int().nonnegative(),
+      outputComplete: z.boolean(),
+    })
+    .optional(),
   machinePassed: z.boolean().optional(),
   pagesReviewed: text.optional(),
 });
 export type Evaluation = z.infer<typeof run>;
-export function evaluate(input: unknown) {
+export function evaluate(input: unknown, extended = false) {
   const runs = z.array(run).parse(input);
+  const trials = extended
+    ? Object.keys(
+        JSON.parse(readFileSync(new URL("../evals/extended.json", import.meta.url), "utf8")),
+      )
+    : [..."ABCDEFGHI"];
+  if (runs.some((r) => !trials.includes(r.trial))) throw Error("Trial not in requested suite");
   const blockers: string[] = [];
   const missing: string[] = [];
   const versions = new Map<string, string>();
@@ -44,7 +63,7 @@ export function evaluate(input: unknown) {
   }
   if (versions.has("baseline") && versions.get("baseline") === versions.get("candidate"))
     blockers.push("Compare different commits");
-  for (const trial of "ABCDEFGHI") {
+  for (const trial of trials) {
     const expected = trial === "A" || trial === "D" ? 3 : 1;
     for (const version of ["baseline", "candidate"]) {
       const group = runs.filter((r) => r.trial === trial && r.version === version);
@@ -58,7 +77,10 @@ export function evaluate(input: unknown) {
         }
         if (matches.length > 1) blockers.push(id + " duplicated");
         const r = matches[0];
-        const full = "ABCDE".includes(trial);
+        const full = extended || "ABCDE".includes(trial);
+        if (extended && !r.metrics) missing.push(id + " metrics");
+        if (extended && version === "candidate" && r.metrics?.outputComplete === false)
+          blockers.push(id + " incomplete guide");
         if (full && !r.scores && r.routePassed) blockers.push(id + " missing review");
         if (version === "baseline") continue;
         const original = runs.find(
@@ -97,7 +119,10 @@ export function evaluate(input: unknown) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    const report = evaluate(JSON.parse(readFileSync(process.argv[2], "utf8")));
+    const report = evaluate(
+      JSON.parse(readFileSync(process.argv[2], "utf8")),
+      process.argv.includes("--extended"),
+    );
     console.log(JSON.stringify(report, null, 2));
     if (report.status !== "ready") process.exitCode = 1;
   } catch (e) {

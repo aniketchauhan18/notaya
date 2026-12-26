@@ -40,3 +40,7 @@ test("a critical defect outweighs full scores", () => {
   runs.at(-1)!.criticalDefects.push("fabricated source");
   assert.equal(evaluate(runs).status, "blocked");
 });
+test("extended trials have independent requirements", () => {
+  assert.equal(evaluate([], true).missing.length, 28);
+  assert.throws(() => evaluate(fixture(), true), /suite/);
+});
