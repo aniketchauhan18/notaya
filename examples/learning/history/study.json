@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 2,
+  "topic": "Why did western imperial rule end?",
+  "audience": "Beginner familiar with governments",
+  "depth": "full",
+  "sourceMode": "web",
+  "scope": "Political change in the fifth-century West",
+  "exclusions": [
+    "Complete regional chronologies"
+  ],
+  "researchDate": "2026-12-26",
+  "gaps": [
+    "Secondary accounts only. Relative importance of causes remains disputed."
+  ],
+  "stopReason": "Sources cover chronology and competing mechanisms. Evidence cannot rank causes confidently.",
+  "sections": [
+    {
+      "id": "event",
+      "steps": [
+        {
+          "action": "teach",
+          "concept": "office"
+        }
+      ]
+    },
+    {
+      "id": "pressure",
+      "steps": [
+        {
+          "action": "teach",
+          "concept": "capacity"
+        }
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "office",
+      "name": "Imperial office",
+      "assumed": false,
+      "requires": []
+    },
+    {
+      "id": "capacity",
+      "name": "Fiscal capacity",
+      "assumed": false,
+      "requires": [
+        "office"
+      ]
+    }
+  ],
+  "goals": [
+    {
+      "id": "g-event",
+      "section": "event",
+      "task": "Distinguish an event from a process",
+      "concepts": [
+        "office"
+      ]
+    },
+    {
+      "id": "g-pressure",
+      "section": "pressure",
+      "task": "Compare rival explanations",
+      "concepts": [
+        "capacity"
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "event-worked",
+      "goal": "g-event",
+      "kind": "worked",
+      "answer": "event-worked-answer",
+      "rationale": "A ruler and a society can change at different rates",
+      "mistake": "Treating a date as a cause"
+    },
+    {
+      "id": "event-guided",
+      "goal": "g-event",
+      "kind": "guided",
+      "answer": "event-guided-answer",
+      "rationale": "A ruler and a society can change at different rates",
+      "mistake": "Treating a date as a cause"
+    },
+    {
+      "id": "event-independent",
+      "goal": "g-event",
+      "kind": "independent",
+      "answer": "event-independent-answer",
+      "rationale": "A ruler and a society can change at different rates",
+      "mistake": "Treating a date as a cause"
+    },
+    {
+      "id": "pressure-worked",
+      "goal": "g-pressure",
+      "kind": "worked",
+      "answer": "pressure-worked-answer",
+      "rationale": "Test predictions against evidence",
+      "mistake": "Attributing every change to one cause"
+    },
+    {
+      "id": "pressure-guided",
+      "goal": "g-pressure",
+      "kind": "guided",
+      "answer": "pressure-guided-answer",
+      "rationale": "Test predictions against evidence",
+      "mistake": "Attributing every change to one cause"
+    },
+    {
+      "id": "pressure-independent",
+      "goal": "g-pressure",
+      "kind": "independent",
+      "answer": "pressure-independent-answer",
+      "rationale": "Test predictions against evidence",
+      "mistake": "Attributing every change to one cause"
+    }
+  ],
+  "claims": [
+    {
+      "id": "year",
+      "section": "event",
+      "statement": "476 is a conventional date for the fall",
+      "conditions": "Fifth-century western empire",
+      "kind": "fact",
+      "evidence": [
+        {
+          "source": "wasson",
+          "locator": "Opening discussion of 476 CE",
+          "origin": "wasson-overview",
+          "finding": "476 is a conventional marker despite disagreement about causes.",
+          "role": "supports"
+        },
+        {
+          "source": "gillett",
+          "locator": "Discussion of Heather and the fault-line of 476",
+          "origin": "gillett-review",
+          "finding": "A political turning point need not determine the chronology of cultural change.",
+          "role": "qualifies"
+        }
+      ]
+    },
+    {
+      "id": "tax",
+      "section": "pressure",
+      "statement": "Vandal occupation affected tax receipts",
+      "conditions": "Fifth-century western empire",
+      "kind": "fact",
+      "evidence": [
+        {
+          "source": "gillett",
+          "locator": "Discussion at note 25",
+          "origin": "gillett-review",
+          "finding": "The reviewer singles out the fiscal consequences of the loss of North African provinces.",
+          "role": "supports"
+        }
+      ]
+    },
+    {
+      "id": "shock",
+      "section": "pressure",
+      "statement": "External military pressure was decisive for western imperial collapse.",
+      "conditions": "Fifth-century western empire",
+      "kind": "contested",
+      "evidence": [
+        {
+          "source": "gillett",
+          "locator": "Comparison of Heather and Ward-Perkins before note 24",
+          "origin": "gillett-review",
+          "finding": "Gillett describes Heather's case for a decisive external shock.",
+          "role": "supports"
+        },
+        {
+          "source": "gillett",
+          "locator": "Discussion at notes 24 through 27",
+          "origin": "gillett-review",
+          "finding": "Gillett doubts troop estimates and points to settlements initiated by the imperial government.",
+          "role": "challenges"
+        }
+      ],
+      "limitation": "Uncertain force sizes and Roman political choices complicate attribution."
+    }
+  ],
+  "sources": [
+    {
+      "id": "wasson",
+      "title": "Fall of the Western Roman Empire",
+      "creator": "Donald L. Wasson",
+      "published": "2018-04-12",
+      "url": "https://www.worldhistory.org/article/835/fall-of-the-western-roman-empire/",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "gillett",
+      "title": "Rome's Fall and Europe's Rise",
+      "creator": "Andrew Gillett",
+      "published": "2007",
+      "url": "https://scholarworks.iu.edu/journals/index.php/tmr/article/view/16453",
+      "accessed": "2026-12-26"
+    }
+  ],
+  "figures": [],
+  "research": {
+    "questions": [
+      {
+        "goal": "g-event",
+        "question": "What can the date 476 establish?",
+        "claims": [
+          "year"
+        ],
+        "challenge": "Could local practices continue after a political change?",
+        "conclusion": "The date marks a political transition. It cannot date every local change.",
+        "status": "answered"
+      },
+      {
+        "goal": "g-pressure",
+        "question": "Can outside pressure alone account for the loss of control?",
+        "claims": [
+          "tax",
+          "shock"
+        ],
+        "challenge": "How far do decisions inside the empire and lost revenue modify this account?",
+        "conclusion": "A chain from territorial losses to reduced resources is plausible. Relative importance remains disputed.",
+        "status": "limited",
+        "gap": "Both the argument and objection come through one review. No independent primary evidence for troop numbers."
+      }
+    ],
+    "searches": [
+      {
+        "method": "web",
+        "query": "Read Wasson on the fall of the Western Roman Empire",
+        "kept": [
+          "wasson"
+        ],
+        "decision": "Use for conventional chronology only."
+      },
+      {
+        "method": "web",
+        "query": "Western Roman Empire fall interpretations taxes army north africa 476 continuity historians site:edu OR site:ac.uk OR site:openstax.org",
+        "kept": [
+          "gillett"
+        ],
+        "decision": "Use the review to compare interpretations. Books discussed were not read directly."
+      }
+    ]
+  }
+}

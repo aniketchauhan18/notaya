@@ -1,21 +1,19 @@
-// CLI: download the Caveat handwriting font into assets/fonts if missing.
-// The font binary is not committed to git; this script restores it.
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-
-const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "assets", "fonts");
-const dest = join(dir, "Caveat.ttf");
-if (existsSync(dest)) {
-  console.log(JSON.stringify({ ok: true, cached: true, dest }));
-  process.exit(0);
+const dest = fileURLToPath(new URL("../assets/fonts/Caveat.ttf", import.meta.url));
+const cached = existsSync(dest);
+const url =
+  "https://raw.githubusercontent.com/google/fonts/82823f5bc3fb17ba48b58c0b66dadfe4bb546fa9/ofl/caveat/Caveat%5Bwght%5D.ttf";
+const bytes = cached ? readFileSync(dest) : Buffer.from(await (await fetch(url)).arrayBuffer());
+if (
+  createHash("sha256").update(bytes).digest("hex") !==
+  "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988"
+)
+  throw Error("Caveat checksum mismatch. Check the cached file or network response.");
+if (!cached) {
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, bytes);
 }
-const url = "https://github.com/google/fonts/raw/main/ofl/caveat/Caveat%5Bwght%5D.ttf";
-const res = await fetch(url);
-if (!res.ok) {
-  console.error(`font download failed: ${res.status} ${url}`);
-  process.exit(1);
-}
-mkdirSync(dir, { recursive: true });
-writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
-console.log(JSON.stringify({ ok: true, cached: false, dest }));
+console.log(JSON.stringify({ cached, dest }));

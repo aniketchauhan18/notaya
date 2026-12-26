@@ -1,0 +1,40 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{notaya}
+\notesinfo{Counting tiles}{Area from equal squares}{Area}{Geometry}
+\begin{document}
+\notesopening
+\begin{abstract}Learn how to count a rectangle in rows.\end{abstract}
+\tableofcontents
+\lesson{tiles}{How can we count a rectangular floor without visiting each individual square in every row?}
+Start with equal tiles. Each row has the same number of tiles as the row above it.
+
+Count the first row once and multiply by the number of rows to get the total number of tiles.
+\begin{enumerate}
+\item Count the tiles across the first row and record this value as the width of the rectangle.
+\item Count the rows.
+\end{enumerate}
+\begin{align*}A &= 3 \times 4\\
+  &=12\end{align*}
+\begin{table}[ht]
+\centering
+\caption{Total squares for three rows}
+\begin{tabular}{rr}
+Width (cm) & Area (cm$^2$)\\
+4 & 12\\
+5 & 15
+\end{tabular}
+\end{table}
+\codeheader{area.ts}
+\begin{lstlisting}[language=TypeScript]
+const area = (rows: number, columns: number) => rows * columns;
+\end{lstlisting}
+\begin{practice}{tiles-q}{Check}
+How many squares fit into two rows of seven?
+\end{practice}
+\url{https://example.org/geometry/rectangles/counting/tiles/measurements/worksheets/repeated-addition}
+\studyfigure[.38\linewidth]{first}{grid.png}{Three rows of four squares.}
+\studyfigure[.42\linewidth]{second}{grid.png}{Counting down each column gives the same total as counting across each row of the rectangle.}
+\ifdefined\longcontents\input{long.tex}\fi
+\answerkey{solutions}{Solutions}
+Two rows of seven contain fourteen squares.
+\end{document}

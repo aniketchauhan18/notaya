@@ -10,14 +10,23 @@
     "build": "tsx scripts/build-pdf.ts",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \"examples/*.json\"",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "verify:study": "tsx scripts/verify-study.ts",
+    "build:example": "tsx scripts/build-example.ts",
+    "verify:guide": "tsx scripts/verify-guide.ts",
+    "evaluate": "tsx scripts/evaluate.ts",
+    "review": "tsx scripts/review.ts"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
-    "roughjs": "^4.6.6"
+    "pdf-lib": "^1.17.1",
+    "pngjs": "^7.0.0",
+    "roughjs": "^4.6.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
+    "@types/pngjs": "^6.0.5",
     "prettier": "^3.10.3",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0"

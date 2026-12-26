@@ -1,0 +1,157 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{notaya}
+\notesinfo{When does a cache help?}{Time, copies and correctness}{Caching}{Foundations}
+\begin{document}
+\notesopening
+\begin{abstract}
+Your train timetable takes ten seconds to fetch. A photo on your phone
+opens immediately. What happens if the operator changes the departure time?
+
+A cache keeps a copy for reuse. This guide starts with a single copy and a
+reader who can take an average. You will trace two paths, calculate when
+a copy saves time, then decide whether an answer can be trusted.
+The timings are invented for learning. Real systems need measurements.
+
+\subsection*{How to study}
+Trace the arrows with a finger before doing the arithmetic. Cover the
+worked solution and predict the result. Write your three independent
+answers before turning to the solutions. A week later, try the final
+question without looking back.
+\end{abstract}
+\tableofcontents
+
+\lesson{paths}{Why check a copy first?}
+A program may ask for the same item many times. To recognise the item,
+it needs a name, or \textbf{key}. A route number alone may confuse two
+cities. A city and route together are a better key if those two fields
+uniquely identify the timetable we want.
+
+The original record lives in a store. The application keeps a second
+place, the \textbf{cache}, for reusable copies. Finding a usable copy is
+a \textbf{hit}. Finding none is a \textbf{miss}. In the cache-aside
+pattern, the application itself reads the store on a miss and saves a
+copy for reuse~\cite{azure}.
+
+\studyfigure{fig-0}{figures/paths.png}{Both routes pay for the check. Only a miss reaches the original.}
+
+\task{paths-worked}{Worked case} Start empty. Ask for route A twice.
+\task{paths-worked-answer}{Trace} First check, miss, read A, save A, return A.
+Second check, hit, return A. Two checks buy us one avoided read.
+
+\task{paths-guided}{Try with a hint} Now request B. Which key is present?
+\task{paths-guided-answer}{Check} Only A. The program checks B, misses and reads B.
+
+\begin{practice}{paths-independent}{Problem 1} Start empty with room for two routes.
+Request A, B, A. Nothing expires. Count checks and store reads. Who
+writes the copies?
+\end{practice}
+
+\lesson{cost}{When does the extra step pay?}
+Measure elapsed time in milliseconds (ms), each one a thousandth of a
+second. Suppose a check costs 1~ms and reading the original takes 10~ms.
+Requests happen one at a time. Ignore the time to save and return data.
+These are hypothetical inputs. Reading directly skips the check.
+
+\task{cost-worked}{Worked case} Eight of ten requests hit. How long does
+the average request take?
+\task{cost-worked-answer}{Count first} Ten checks take 10~ms. Two misses
+add 20~ms. Dividing the total of 30~ms by ten gives 3~ms per request.
+Reading directly would average 10~ms.
+
+\topicheading{Turn the count into a rule}
+The hit rate $h$ is the fraction of requests that hit. Each request
+either hits or misses, so the miss fraction is $1-h$. The check always
+happens. Only misses require a read.
+\[
+  \text{mean time in ms} = 1 + 10(1-h).
+\]
+For savings, $1+10(1-h)<10$. Expanding gives $11-10h<10$, hence
+$1<10h$, or $h>0.1$. At exactly one hit in ten, the avoided read
+pays for all ten checks and saves nothing.
+
+\task{cost-guided}{Try the extremes} Set $h$ to zero and then one.
+\task{cost-guided-answer}{Check} Every request misses at zero, so it takes
+11~ms. All hit at one, so it takes 1~ms. A reversed result usually
+means you charged hits for reading the original.
+
+\begin{practice}{cost-independent}{Problem 2} The check now costs 4~ms. Three in
+ten requests hit. Does the cache help? Find the new break-even rate.
+\end{practice}
+
+\Needspace{8\baselineskip}
+\topicheading{Where the rule stops}
+If each query asks for a unique result, the previous copy has little
+chance to help~\cite{aws}. This is a workload question. The 10\% threshold
+above belongs only to our invented timings.
+
+If each miss also spends 2~ms saving the copy before returning, replace
+the 10 inside the product by 12. The direct read still costs 10.
+If checks and original reads run simultaneously, adding their durations
+can count the same time twice. Sketch the timeline first.
+
+\lesson{fresh}{How can a hit be wrong?}
+A key tells you which item you found. It does not tell you whether
+the item changed. A copy that no longer represents the current value
+is \textbf{stale}. An update outside the application can leave an old
+copy untouched~\cite{azure,aws}.
+
+\studyfigure{fig-1}{figures/time.png}{Time runs left to right. The original changes between saving and reading the copy.}
+\FloatBarrier
+
+\Needspace{7\baselineskip}
+\task{fresh-worked}{Worked case} At noon a timetable says 14:00.
+At 12:01 the operator changes it to 13:45. At 12:02 your photo still
+says 14:00. Is the photo a hit?
+\task{fresh-worked-answer}{Diagnosis} Yes, the requested copy exists.
+You could still miss the train. Our speed calculation never compared
+the returned value with the current one.
+
+\task{fresh-guided}{Try a time limit} Suppose copies expire five minutes
+after creation. Would the 12:02 lookup be safe?
+\task{fresh-guided-answer}{Check} No. Discarding the photo at 12:05
+leaves a window of stale answers. A time limit constrains age, while
+checking the current version asks whether anything changed.
+
+\begin{practice}{fresh-independent}{Problem 3} A ticket app shows one seat left.
+Another customer buys it. The app still has a copy. Which result can
+you use for browsing? What must happen before promising the seat?
+\end{practice}
+
+\topicheading{Teach it back}
+Tell a friend why checking a copy can slow a system down. Use one
+counterexample where the system is faster but the answer is wrong.
+
+\topicheading{One week later}
+A lookup takes 2~ms, a direct read 8~ms and every other request misses.
+Predict the average. Would your answer prove a displayed balance is current?
+
+\answerkey{solutions}{Solutions and self-check}
+\task{paths-independent-answer}{1. Trace} Three requests mean three checks.
+A and B each cause one store read and one copy written by the app. The
+last A hits. If you counted only two checks, retrace the common box
+in Figure~\ref{fig-0}.
+
+\task{cost-independent-answer}{2. Predict} Pay 4~ms every time and 10~ms
+on seven out of ten requests. The mean is $4+0.7(10)=11$ ms, slower
+than the 10~ms direct read. Equality requires $4+10(1-h)=10$, so
+$h=0.4$. More than four hits in ten are needed for savings.
+If you used the earlier threshold, identify the input that changed.
+
+\task{fresh-independent-answer}{3. Decide} A labelled estimate may be
+acceptable for browsing if the user understands it can change. To
+promise a seat, have the authoritative system check and reserve it as
+one indivisible action. Even checking immediately before a separate
+reservation leaves room for another buyer to intervene. The copy
+alone cannot give this guarantee.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{azure} Microsoft, Cache-Aside pattern. See Solution and the
+Consistency discussion. Accessed 26 December 2026.
+\newline\url{https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside}
+\bibitem{aws} Amazon Web Services, Caching challenges and strategies
+(2019), When we use caching.
+\newline\url{https://aws.amazon.com/builders-library/caching-challenges-and-strategies/}
+\end{thebibliography}
+\textbf{Delayed check.} $2+0.5(8)=6$ ms. Timing tells you nothing
+about an intervening update.
+\end{document}

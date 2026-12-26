@@ -1,5 +1,5 @@
-// CLI: probe the environment (Node, TeX engines, Poppler) as JSON.
-// Agents: run first; choose pdflatex/tectonic from what is actually present.
+// CLI: probe the environment (Node, TeX tools, Poppler) as JSON.
+// pdfLaTeX is the supported engine. Report other tools for diagnostics.
 import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -28,6 +28,11 @@ console.log(
       tectonic: probe("tectonic"),
       pdflatex: probe("pdflatex"),
       latexmk: probe("latexmk"),
+      pdftotext: probe("pdftotext"),
+      pdffonts: probe("pdffonts"),
+      bibtex: probe("bibtex"),
+      makeindex: probe("makeindex"),
+      supportedEngine: "pdflatex",
       pdftoppm: probe("pdftoppm"),
       pdfinfo: probe("pdfinfo"),
     },

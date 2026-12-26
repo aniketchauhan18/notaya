@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 2,
+  "topic": "When does a cache help?",
+  "audience": "Beginner who can average numbers",
+  "depth": "full",
+  "sourceMode": "web",
+  "scope": "Single copy, serial reads and freshness",
+  "exclusions": [
+    "Distributed coordination"
+  ],
+  "researchDate": "2026-12-26",
+  "gaps": [
+    "No production measurements"
+  ],
+  "stopReason": "Both paths and the consistency caveat documented. Remaining numerical results follow from explicit assumptions.",
+  "sections": [
+    {
+      "id": "paths",
+      "steps": [
+        {
+          "action": "teach",
+          "concept": "copy"
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "steps": [
+        {
+          "action": "teach",
+          "concept": "average"
+        }
+      ]
+    },
+    {
+      "id": "fresh",
+      "steps": [
+        {
+          "action": "teach",
+          "concept": "stale"
+        }
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "copy",
+      "name": "A reusable copy",
+      "assumed": false,
+      "requires": []
+    },
+    {
+      "id": "average",
+      "name": "Mean request time",
+      "assumed": false,
+      "requires": [
+        "copy"
+      ]
+    },
+    {
+      "id": "stale",
+      "name": "Stale value",
+      "assumed": false,
+      "requires": [
+        "copy"
+      ]
+    }
+  ],
+  "goals": [
+    {
+      "id": "g-paths",
+      "section": "paths",
+      "task": "Trace a hit and a miss",
+      "concepts": [
+        "copy"
+      ]
+    },
+    {
+      "id": "g-cost",
+      "section": "cost",
+      "task": "Compare average times",
+      "concepts": [
+        "average"
+      ]
+    },
+    {
+      "id": "g-fresh",
+      "section": "fresh",
+      "task": "Detect an outdated result",
+      "concepts": [
+        "stale"
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "paths-worked",
+      "goal": "g-paths",
+      "kind": "worked",
+      "answer": "paths-worked-answer",
+      "rationale": "A miss adds an original read",
+      "mistake": "Skipping the first check"
+    },
+    {
+      "id": "paths-guided",
+      "goal": "g-paths",
+      "kind": "guided",
+      "answer": "paths-guided-answer",
+      "rationale": "A miss adds an original read",
+      "mistake": "Skipping the first check"
+    },
+    {
+      "id": "paths-independent",
+      "goal": "g-paths",
+      "kind": "independent",
+      "answer": "paths-independent-answer",
+      "rationale": "A miss adds an original read",
+      "mistake": "Skipping the first check"
+    },
+    {
+      "id": "cost-worked",
+      "goal": "g-cost",
+      "kind": "worked",
+      "answer": "cost-worked-answer",
+      "rationale": "Count every check once",
+      "mistake": "Charging only hits"
+    },
+    {
+      "id": "cost-guided",
+      "goal": "g-cost",
+      "kind": "guided",
+      "answer": "cost-guided-answer",
+      "rationale": "Count every check once",
+      "mistake": "Charging only hits"
+    },
+    {
+      "id": "cost-independent",
+      "goal": "g-cost",
+      "kind": "independent",
+      "answer": "cost-independent-answer",
+      "rationale": "Count every check once",
+      "mistake": "Charging only hits"
+    },
+    {
+      "id": "fresh-worked",
+      "goal": "g-fresh",
+      "kind": "worked",
+      "answer": "fresh-worked-answer",
+      "rationale": "Compare the two versions",
+      "mistake": "Treating fast as fresh"
+    },
+    {
+      "id": "fresh-guided",
+      "goal": "g-fresh",
+      "kind": "guided",
+      "answer": "fresh-guided-answer",
+      "rationale": "Compare the two versions",
+      "mistake": "Treating fast as fresh"
+    },
+    {
+      "id": "fresh-independent",
+      "goal": "g-fresh",
+      "kind": "independent",
+      "answer": "fresh-independent-answer",
+      "rationale": "Compare the two versions",
+      "mistake": "Treating fast as fresh"
+    }
+  ],
+  "claims": [
+    {
+      "id": "lookup",
+      "section": "paths",
+      "statement": "The app loads a missing item and populates the cache",
+      "conditions": "Application-managed cache-aside",
+      "kind": "fact",
+      "evidence": [
+        {
+          "source": "azure",
+          "locator": "Solution, steps 1 through 3",
+          "origin": "azure-pattern",
+          "finding": "On a miss the application retrieves the item from storage and adds it to the cache.",
+          "role": "supports"
+        }
+      ]
+    },
+    {
+      "id": "old",
+      "section": "fresh",
+      "statement": "An external update can leave a stale copy",
+      "conditions": "Application-managed cache-aside",
+      "kind": "fact",
+      "evidence": [
+        {
+          "source": "azure",
+          "locator": "Consistency discussion",
+          "origin": "azure-pattern",
+          "finding": "A write by another process can bypass the copy.",
+          "role": "supports"
+        },
+        {
+          "source": "aws",
+          "locator": "When we use caching, final paragraphs",
+          "origin": "amazon-experience",
+          "finding": "Acceptable staleness depends on what the caller needs.",
+          "role": "qualifies"
+        }
+      ]
+    },
+    {
+      "id": "inputs",
+      "section": "cost",
+      "statement": "A check costs 1 ms and an original read costs 10 ms",
+      "kind": "hypothetical",
+      "conditions": "Serial reads and free fills"
+    },
+    {
+      "id": "threshold",
+      "section": "cost",
+      "statement": "Savings require more than one hit in ten",
+      "kind": "derived",
+      "conditions": "Mean cost below 10 ms",
+      "inputs": [
+        "lookup",
+        "inputs"
+      ],
+      "reasoning": "Ten checks cost 10 ms. Avoiding one 10 ms read offsets that cost. A strict saving requires more than one avoided read."
+    },
+    {
+      "id": "reuse",
+      "kind": "fact",
+      "section": "cost",
+      "statement": "Repeated use of the same results matters for the hit rate.",
+      "conditions": "Cache keyed by query with no preloading",
+      "evidence": [
+        {
+          "source": "aws",
+          "locator": "When we use caching, paragraph on hit ratio",
+          "origin": "amazon-experience",
+          "finding": "Queries with unique results give little opportunity for reuse.",
+          "role": "supports"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "azure",
+      "title": "Cache-Aside pattern",
+      "creator": "Microsoft",
+      "published": "unknown",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "aws",
+      "creator": "Amazon Web Services",
+      "title": "Caching challenges and strategies",
+      "published": "2019-12-05",
+      "accessed": "2026-12-26",
+      "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/"
+    }
+  ],
+  "figures": [
+    {
+      "id": "fig-0",
+      "section": "paths",
+      "question": "What happens after each check?",
+      "concepts": [
+        "copy"
+      ],
+      "spec": "figures/paths.spec.json",
+      "alt": "Every request checks the copy. A hit returns it. On a miss the app reads the original, stores a copy and returns the value.",
+      "exports": [
+        "png",
+        "excalidraw",
+        "mmd"
+      ]
+    },
+    {
+      "id": "fig-1",
+      "section": "fresh",
+      "question": "When is a hit stale?",
+      "concepts": [
+        "stale"
+      ],
+      "spec": "figures/time.spec.json",
+      "alt": "The app copies A. The original changes to B. A later hit still returns A.",
+      "exports": [
+        "png",
+        "excalidraw",
+        "mmd"
+      ]
+    }
+  ],
+  "research": {
+    "questions": [
+      {
+        "goal": "g-paths",
+        "question": "Who fills a missing entry?",
+        "claims": [
+          "lookup"
+        ],
+        "challenge": "A read-through cache can fill itself. Does that apply here?",
+        "conclusion": "The application fills it in this model.",
+        "status": "answered"
+      },
+      {
+        "goal": "g-cost",
+        "question": "How often must requests repeat before checking a copy pays?",
+        "claims": [
+          "threshold",
+          "reuse"
+        ],
+        "challenge": "Test all misses and a nonzero cost of filling the cache.",
+        "conclusion": "The illustrative threshold is 10% hits. It changes when costs change.",
+        "status": "limited",
+        "gap": "No production timings or workload measurements."
+      },
+      {
+        "goal": "g-fresh",
+        "question": "Can a hit return a wrong answer?",
+        "claims": [
+          "old"
+        ],
+        "challenge": "Consider a write to the original during a copy's lifetime.",
+        "conclusion": "A hit proves presence. Accuracy requires a freshness check or a suitable policy.",
+        "status": "answered"
+      }
+    ],
+    "searches": [
+      {
+        "method": "web",
+        "query": "Read Microsoft Cache-Aside pattern, Solution and Consistency",
+        "kept": [
+          "azure"
+        ],
+        "decision": "Defines the actor and update boundary. No measured latency inferred."
+      },
+      {
+        "method": "web",
+        "query": "Find hit rate in AWS Caching challenges and strategies",
+        "kept": [
+          "aws"
+        ],
+        "decision": "Tests the model against workload and staleness considerations. Excludes unrelated cache fleet operations."
+      }
+    ]
+  }
+}

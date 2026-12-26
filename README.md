@@ -2,14 +2,43 @@
 
 [![CI](https://github.com/aniketchauhan18/notaya/actions/workflows/ci.yml/badge.svg)](https://github.com/aniketchauhan18/notaya/actions/workflows/ci.yml)
 
-**Excalidraw-style diagrams and LaTeX notes PDFs, as a skill for AI agents.**
+**Research a topic from first principles and turn it into a printable learning guide.**
 
 Notaya teaches an AI agent (Claude Code, Cursor, Codex, and other
 agentskills-compatible agents) to produce polished study-notes PDFs:
 hand-drawn architecture diagrams with machine-checked routing, typeset in
-LaTeX with a proper modular type scale.
+LaTeX with a shared print style.
 
 The name blends *notes* with *aya*.
+
+## Learn a subject from scratch
+
+Invoke Notaya with a topic such as “Caching”. The agent plans for a beginner, reads sources, connects claims to passages, teaches prerequisites and gives practice with worked answers. For source-only revision, specify the material and page limit. For web research the agent needs browsing access.
+
+The agent writes the guide. The TypeScript commands below build and check an existing guide directory. Use the [cache lesson](examples/learning/cache/main.tex) or [history lesson](examples/learning/history/main.tex) as a starting point. See the [study record format](references/study-record.md).
+
+```bash
+npm ci
+npm run doctor
+npx tsx scripts/fetch-font.ts
+npm run verify:study -- examples/learning/cache/study.json
+npm run build:example -- examples/learning/cache build/cache
+npm run verify:guide -- build/cache/study.json build/cache/main.pdf
+```
+
+Use a fresh output directory for each build. Replace each occurrence of the guide name in the commands with `history` for the no-figure example. The output contains the PDF, TeX, JSON record, auxiliary files and declared exports. Verification writes extracted text, page previews and `verification.json`. A build manifest detects changed files. Share the PDF and editable sources, keeping diagnostic files private where appropriate.
+
+The v2 study check connects every goal to a research question, records search decisions, distinguishes supporting and contrary evidence, and checks derivations and practice coverage. See the [research workflow](references/research.md). The guide check compares the compiled labels, citations, figures and exports and runs Poppler. A provisional guide cannot pass final verification. Review the actual sources and inspect every page before delivery. Automated checks cannot judge teaching quality. See [evaluation prompts](evals/prompts.md) and [review criteria](evals/review.md).
+
+For release comparisons run `npm run evaluate -- evals/results.json`. The empty initial record deliberately reports incomplete. Keep completed evaluation records in a private copy outside the repository.
+
+## Typography and print checks
+
+Use the [notes template](assets/notes-template.tex) with [notaya.sty](assets/notaya.sty). Both pilots use this style. Guide builds include the style file in the output. Keep it beside the TeX source when editing elsewhere. The standalone build command can also find the bundled style.
+
+The [typography guide](references/typography.md) covers cover titles, running headers, lesson headings, exercises, captions and references. Full verification uses Poppler including pdffonts. The typography report shows estimated line length, minimum text clearance and embedded fonts. Review any warnings alongside the rendered previews.
+
+Open the contact sheet listed under `layout.index` in `verification.json`. See [visual review](references/typography.md#visual-review) for comparing builds, interpreting measurement crops and recording approval for an exact PDF.
 
 ## Install
 
@@ -24,10 +53,10 @@ Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
 - **Diagrams**: spec JSON to Excalidraw-style SVG/PNG (roughjs + resvg).
   Layer containers, semantic arrows, text that never overflows its block.
 - **Pixel-perfect audit**: no line crosses a component, no shared lanes,
-  no title/footer collisions. A 50-iteration feedback loop proves it.
-- **Typography**: minor-third type scale, distinct heading hierarchy,
-  full-width abstract, non-bold contents, letterspaced running header,
-  centred figures, and no em dashes.
+  no title/footer collisions. The feedback loop repeats the geometry checks 50 times.
+- **Typography**: 13 pt Latin Modern Roman text with 20 mm side margins, distinct heading hierarchy,
+  flush-left paragraph starts, a dedicated contents page, letterspaced running header,
+  centred figures with handwritten Caveat labels, and no em dashes.
 - **Verification**: compile twice, check warnings, render pages, look at them.
 - **Editable exports**: every diagram also exports to native `.excalidraw`
   (bound arrows, bound text) and Mermaid DSL, from the same audited spec.
@@ -36,17 +65,17 @@ Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
 
 ```bash
 npm install
-npx tsx scripts/fetch-font.ts                  # Caveat font (not in git; labels are blank without it)
+npx tsx scripts/fetch-font.ts                  # Caveat for all diagrams
 npx tsx scripts/doctor.ts                      # probe Node / font / TeX / Poppler
 npx tsx scripts/audit-lines.ts examples/cache.spec.json
 npx tsx scripts/diagrams.ts examples/cache.spec.json examples/cache.png
 npx tsx scripts/verify.ts examples/cache.spec.json   # machine-readable report
 npm test                                             # edge-case tests
-npx tsx scripts/build-pdf.ts your-notes.tex     # needs pdflatex or tectonic
+npx tsx scripts/build-pdf.ts your-notes.tex     # needs pdfLaTeX
 ```
 
-Requirements: Node.js 20+. For PDF compilation, pdflatex (TinyTeX) or
-tectonic; pdftoppm (Poppler) for visual QA. Without TeX, Notaya still
+Requirements: Node.js 20+. For PDF compilation, pdfLaTeX (TinyTeX or TeX Live).
+Install Poppler utilities for full verification. Without TeX, Notaya still
 delivers the `.tex` source and diagram files.
 
 ## Layout

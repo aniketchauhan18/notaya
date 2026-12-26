@@ -78,7 +78,7 @@ export function fitLabel(
   shape?: string,
 ): { lines: string[]; fontSize: number } {
   const inner = (INNER[shape ?? "rect"] ?? 0.94) * boxW;
-  const charW = (fs: number) => fs * 0.38; // conservative Caveat average glyph width
+  const charW = (fs: number) => fs * 0.38;
   let smallest: string[] = label.split("\n");
   for (let fs = 36; fs >= 22; fs -= 2) {
     const maxChars = Math.max(4, Math.floor((inner - 28) / charW(fs)));
@@ -359,12 +359,13 @@ export function assertFontExists(fontPath: string): void {
 }
 
 export function renderPng(spec: DiagramSpec, outPng: string): void {
-  const errors = audit(spec);
+  const errors = [...audit(spec), ...pixelAudit(spec)];
   if (errors.length) throw new Error("Overlap audit failed:\n" + errors.join("\n"));
   const here = dirname(fileURLToPath(import.meta.url));
   const font = join(here, "..", "assets", "fonts", "Caveat.ttf");
   assertFontExists(font);
   const svg = renderSvg(spec);
+  mkdirSync(dirname(outPng), { recursive: true });
   writeFileSync(outPng.replace(/\.png$/, ".svg"), svg);
   const png = new Resvg(svg, {
     fitTo: { mode: "width", value: 2000 },
@@ -373,7 +374,6 @@ export function renderPng(spec: DiagramSpec, outPng: string): void {
   })
     .render()
     .asPng();
-  mkdirSync(dirname(outPng), { recursive: true });
   writeFileSync(outPng, png);
 }
 

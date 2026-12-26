@@ -1,8 +1,8 @@
 # Large documents
 
-- Split by chapter: main.tex includes chapters/*.tex; compile from main.
+- Split by chapter: main.tex uses `\input` for chapters/*.tex; compile from main.
 - Bibliography: keep references.bib beside main.tex; build-pdf runs the
-  bibtex pass automatically when a .bib file is present.
+  bibtex pass automatically when the auxiliary file declares bibliography data.
 - Index: load makeidx, mark terms with \index{}, run makeindex between
   passes; build-pdf does this when an .idx file appears.
 - Cross-references: label every figure, table, and section; unresolved

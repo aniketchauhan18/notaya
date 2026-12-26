@@ -1,158 +1,43 @@
-% Notaya notes template. Compile twice with pdflatex or tectonic
-% so the contents and references resolve. Replace TITLE, SERIES,
-% AUTHOR, and the placeholder sections. No em dashes.
-\documentclass[11pt,a4paper]{article}
-
-\usepackage[left=2.2cm,right=2.2cm,top=2.2cm,bottom=2.8cm,headheight=14pt,headsep=0.7cm,footskip=1.1cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage{letterspace}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{enumitem}
-\usepackage[dvipsnames]{xcolor}
-\usepackage{tcolorbox}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage{caption}
-\usepackage{graphicx}
-\usepackage[hidelinks]{hyperref}
-\usepackage{xurl}
-\urlstyle{same}
-\usepackage{tocloft}
-\usepackage{listings}
-\usepackage{textcomp}
-
-% Code blocks (Plan D): listings minimal, colour palette, line numbers.
-\definecolor{codekw}{HTML}{0550AE}
-\definecolor{codestr}{HTML}{0A3069}
-\definecolor{codecom}{HTML}{6E7781}
-\definecolor{codetype}{HTML}{8250DF}
-\lstdefinelanguage{TypeScript}{
-  keywords={class,interface,implements,extends,constructor,private,public,
-    readonly,async,await,return,new,this,const,let,function,if,else,throw,for,of},
-  keywordstyle=\color{codekw}\bfseries,
-  ndkeywords={string,number,boolean,void,Promise},
-  ndkeywordstyle=\color{codetype},
-  sensitive=true, morecomment=[l]{//}, morecomment=[s]{/*}{*/},
-  commentstyle=\color{codecom}\itshape,
-  morestring=[b]", morestring=[b]', stringstyle=\color{codestr}}
-\lstdefinestyle{notaya}{
-  basicstyle=\ttfamily\small, keywordstyle=\color{codekw}\bfseries,
-  commentstyle=\color{codecom}, stringstyle=\color{codestr},
-  numbers=left, numberstyle=\tiny\color{codecom}, numbersep=10pt,
-  frame=single, rulecolor=\color{black!35}, framesep=6pt,
-  xleftmargin=26pt, framexleftmargin=22pt,
-  keepspaces=true, columns=fullflexible, tabsize=2,
-  breaklines=true, breakatwhitespace=true,
-  postbreak=\mbox{\textcolor{codecom}{$\hookrightarrow$}\space},
-  showstringspaces=false, upquote=true,
-  aboveskip=10pt, belowskip=10pt, captionpos=b}
-\lstset{style=notaya}
-% Code header: filename left, copy affordance right. In a PDF the copy
-% label is visual; the code text itself stays selectable for copying.
-\newcommand{\copyicon}{%
-  \begin{tikzpicture}[baseline=-1pt,scale=0.09,line width=0.7pt]
-    \draw[rounded corners=1pt,fill=white] (0.45,0) rectangle (2.2,2.3);
-    \draw[rounded corners=1pt,fill=white] (0,0.45) rectangle (1.75,2.75);
-  \end{tikzpicture}}
-\newcommand{\codeheader}[1]{%
-  \par\noindent{\small\ttfamily #1}%
-  \par\vspace{-6pt}}
-
-\hypersetup{pdftitle={TITLE}, pdfauthor={AUTHOR}, pdfsubject={SERIES}}
-
-% Heading hierarchy: section 13pt, subsection 12pt, subsubsection 11pt.
-\titleformat{\section}{\normalfont\fontsize{13}{16}\selectfont\bfseries}{\thesection}{1em}{}
-\titleformat{\subsection}{\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{0.8em}{}
-\titleformat{\subsubsection}{\normalfont\small\bfseries}{\thesubsubsection}{0.8em}{}
-\titlespacing*{\section}{0pt}{26pt plus 4pt}{9pt}
-\titlespacing*{\subsection}{0pt}{18pt plus 3pt}{6pt}
-\setlist[itemize]{leftmargin=2.2em,labelsep=0.7em,itemsep=2pt,topsep=4pt,parsep=0pt,partopsep=0pt}
-\setlist[enumerate]{leftmargin=2.2em,labelsep=0.7em,itemsep=2pt,topsep=4pt,parsep=0pt,partopsep=0pt}
-\captionsetup{font={small,stretch=1.05},labelfont={bf},labelsep=period,margin=0.6cm,skip=8pt}
-\renewcommand{\arraystretch}{1.15}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt plus 2pt}
-\linespread{1.18}
-\setlength{\emergencystretch}{2em}
-\widowpenalty=10000
-\clubpenalty=10000
-\hyphenpenalty=500
-\frenchspacing
-\raggedbottom
-
-% Contents entries are never bold.
-\setlength{\cftbeforesecskip}{6pt}
-\renewcommand{\cftsecfont}{\normalfont}
-\renewcommand{\cftsecpagefont}{\normalfont}
-\renewcommand{\cftsubsecfont}{\normalfont}
-\renewcommand{\cftsubsecpagefont}{\normalfont}
-
-% Letterspaced uppercase running header over a full-width rule.
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\lsstyle\MakeUppercase{TITLE}}
-\fancyhead[R]{\small\lsstyle\MakeUppercase{SERIES}}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-
-% Abstract spans the full text width, aligned with body pages.
-\renewenvironment{abstract}
-  {\begin{center}\bfseries\fontsize{13}{16}\selectfont Abstract\end{center}\vspace{6pt}\noindent\ignorespaces}
-  {\par\vspace{12pt}}
-
-\newtcolorbox{keyidea}{
-  colback=white, colframe=black, boxrule=0.6pt, arc=0mm,
-  left=3mm, right=3mm, top=2mm, bottom=2mm, before skip=8pt, after skip=8pt}
-
+% Use with notaya.sty. Replace the metadata, abstract and teaching example.
+\documentclass[12pt,a4paper]{article}
+\usepackage{notaya}
+\notesinfo{TITLE}{SUBTITLE}{SHORT TITLE}{SERIES}
 \begin{document}
-
-\begin{titlepage}
-\thispagestyle{empty}
-\vspace*{\fill}
-\begin{center}
-{\fontsize{28}{34}\selectfont\bfseries TITLE\par}
-\vspace{14pt}
-{\large SERIES\par}
-\vspace{28pt}
-{\normalsize AUTHOR\par}
-\end{center}
-\vspace*{\fill}
-\end{titlepage}
-
+\notesopening
 \begin{abstract}
 Write the abstract here. State what these notes cover, the order of
 ideas, and what the reader will be able to do afterwards.
 \end{abstract}
-\newpage
 
 \tableofcontents
-\newpage
 
-\section{First section}
-First paragraph after a heading is not indented. Subsequent paragraphs
-use a 1.2em indent with no vertical space between them.
+\lesson{paths}{Why keep a copy?}
+A cache holds data for reuse. When the requested copy is absent,
+the application can read the original and save a copy for next
+time~\cite{azure}.
 
-\begin{figure}[htbp]
-\centering
-% \includegraphics[width=\textwidth]{figures/example.png}
-\caption{Describe what the diagram proves, not only what it shows.}
-\label{fig:example}
-\end{figure}
+\task{paths-worked}{Worked example} Start with an empty cache and request A twice.
+\task{paths-worked-answer}{Reasoning} The first request reads the original and saves A.
+The second request uses that copy. We checked twice but read the original once.
 
-\begin{keyidea}
-\textbf{Key idea.} One sentence the reader should remember.
-\end{keyidea}
+% Example figure (declare the same ID in study.json)
+% \studyfigure{fig-paths}{figures/paths.png}{Both paths pay for the lookup.}
+\begin{practice}{paths-independent}{Try it}
+Start empty and request A, B, A with space for both items.
+How many times do we check? How many times do we read the original?
+Check your reasoning on page~\pageref{paths-independent-answer}.
+\end{practice}
+
+\clearpage
+\section*{Solution}\label{paths-independent-answer}
+Three requests mean three checks. Only the first A and the first B
+need a read. If you counted only two checks, follow the last request
+in Section~\ref{paths}.
 
 \begin{thebibliography}{9}
 \small\raggedright
 \setlength{\itemsep}{6pt}
-\bibitem{example} Author. \textup{Title.}
-\newline\url{https://example.com}
+\bibitem{azure} Microsoft. Cache-Aside pattern, Solution.
+\newline\url{https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside}
 \end{thebibliography}
-
 \end{document}

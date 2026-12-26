@@ -6,7 +6,7 @@ selectable), no tcolorbox title bar.
 
 ## Style
 - Keywords blue bold, types purple, strings dark blue, comments grey
-  italic. Custom TypeScript language definition in the template;
+  upright. Custom TypeScript language definition in notaya.sty;
   listings ships Java/Python/Go/SQL.
 - Indentation: keepspaces, fullflexible columns, tabsize 2, long lines
   break at whitespace with a continuation marker.
@@ -18,7 +18,7 @@ classes are a defect. Trim bodies that do not teach with `// ...`,
 but keep the structure readable.
 
 ## Filename header
-`\codeheader{file-name.ts}` before the listing: plain monospace
+`\codeheader{file-name.ts}` before the listing: plain Roman
 filename, no background, no copy icon, starting exactly at the frame's
 left border. No copy button: PDFs cannot copy to clipboard reliably;
 the code text is selectable, which is the copy mechanism.

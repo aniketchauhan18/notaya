@@ -1,0 +1,63 @@
+{
+  "title": "When a hit is wrong",
+  "alt": "The app copies A. The original changes to B. A later hit still returns A.",
+  "boxes": [
+    {
+      "id": "copy",
+      "x": 60,
+      "y": 150,
+      "w": 410,
+      "h": 144,
+      "label": "App copies A",
+      "fill": "#a5d8ff"
+    },
+    {
+      "id": "change",
+      "x": 570,
+      "y": 150,
+      "w": 460,
+      "h": 144,
+      "label": "Original now B",
+      "fill": "#ffec99"
+    },
+    {
+      "id": "later",
+      "x": 1130,
+      "y": 150,
+      "w": 410,
+      "h": 144,
+      "label": "Hit returns A",
+      "fill": "#ffc9c9"
+    }
+  ],
+  "connectors": [
+    {
+      "from": "copy",
+      "to": "change",
+      "points": [
+        {
+          "x": 470,
+          "y": 222
+        },
+        {
+          "x": 570,
+          "y": 222
+        }
+      ]
+    },
+    {
+      "from": "change",
+      "to": "later",
+      "points": [
+        {
+          "x": 1030,
+          "y": 222
+        },
+        {
+          "x": 1130,
+          "y": 222
+        }
+      ]
+    }
+  ]
+}

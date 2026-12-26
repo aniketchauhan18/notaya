@@ -1,177 +1,63 @@
----
-name: first-principles-research
-description: Deep, exhaustive research on any topic, built from first principles and explained so anyone can understand it. Use when the user says "research", "deep dive", "explain from scratch", "explain like I'm new", or asks to understand a topic completely, including every minute detail, edge cases, history, trade-offs, and open questions.
----
+# Research from first principles
 
-# First-Principles Research
+The reader should be able to reconstruct an explanation, predict what changes under different conditions, and trace what the explanation rests on. Keep the working evidence in [study.json](study-record.md). Teach the results in the PDF.
 
-## Mission
-Produce a research report that (1) builds the topic from irreducible fundamentals,
-(2) leaves no important detail out, (3) is backed by verifiable sources, and
-(4) is explainable to a smart beginner with zero background.
+## 1. Turn a topic into an investigation
 
-## Operating rules
-- Never assert a non-trivial fact without a source. Mark unsourced reasoning as "Inference".
-- Prefer primary sources: specs, RFCs, papers, official docs, source code, standards, datasets.
-- Cross-check every key claim with at least 2 independent sources. Flag conflicts openly.
-- Define every term at first use. No unexplained jargon, acronyms, or "obviously".
-- Separate facts, consensus, opinion, and speculation using labels.
-- Record the date of each time-sensitive fact (prices, versions, stats, laws).
-- If the topic is ambiguous, ask ONE clarifying question; otherwise proceed.
-- If evidence is thin or contested, say so. Never fill gaps with confident guesses.
+Assume a curious beginner unless the reader specifies otherwise. State the central question, prior knowledge, intended outcomes and exclusions. A bare topic gets a full guide. Respect source restrictions and page budgets.
 
-## Phase 0: Scope
-Write down before researching:
-1. Topic restated in one sentence.
-2. Audience (default: curious beginner, can read but has no domain background).
-3. Depth (default: exhaustive).
-4. Purpose (learn / decide / build / teach / interview).
-5. Out-of-scope items.
+- Quick review covers one mechanism, application and important boundary.
+- Full develops each goal through the mechanism, evidence, alternatives where relevant, failure cases and practice.
+- Exhaustive follows the material evidence back to its origins, compares methods and interpretations, and includes relevant history and open questions. Divide broad subjects into coherent modules. Name the boundary of the current guide.
 
-## Phase 1: Decompose to first principles
-1. Ask "What is this really made of?" repeatedly until reaching things that need no further justification (physical laws, math, definitions, human needs, economic incentives, basic computing primitives).
-2. Produce a **dependency tree**: each concept lists the concepts it relies on.
-3. Identify the problem this topic exists to solve. Ask "What would the world look like without it?"
-4. List the assumptions everyone makes. Test each: is it a law, a convention, or a habit?
-5. Build a glossary of every term in the tree.
+For each goal write a question that a learner can answer or test. Work backwards from the answer to its prerequisites. What observation motivates this idea? Which parts are definitions, chosen conventions, observations or assumptions? What breaks if one is removed? Stop at the reader's declared baseline. Replace circular explanations with something they can observe or construct. Update the dependency map whenever research uncovers a missing step.
 
-## Phase 2: Question map
-Generate and answer questions in all these categories:
-- What: definition, components, variants, boundaries, what it is NOT.
-- Why: motivation, problems solved, why alternatives lost or won.
-- How: mechanism step by step, data and control flow, algorithms, math.
-- Who/When/Where: origin, key people, timeline, adoption, geography.
-- How much: costs, performance, scale, limits, numbers (with units and dates).
-- What if: failure modes, edge cases, attacks, misuse, extreme inputs.
-- Compared to what: alternatives, trade-offs, when to choose each.
-- What's next: open problems, active research, trends, risks.
-- Misconceptions: common myths and why they are wrong.
+For example, “What is caching?” can conceal three different questions. Who supplies a missing copy? Under what conditions is checking it cheaper? Can a fast answer be wrong? These need a documented mechanism, a derivation and a counterexample respectively.
 
-## Phase 3: Evidence gathering
-1. Run many targeted searches (aim for 15+ distinct queries). Vary phrasing; search for criticism and failures too, not just praise.
-2. Use `perplexity_research` (or the available deep-research/search tool) for broad synthesis, then verify its claims against the cited primary sources.
-3. Read the actual sources. Do not rely on snippets for key claims.
-4. Keep an evidence log: claim | source | date | reliability (High/Med/Low) | agrees or conflicts with.
-5. Seek the strongest opposing view and represent it fairly.
-6. Stop when new searches only repeat known information.
+## 2. Decide what evidence could answer each question
 
-## Phase 4: Build the explanation (bottom-up)
-Layer the report so each layer only uses ideas already explained:
-1. **Layer 0, Intuition:** a plain-language story or analogy (max 5 sentences).
-2. **Layer 1, Foundations:** the irreducible building blocks, each defined simply.
-3. **Layer 2, Mechanism:** how the blocks combine, step by step, with a worked example using real numbers.
-4. **Layer 3, Detail:** edge cases, internals, parameters, variants, performance, limits.
-5. **Layer 4, Context:** history, alternatives, trade-offs, real-world uses.
-6. **Layer 5, Frontier:** open problems, controversies, future directions.
+| Question | Start with | Check before generalising |
+|---|---|---|
+| What does a system promise? | Applicable standard, specification or official implementation | Version, configuration, exceptions and whether the property is required or optional |
+| Why does a mathematical result hold? | Definitions, assumptions and a derivation | Recompute the crucial step, test boundary cases and try relaxing one assumption |
+| What happens in practice? | Original measurements, data and methods alongside a synthesis | Population, baseline, units, uncertainty, conditions, selection effects and independent replication |
+| What caused an event? | Contemporary evidence plus scholarly interpretations | Provenance, missing records, chronology, incentives and rival causal mechanisms |
+| Which design should I choose? | Constraints, measured workloads and documented trade-offs | Change the workload, failure costs or decision criterion and see if the recommendation reverses |
 
-For each concept use this pattern:
-**Plain definition -> Analogy -> Precise definition -> Worked example -> Common mistake -> Why it matters.**
+For an analogy, state which features carry over and which do not. A persuasive story can motivate a question. It cannot establish an empirical result.
 
-## Phase 5: Verify and stress-test
-- Re-derive key results independently (math, code, or logic). Run code where possible.
-- "Explain it to a 12-year-old" test: rewrite any paragraph that fails.
-- Look for gaps by asking what a skeptical expert would object to.
-- Check every number, date, name, and version against the evidence log.
-- Remove anything unsupported, or relabel it as Inference.
+## 3. Search in response to gaps
 
-## Output format
-1. **TL;DR** (5 bullets max)
-2. **Why this matters**
-3. **Glossary**
-4. **First-principles breakdown** (dependency tree + Layers 0-2)
-5. **Deep dive** (Layer 3, as many subsections as needed)
-6. **Context and alternatives** (comparison table with trade-offs)
-7. **Edge cases, failure modes, myths**
-8. **Open questions and frontier**
-9. **Confidence and gaps:** what is well-established, contested, or unknown
-10. **Sources:** numbered, with title, author/org, date, link
-11. **Teach-it-back:** a 1-minute spoken explanation and 5 quiz questions with answers
+1. Orient with a reliable overview. Collect technical synonyms, alternative spellings, competing terms and original references. Search the full term as well as its acronym.
+2. Open the underlying source. Find the relevant section, table, figure or passage and read enough surrounding material to identify its scope. Follow a summary to the original where feasible. If access stops at a review, attribute the interpretation to the review. Never imply direct access to an unread paper.
+3. Seek the strongest plausible objection. Search a failed case, replication, alternative mechanism, changed version or disputed assumption. Try the specialist vocabulary of the opposing account. For settled definitions, test a boundary instead of manufacturing a dispute.
+4. Return to questions with weak support. Record the actual query or direct lookup, method, retained source IDs and decision. An unsuccessful search may have an empty retained list. Explain material exclusions, such as mismatched versions or an inaccessible original. Avoid logging private input verbatim.
+5. For supplied-only work search within the provided material. Respect the restriction even when a gap remains. If the requested evidence cannot be accessed, state the gap, narrow the answer or mark the work provisional. Never manufacture a search history.
 
-Use tables for comparisons, numbered steps for processes, diagrams in ASCII or Mermaid
-when structure helps. Keep sentences short. Prefer concrete examples over abstractions.
+For changing information, record the version, effective date and access date separately. Check whether the source has been superseded or corrected. If dates are unknown, say so. Do not imply a current answer from an undated snapshot.
 
-## Quality checklist (all must pass before delivering)
-- [ ] Every term defined before use
-- [ ] Every key claim sourced or marked Inference
-- [ ] At least one worked example with real numbers
-- [ ] Opposing views and failure modes covered
-- [ ] Dates attached to time-sensitive facts
-- [ ] A beginner could follow it start to finish
-- [ ] Confidence and gaps stated honestly
+## 4. Build and challenge the evidence record
 
-## Notaya integration
-Research output feeds notes PDF: TL;DR becomes abstract,
-glossary early, layers become sections, worked example
-with real numbers, diagrams per mechanism, sources as
-references, teach-it-back as closing section.
-Quality checklist gates PDF delivery.
+Keep one testable assertion per claim. Preserve conditions and qualifiers. For each cited passage, paraphrase its actual finding, give the locator and mark how it relates to the assertion. A qualification limits the scope. A challenge offers contrary evidence. Neither counts as positive support on its own.
 
-## Detailed execution specification
-### Search execution
-Queries per category What Why How Who How much What if
-Compared Next Misconceptions, minimum 15 distinct.
-Vary terminology synonyms acronyms expanded forms.
-Search criticism failure limits opposing view.
-Follow citations one hop to primary source.
-Record query, date, sources kept rejected reason.
-### Evidence log fields
-Claim, source title author org date URL, reliability,
-supporting conflicting sources, confidence, inference flag,
-number unit date, quote paraphrase location.
-### Dependency tree format
-Concept, depends on, defined where, example, mistake.
-Order teaching by dependency, never use before defined.
-### Concept template fields
-Plain definition, analogy limits of analogy, precise
-definition, worked example real numbers, common mistake,
-why matters, related concepts, source.
-### Numbers rules
-Unit, date, source, comparison context, order magnitude,
-range uncertainty, never naked number.
-### Comparison rules
-Alternatives, criteria, trade-offs buys costs, when choose,
-when avoid, migration cost, failure difference.
-### Failure rules
-Trigger, mechanism, symptom, detection, mitigation,
-recovery, example incident, prevention.
-### Diagram rules
-Mechanism diagram, dependency tree, timeline, comparison
-table, glossary terms only, legend, audit visual verify.
-### Writing rules
-Short sentences, concrete example before abstraction,
-one idea paragraph, define acronym first use, no obviously,
-no padding repetition inflated lists, quality read aloud.
-### PDF integration details
-Abstract TLDR, glossary early, layers sections, worked
-example boxed, diagrams centred, references numbered
-real URLs, teach-it-back closing, checklist gate.
-### Verification details
-Term scan, claim source scan, number check, date check,
-beginner walkthrough, expert objection list, opposing
-view fairness, confidence gaps honest, tests real-world.
+Track the underlying origin. A paper, a press release about it and a blog repeating it share one origin. Different web domains alone do not establish independence. For consequential or disputed claims seek independent support. Where it is unavailable, identify the dependence, bound the conclusion and surface that uncertainty to the learner. A single authoritative definition can suffice for what that authority specifies.
 
-## Adopted version 2026-12-26
-Depth quick standard exhaustive with query budgets stop
-rule 3 consecutive no new fact. No naked numbers.
-Evidence log example, reliability guide, concept example,
-comparison failure diagram rules, Phase 5 ten scans,
-Notaya export, expanded quality checklist.
-This version supersedes earlier research reference.
+When sources disagree, compare definitions, population, period, methods, incentives and outcome measures before weighing them. Explain whether the conflict survives that comparison. Prefer evidence that directly answers the question. Avoid giving equally prominent treatment to weak objections. If disagreement matters, cite both positions, explain the stronger case and say what evidence would change the conclusion.
 
-## Missing pieces added 2026-12-26
-Depth enforcement: standard minimum substantial report,
-exhaustive full layers, never thin 3-page PDF for
-standard depth. Page count is quality signal check,
-not goal, but thin output fails checklist.
-Highest effort model, no speed optimisation.
-Research before writing, evidence log before synthesis,
-glossary before mechanism, diagrams after mechanism,
-PDF after checklist, visual QA every section type.
+Separate observed inputs from invented teaching numbers. For a deduction, list the input claim IDs and show the essential reasoning. Recalculate independently, check units and limiting cases, and change an assumption. A valid deduction under hypothetical inputs remains conditional. Never convert it into a measured performance claim.
 
-## Depth per section rule
-Never increase section count with thin description.
-Each section must be deep: definition, mechanism,
-worked example, numbers with units dates sources,
-failure, misconception, why matters. Fewer deep
-sections beat many shallow sections. Contents list
-inflation is failure. Quality density per page matters.
+## 5. Decide when to stop
+
+Review the questions individually. State the strongest conclusion the evidence supports, the attempted challenge and any remaining gap.
+
+- **Answered** means the evidence or derivation resolves the scoped question and survives the relevant check.
+- **Limited** means a narrower useful conclusion survives. Name the unresolved part in the record and beside the conclusion in the guide.
+- **Open** means the promised learning outcome still lacks a defensible answer. Search again, revise the outcome transparently or deliver an explicitly incomplete draft. Optional frontier questions belong in gaps unless they are promised outcomes.
+
+Stop when every promised outcome has a defensible answer and another search would repeat the same evidence. If constrained earlier, record the actual stopping reason. Page totals, source counts and query counts cannot measure this.
+
+## 6. Audit the draft against the evidence
+
+Run the study check. Then read backwards from each important assertion, diagram arrow, worked solution and numerical comparison to the cited passage or derivation. Would a skeptical reader reach the same conclusion from that material? Look for omitted conditions, a jump from association to causation, inconsistent units or a source that only mentions the topic. Repair or remove unsupported assertions.
+
+Place citations beside the claims they support. For a disputed account, make the attribution and uncertainty visible in ordinary language. Teach in [prerequisite order](teaching.md), then give the learner a new case that would expose a misunderstanding. Keep search notes and machine diagnostics outside the lesson.

@@ -1,0 +1,182 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{notaya}[2026/12/26 Notaya study notes]
+\RequirePackage[inner=20mm,outer=20mm,top=21mm,bottom=23mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\RequirePackage{needspace}
+\RequirePackage[section]{placeins}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+
+\normalfont
+\RequirePackage[fontsize=13pt]{fontsize}
+\RequirePackage{microtype}
+\RequirePackage{letterspace}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage[dvipsnames]{xcolor}
+\RequirePackage{tcolorbox}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{caption}
+\RequirePackage{graphicx}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{xurl}
+\urlstyle{same}
+\RequirePackage{tocloft}
+\RequirePackage{listings}
+\RequirePackage{textcomp}
+
+% Code blocks (Plan D): listings minimal, colour palette, line numbers.
+\definecolor{codekw}{HTML}{0550AE}
+\definecolor{codestr}{HTML}{0A3069}
+\definecolor{codecom}{HTML}{515B66}
+\definecolor{codetype}{HTML}{8250DF}
+\lstdefinelanguage{TypeScript}{
+  keywords={class,interface,implements,extends,constructor,private,public,
+    readonly,async,await,return,new,this,const,let,function,if,else,throw,for,of},
+  keywordstyle=\color{codekw}\bfseries,
+  ndkeywords={string,number,boolean,void,Promise},
+  ndkeywordstyle=\color{codetype},
+  sensitive=true, morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+  commentstyle=\color{codecom},
+  morestring=[b]", morestring=[b]', stringstyle=\color{codestr}}
+\lstdefinestyle{notaya}{
+  basicstyle=\rmfamily\small, keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecom}, stringstyle=\color{codestr},
+  numbers=left, numberstyle=\scriptsize\color{codecom}, numbersep=10pt,
+  frame=single, rulecolor=\color{black!35}, framesep=6pt,
+  xleftmargin=26pt, framexleftmargin=22pt,
+  keepspaces=true, columns=fullflexible, tabsize=2,
+  breaklines=true, breakatwhitespace=true,
+  postbreak=\mbox{\textcolor{codecom}{$\hookrightarrow$}\space},
+  showstringspaces=false, upquote=true,
+  aboveskip=10pt, belowskip=10pt, captionpos=b}
+\lstset{style=notaya}
+
+% Text measure and vertical rhythm for the 12pt article class.
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\linespread{1.07}
+\setlength{\emergencystretch}{1.6em}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\hyphenpenalty=150
+\frenchspacing
+\flushbottom
+\setlist{leftmargin=1.8em,labelsep=.6em,itemsep=3pt,topsep=4pt,parsep=0pt,partopsep=0pt}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\captionsetup{font={small,stretch=1.05},labelfont={bf},labelsep=period,
+  margin=4mm,skip=6pt,justification=raggedright,singlelinecheck=false}
+\captionsetup[figure]{justification=centering,margin=0pt,singlelinecheck=false}
+\newcommand{\codeheader}[1]{\par\Needspace{5\baselineskip}%
+  {\small\rmfamily\notayamark{filename}{code}#1\par}\nopagebreak\vspace{-6pt}}
+\newtcolorbox{keyidea}{colback=white,colframe=black,boxrule=.5pt,arc=0pt,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=10pt,after skip=10pt}
+
+% Keep titles upright and ragged. The chapter number remains distinct from prose.
+\newcommand{\noteheading}{\normalfont\raggedright\hyphenpenalty=10000\relax}
+\titleformat{\section}[hang]{\noteheading\fontsize{20}{23}\selectfont\bfseries}
+  {\ifnum\value{section}<10 0\fi\thesection}{.75em}{}
+\titleformat{\subsection}{\noteheading\fontsize{14}{17}\selectfont\bfseries}
+  {\thesubsection}{.6em}{}
+\titleformat{\subsubsection}{\noteheading\normalsize\bfseries}
+  {\thesubsubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{18pt plus 5pt minus 3pt}{8pt plus 2pt}
+\titlespacing*{\subsection}{0pt}{14pt plus 2pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
+
+% Page furniture and navigation.
+\newcommand{\runningtitle}{}
+\newcommand{\runningseries}{}
+\newcommand{\runningtext}[1]{{\fontsize{9}{11}\selectfont\textls[85]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\runningtext{\runningtitle}}
+\fancyhead[R]{\runningtext{\runningseries}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\cfttoctitlefont}{\normalfont\fontsize{20}{23}\selectfont\bfseries}
+\setlength{\cftbeforetoctitleskip}{22pt}
+\setlength{\cftaftertoctitleskip}{16pt}
+\setlength{\cftbeforesecskip}{12pt}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecleader}{\cftdotfill{5}}
+\renewcommand{\cftsubsecfont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\normalfont}
+\tocloftpagestyle{plain}
+\hypersetup{pdfdisplaydoctitle=true,linktoc=all}
+\newcommand{\notesinfo}[4]{%
+  \newcommand{\notestitle}{#1}\newcommand{\notessubtitle}{#2}%
+  \renewcommand{\runningtitle}{#3}\renewcommand{\runningseries}{#4}%
+  \hypersetup{pdftitle={#1},pdfsubject={#2}}}
+\newcommand{\notescover}[1][\notestitle]{%
+  \begin{titlepage}\thispagestyle{empty}\centering\vspace*{\fill}
+  {\linespread{1}\fontsize{30}{35}\selectfont\bfseries\hyphenpenalty=10000 #1\par}
+  \vspace{10pt}{\fontsize{15}{19}\selectfont\notessubtitle\par}
+  \vspace*{\fill}\end{titlepage}}
+\renewenvironment{abstract}
+  {\par\noindent\ignorespaces}
+  {\par}
+\newcommand{\lesson}[2]{\par\Needspace{5\baselineskip}\section{#2}\label{#1}\notayamark{lesson}{#1}}
+\newcommand{\task}[2]{\par\addvspace{5pt plus 2pt}\Needspace{2.5\baselineskip}%
+  \noindent\phantomsection\label{#1}\notayamark{exercise}{#1}{\bfseries #2}\enspace\ignorespaces}
+\newenvironment{practice}[2]
+  {\par\Needspace{4\baselineskip}\begin{keyidea}\noindent\phantomsection\label{#1}\notayamark{exercise}{#1}%
+   {\bfseries #2}\enspace\ignorespaces}
+  {\end{keyidea}}
+
+% A short guide opens like a chapter. A separate cover remains optional.
+\newcommand{\notesopening}{%
+  \thispagestyle{plain}\vspace*{.12\textheight}%
+  {\centering\linespread{1}\fontsize{28}{32}\selectfont\bfseries
+   \hyphenpenalty=10000\notestitle\par}
+  \vspace{5pt}{\centering\fontsize{15}{18}\selectfont\notessubtitle\par}
+  \vspace{28pt}}
+\newcommand{\answerkey}[2]{\clearpage\gdef\notayarole{answers}\section{#2}\label{#1}\notayamark{lesson}{#1}}
+
+% Keep the entire contents list between page boundaries, including long lists.
+% tocloft installs its definition at the start of the document.
+\AddToHook{begindocument/end}{%
+  \let\notayacontents\tableofcontents
+  \renewcommand{\tableofcontents}{\clearpage\gdef\notayarole{contents}\notayacontents\clearpage\gdef\notayarole{lesson}}}
+\newcommand{\topicheading}[1]{%
+  \subsection*{#1}\notayamark{heading}{topic}\phantomsection\addcontentsline{toc}{subsection}{#1}}
+\setlength{\cftbeforesubsecskip}{4pt}
+\renewcommand{\cftsubsecleader}{\cftdotfill{5}}
+
+% Shipout positions are in scaled points, measured from the bottom left.
+% Delayed writes follow the actual page of a float, even when it moves.
+\newwrite\notayalog
+\AtBeginDocument{\immediate\openout\notayalog=\jobname.layout}
+\newcommand{\notayarole}{opening}
+\newcommand{\notayamark}[2]{%
+  \pdfsavepos\write\notayalog{\number\ReadonlyShipoutCounter|\thepage|#1|#2|\the\pdflastxpos|\the\pdflastypos}}
+\AddToHook{shipout/foreground}{%
+  \notayamark{page}{\notayarole}}
+\newcommand{\studyfigure}[4][.96\linewidth]{%
+  \begin{figure}[htbp]\centering
+  \leavevmode\notayamark{image-left}{#2}%
+  \includegraphics[width=#1]{#3}%
+  \notayamark{image-right}{#2}\par
+  \notayamark{caption-start}{#2}%
+  \caption{#4}\label{#2}%
+  \notayamark{caption-end}{#2}%
+  \end{figure}}
+\AddToHook{para/begin}{%
+  \ifinner\else\ifdim\linewidth=\textwidth\ifdim\f@size pt=13pt\relax
+    \ifdim\leftskip=0pt\ifdim\rightskip=0pt
+      \notayamark{paragraph}{body}%
+    \fi\fi
+  \fi\fi\fi}
+
+% Keep the vertical extent of non-text material in the page-use estimate.
+\AddToHook{env/table/begin}{\notayamark{block-start}{table}}
+\AddToHook{env/table/end}{\par\notayamark{block-end}{table}}
+\AddToHook{env/keyidea/begin}{\notayamark{block-start}{box}}
+\AddToHook{env/keyidea/end}{\par\notayamark{block-end}{box}}

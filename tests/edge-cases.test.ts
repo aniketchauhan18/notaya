@@ -220,7 +220,6 @@ test("missing Caveat font fails loudly instead of blank labels", () => {
 
 import { toExcalidraw } from "../scripts/export-excalidraw.js";
 import { toMermaid } from "../scripts/export-mermaid.js";
-import { readFileSync } from "node:fs";
 
 test("excalidraw export keeps every box, arrow, and label", () => {
   const spec = JSON.parse(readFileSync("examples/cache.spec.json", "utf8"));

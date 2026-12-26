@@ -1,0 +1,79 @@
+{
+  "title": "Which steps cost time?",
+  "alt": "Every request checks the copy. A hit returns it. On a miss the app reads the original, stores a copy and returns the value.",
+  "boxes": [
+    {
+      "id": "look",
+      "x": 70,
+      "y": 250,
+      "w": 410,
+      "h": 144,
+      "label": "App checks key",
+      "fill": "#a5d8ff"
+    },
+    {
+      "id": "hit",
+      "x": 850,
+      "y": 140,
+      "w": 680,
+      "h": 144,
+      "label": "Hit: return copy",
+      "fill": "#b2f2bb"
+    },
+    {
+      "id": "miss",
+      "x": 850,
+      "y": 360,
+      "w": 680,
+      "h": 144,
+      "label": "Miss: read, copy, return",
+      "fill": "#ffec99"
+    }
+  ],
+  "connectors": [
+    {
+      "from": "look",
+      "to": "hit",
+      "points": [
+        {
+          "x": 480,
+          "y": 290
+        },
+        {
+          "x": 610,
+          "y": 290
+        },
+        {
+          "x": 610,
+          "y": 212
+        },
+        {
+          "x": 850,
+          "y": 212
+        }
+      ]
+    },
+    {
+      "from": "look",
+      "to": "miss",
+      "points": [
+        {
+          "x": 480,
+          "y": 354
+        },
+        {
+          "x": 700,
+          "y": 354
+        },
+        {
+          "x": 700,
+          "y": 432
+        },
+        {
+          "x": 850,
+          "y": 432
+        }
+      ]
+    }
+  ]
+}

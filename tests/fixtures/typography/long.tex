@@ -1,0 +1,8 @@
+\newcount\rowcount
+\rowcount=1
+\loop
+\topicheading{Counting a rectangle with \the\rowcount\space rows}
+Each row holds five squares. Add five for every row to count all the squares in the rectangle.
+\advance\rowcount by 1
+\ifnum\rowcount<46
+\repeat
