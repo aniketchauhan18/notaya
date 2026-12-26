@@ -280,6 +280,8 @@ export function author(dir: string) {
   writeFileSync(join(dir, "main.tex"), body.join("\n\n") + "\n", { flag: "wx" });
 }
 export function stage(src: string, out: string) {
+  if (!existsSync(join(src, "guide.yaml")) && !existsSync(join(src, "study.json")))
+    throw Error("Expected guide.yaml or study.json in " + src);
   if (existsSync(out) || (resolve(out) + sep).startsWith(resolve(src) + sep))
     throw Error("Choose a new output outside the authoring folder");
   cpSync(src, out, {

@@ -1,3 +1,4 @@
+import { manuscript } from "./manuscript.js";
 import { delivery } from "./delivery.js";
 import { profileStyle } from "./profiles.js";
 import { checkEquations } from "./calculation.js";
@@ -197,12 +198,14 @@ export async function verifyGuide(path: string, pdf: string) {
       const count = Number(/^Pages:\s+(\d+)/m.exec(run("pdfinfo", [input]))?.[1]);
       if (!count) throw Error("No readable pages");
       const text = run("pdftotext", [input, "-"]);
-      learning = passages(s, read(join(root, "main.tex")), text, errors);
+      const source = manuscript(root);
+      learning = passages(s, source, text, errors);
       mathematics = checkEquations(
-        read(join(root, "main.tex")),
+        source,
         text,
         s.calculations ?? [],
         errors,
+        existsSync(base + ".layout") ? read(base + ".layout").split(/\r?\n/) : [],
       );
       writeFileSync(join(root, "extracted.txt"), text);
       if (

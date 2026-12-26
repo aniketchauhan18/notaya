@@ -2,8 +2,8 @@ import { init, stage } from "./author.js";
 import { doctor } from "./doctor.js";
 import { loadStudy } from "./study.js";
 import { buildExample, verifyGuide, renderFigures } from "./guide.js";
-import { join, resolve, basename } from "node:path";
-import { mkdtempSync, rmSync } from "node:fs";
+import { join, resolve, basename, sep } from "node:path";
+import { mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 const [cmd, ...args] = process.argv.slice(2);
 const [src, out] = args.filter((x) => !x.startsWith("--"));
@@ -36,6 +36,8 @@ async function run() {
   if (cmd === "init") return init(src);
   if (cmd === "verify") return verify(src);
   const dest = resolve(out ?? join("build", basename(src) + "-" + Date.now()));
+  if (existsSync(dest) || dest.startsWith(resolve(src) + sep))
+    throw Error("Choose a new output outside the guide");
   const tmp = mkdtempSync(join(tmpdir(), "notaya-author-"));
   try {
     const input = cmd === "diagrams" ? dest : join(tmp, "input");

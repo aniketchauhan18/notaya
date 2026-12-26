@@ -182,7 +182,7 @@
 \AddToHook{env/keyidea/end}{\par\notayamark{block-end}{box}}
 
 % Only load generated values when the guide registers a calculation.
-\newcommand{\studyvalue}[1]{\ifcsname result#1\endcsname\else\input{values.tex}\fi
+\newcommand{\studyvalue}[1]{\leavevmode\notayamark{value}{#1}\ifcsname result#1\endcsname\else\input{values.tex}\fi
   \ifcsname result#1\endcsname\csname result#1\endcsname\else
   \PackageError{notaya}{Unregistered calculation #1}{}\fi}
 

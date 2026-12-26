@@ -112,6 +112,7 @@ export function checkEquations(
   pdf: string,
   records: Calculation[],
   errors: Diagnostic[],
+  positions: string[] = [],
 ) {
   const checked: string[] = [],
     review: string[] = [];
@@ -121,11 +122,14 @@ export function checkEquations(
     const prefix = tex.slice(0, at);
     const owner = c.answer ? "\\task{" + c.answer + "}" : "\\lesson{" + c.section + "}";
     const pos = prefix.lastIndexOf(c.answer ? "\\task{" : "\\lesson{");
-    const printed = pdf.replace(/−/g, "-").split(/\s+/);
+    const page = positions.find((r) => r.includes("|value|" + c.id + "|"))?.split("|")[0];
+    const printed = (page ? (pdf.split("\f")[Number(page) - 1] ?? "") : positions.length ? "" : pdf)
+      .replace(/−/g, "-")
+      .split(/\s+/);
     const present = printed.some((s, i) =>
       [s, s + printed[i + 1]].some((t) => t.replace(/[.,;:]$/, "") === visible),
     );
-    if (at < 0 || !prefix.startsWith(owner, pos) || !present)
+    if (at < 0 || pos < 0 || !prefix.startsWith(owner, pos) || !present)
       errors.push({
         code: "PRINTED_VALUE",
         path: c.id,
@@ -167,7 +171,8 @@ export function checkEquations(
             message: raw + " compares " + a + " " + op + " " + b + ". Recompute the answer.",
           });
       }
-      checked.push(raw);
+      if (!errors.some((e) => e.code === "ARITHMETIC" && e.message.startsWith(raw + " ")))
+        checked.push(raw);
     } catch {
       review.push(raw);
     }

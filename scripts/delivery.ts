@@ -27,7 +27,7 @@ export function delivery(
       exerciseStructure: check(/LABEL|EXERCISE|ANSWER|TRANSFER|GUIDANCE|SOLUTION/),
       numerical: check(
         /ARITHMETIC|PRINTED_VALUE|CALCULATION/,
-        !math || !!(math.checked.length + math.review.length),
+        !math || !!math.checked.length || codes(errors, /ARITHMETIC|CALCULATION|PRINTED_VALUE/),
       ),
       symbolic: math?.review.length ? "pending" : "inapplicable",
       diagrams: check(/FIGURE|DIAGRAM|CAPTION/, !!study?.figures.length),
