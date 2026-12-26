@@ -1,0 +1,151 @@
+{
+  "title": "How a library loan works",
+  "alt": "A reader scans a card and book. The kiosk requests a loan from the catalogue, receives a due date and prints a receipt.",
+  "boxes": [
+    {
+      "id": "Reader",
+      "x": 223,
+      "y": 150,
+      "w": 220,
+      "h": 84,
+      "fill": "#a5d8ff",
+      "label": "Reader"
+    },
+    {
+      "id": "Kiosk",
+      "x": 690,
+      "y": 150,
+      "w": 220,
+      "h": 84,
+      "fill": "#d0bfff",
+      "label": "Kiosk"
+    },
+    {
+      "id": "Catalogue",
+      "x": 1157,
+      "y": 150,
+      "w": 220,
+      "h": 84,
+      "fill": "#ffc9c9",
+      "label": "Catalogue"
+    }
+  ],
+  "connectors": [
+    {
+      "from": "Reader",
+      "to": "Reader",
+      "dashed": true,
+      "noArrow": true,
+      "color": "#868e96",
+      "points": [
+        {
+          "x": 333,
+          "y": 234
+        },
+        {
+          "x": 333,
+          "y": 664
+        }
+      ]
+    },
+    {
+      "from": "Kiosk",
+      "to": "Kiosk",
+      "dashed": true,
+      "noArrow": true,
+      "color": "#868e96",
+      "points": [
+        {
+          "x": 800,
+          "y": 234
+        },
+        {
+          "x": 800,
+          "y": 664
+        }
+      ]
+    },
+    {
+      "from": "Catalogue",
+      "to": "Catalogue",
+      "dashed": true,
+      "noArrow": true,
+      "color": "#868e96",
+      "points": [
+        {
+          "x": 1267,
+          "y": 234
+        },
+        {
+          "x": 1267,
+          "y": 664
+        }
+      ]
+    },
+    {
+      "from": "Reader",
+      "to": "Kiosk",
+      "label": "Scan card and book",
+      "dashed": false,
+      "points": [
+        {
+          "x": 333,
+          "y": 320
+        },
+        {
+          "x": 800,
+          "y": 320
+        }
+      ]
+    },
+    {
+      "from": "Kiosk",
+      "to": "Catalogue",
+      "label": "Request loan",
+      "dashed": false,
+      "points": [
+        {
+          "x": 800,
+          "y": 406
+        },
+        {
+          "x": 1267,
+          "y": 406
+        }
+      ]
+    },
+    {
+      "from": "Catalogue",
+      "to": "Kiosk",
+      "label": "Confirm due date",
+      "dashed": true,
+      "points": [
+        {
+          "x": 1267,
+          "y": 492
+        },
+        {
+          "x": 800,
+          "y": 492
+        }
+      ]
+    },
+    {
+      "from": "Kiosk",
+      "to": "Reader",
+      "label": "Print receipt",
+      "dashed": true,
+      "points": [
+        {
+          "x": 800,
+          "y": 578
+        },
+        {
+          "x": 333,
+          "y": 578
+        }
+      ]
+    }
+  ],
+  "height": 700
+}
