@@ -292,3 +292,9 @@ test("swimlane layout: steps stay in lanes, cross-lane flow routes", () => {
   assert.deepEqual(audit(spec), []);
   assert.equal(spec.containers?.length, 3);
 });
+
+import { fitHeight } from "../scripts/diagrams.js";
+test("canvas height fits content, no excessive white gap", () => {
+  const spec = erSpec("Shop", [{ name: "users", attributes: ["id"] }], []);
+  assert.ok(fitHeight(spec) < 620);
+});

@@ -79,6 +79,9 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
 - Software topics get proper architecture diagrams (client, CDN, API, cache,
   DB, queues, metrics), not abstract shapes.
 - Split diagrams over ~20 nodes. Labels never clipped, never on a border.
+- Uniqueness: match diagram type to subject (sequence/ER/swimlane/cycle/
+  tree/architecture/process); never the same template grid for everything.
+  Canvas height auto-fits content, no excessive white gap.
 
 ## References
 - references/diagram-rules.md, references/diagram-spec.md: diagram system

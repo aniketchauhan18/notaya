@@ -151,10 +151,20 @@ export function centerSpec(spec: DiagramSpec): DiagramSpec {
     containers: spec.containers?.map((ct) => ({ ...ct, x: ct.x + dx })),
   };
 }
+// Canvas height fits content: no excessive white gap top or bottom.
+export function fitHeight(spec: DiagramSpec): number {
+  if (spec.height) return spec.height;
+  const bottom = Math.max(
+    ...spec.boxes.map((b) => b.y + b.h),
+    ...(spec.containers ?? []).map((c) => c.y + c.h),
+    ...spec.connectors.flatMap((c) => c.points.map((pt) => pt.y)),
+  );
+  return Math.round(bottom + (spec.footer ? 150 : 110));
+}
 export function renderSvg(rawSpec: DiagramSpec): string {
   const spec = centerSpec(rawSpec);
   const W = spec.width ?? 1600,
-    H = spec.height ?? 920;
+    H = fitHeight(spec);
   const parts: string[] = [`<rect width="${W}" height="${H}" fill="white"/>`];
   for (let x = 30; x < W; x += 42)
     for (let y = 30; y < H; y += 42)
@@ -313,7 +323,7 @@ if (process.argv[1]?.endsWith("diagrams.ts")) {
 export function pixelAudit(spec: DiagramSpec): string[] {
   const errors: string[] = [];
   const W = spec.width ?? 1600,
-    H = spec.height ?? 920;
+    H = fitHeight(spec);
   for (const b of spec.boxes) {
     if (b.x < 24 || b.y < 130 || b.x + b.w > W - 24 || b.y + b.h > H - 110)
       errors.push(`box ${b.id} violates canvas/title/footer clearance`);
