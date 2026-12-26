@@ -13,12 +13,22 @@ const source = z
     published: text,
     accessed: date,
     version: text.optional(),
+    quality: z
+      .object({
+        type: text,
+        authority: text,
+        relevance: text,
+        currency: text,
+        limitations: text,
+        access: z.enum(["inspected", "unavailable"]),
+      })
+      .optional(),
     url: z.url({ protocol: /^https?$/ }).optional(),
     file: text.optional(),
   })
   .refine((s) => !!s.url !== !!s.file, "Provide one URL or file");
 export const schema = z.object({
-  schemaVersion: z.union([z.literal(1), z.literal(2)]),
+  schemaVersion: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   research: z
     .object({
       questions: z
@@ -45,6 +55,10 @@ export const schema = z.object({
     })
     .optional(),
   topic: text,
+  learningDepth: z
+    .enum(["foundation", "comprehensive", "advanced", "revision", "interview", "research"])
+    .optional(),
+  profile: z.enum(["book", "textbook", "compact", "mobile", "print", "one-page"]).optional(),
   audience: text,
   depth: z.enum(["quick", "full", "exhaustive"]),
   sourceMode: z.enum(["web", "supplied", "mixed", "provisional"]),
@@ -62,7 +76,18 @@ export const schema = z.object({
     )
     .min(1),
   concepts: z
-    .array(z.object({ id, name: text, requires: z.array(id), assumed: z.boolean() }))
+    .array(
+      z.object({
+        id,
+        name: text,
+        requires: z.array(id),
+        assumed: z.boolean(),
+        definition: text.optional(),
+        motivation: text.optional(),
+        misconception: text.optional(),
+        boundary: text.optional(),
+      }),
+    )
     .min(1),
   goals: z.array(z.object({ id, task: text, concepts: ids, section: id })).min(1),
   exercises: z
@@ -73,6 +98,10 @@ export const schema = z.object({
         kind: z.enum(["worked", "guided", "independent"]),
         answer: id,
         rationale: text,
+        prompt: text.optional(),
+        solution: text.optional(),
+        hint: text.optional(),
+        change: text.optional(),
         mistake: text,
       }),
     )
@@ -119,7 +148,7 @@ export function researchSummary(s: Study) {
   if (s.schemaVersion === 1 || !s.research)
     return { version: s.schemaVersion, coverage: "unrecorded" };
   return {
-    version: 2,
+    version: s.schemaVersion,
     questions: s.research.questions.map(({ goal, status, gap }) => ({ goal, status, gap })),
     evidence: s.claims
       .filter((c) => c.evidence.length)
@@ -234,9 +263,43 @@ export function validateStudy(raw: unknown, root: string) {
     return { errors, warnings };
   }
   const s = parsed.data;
-  if (!s.claims.length && !(s.schemaVersion === 2 && s.sourceMode === "provisional"))
+  if (!s.claims.length && !(s.schemaVersion >= 2 && s.sourceMode === "provisional"))
     fail("EVIDENCE", "claims", "Record the central claims");
   reviewResearch(s, errors, warnings);
+  if (s.schemaVersion === 3) {
+    for (const src of s.sources) {
+      if (!src.quality)
+        fail("QUALITY", src.id, "Record authority, relevance, currency, limitations and access");
+      else if (src.quality.access !== "inspected")
+        fail("ACCESS", src.id, "Remove uninspected evidence and mark the gap");
+    }
+    for (const c of s.concepts)
+      if (!c.assumed && (!c.definition || !c.motivation || !c.boundary || !c.misconception))
+        fail("FOUNDATIONS", c.id, "Explain the motivation, definition, misconception and boundary");
+    for (const g of s.goals) {
+      const group = s.exercises.filter((e) => e.goal === g.id);
+      if (!group.some((e) => e.kind === "guided" && e.hint))
+        fail("GUIDANCE", g.id, "Add a guided exercise with a hint");
+      if (!group.some((e) => e.kind === "independent" && e.change))
+        fail("TRANSFER", g.id, "Describe the changed condition in an independent problem");
+      const seen = new Set<string>();
+      for (const e of group) {
+        if (!e.prompt || !e.solution) fail("ANSWER", e.id, "Record the prompt and solution");
+        const key = e.prompt?.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+        if (key && seen.has(key)) fail("DUPLICATE_TASK", e.id, "Change the task");
+        if (key) seen.add(key);
+      }
+    }
+    const origins = new Map<string, string>();
+    for (const c of s.claims)
+      for (const e of c.evidence) {
+        const src = s.sources.find((x) => x.id === e.source);
+        const key = JSON.stringify([src?.file ?? src?.url, e.locator]);
+        if (e.origin && origins.has(key) && origins.get(key) !== e.origin)
+          fail("ORIGIN", c.id, "Identical evidence cannot count as independent origins");
+        if (e.origin) origins.set(key, e.origin);
+      }
+  }
   const all = new Set<string>();
   function unique(key: string, path: string) {
     if (all.has(key)) fail("DUPLICATE", path, "Choose a unique ID for " + key);

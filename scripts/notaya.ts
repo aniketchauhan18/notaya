@@ -41,9 +41,9 @@ async function run() {
       renderFigures(input, study);
       return log({ dest });
     }
-    const start = Date.now();
+    const start = performance.now();
     const result = buildExample(input, dest, resolve("build/.diagram-cache"));
-    log({ ...result, dest, elapsedMs: Date.now() - start });
+    log({ ...result, dest, elapsedMs: Math.round(performance.now() - start) });
     if (cmd === "generate") await verify(dest);
   } finally {
     rmSync(tmp, { recursive: true, force: true });

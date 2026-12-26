@@ -1,0 +1,66 @@
+title: Counting a tiled floor
+scope: Work from counting individual squares to predicting the number of tiles in a rectangle. Assume you can add small whole numbers.
+researchDate: "2026-12-26"
+sourceMode: supplied
+stopReason: The supplied grid and a changed example establish the counting rule for complete rows.
+sources:
+  - id: notes
+    title: Counting rectangular grids
+    creator: Notaya
+    published: "2026"
+    accessed: "2026-12-26"
+    file: notes.txt
+    quality:
+      type: Supplied exercise
+      authority: Direct construction
+      currency: Timeless arithmetic
+      relevance: The stated grid can be counted directly.
+      limitations: Only complete rows of equal squares
+      access: inspected
+searches:
+  - method: supplied
+    query: Read the three grid observations.
+    kept: [notes]
+    decision: Use the count and the missing-tile counterexample together.
+chapters:
+  tiles:
+    title: Can we count just one row?
+    objective: Count the squares and explain when a shortcut fails.
+    concept: Equal groups
+    motivation: Imagine covering a kitchen floor with small tiles. How could you order enough without counting every tile?
+    definition: Groups are equal when each contains the same number of items.
+    body: Start with four squares. Place another row of four below them. Now there are eight. A third row brings the total to twelve. Multiplication records how many times we add four.
+    boundary: If the last row has a gap, subtract each missing tile.
+    misconception: Adding the two side lengths counts neither all the squares nor all the edges.
+    question: When does counting one row suffice?
+    challenge: Check the count again after removing a square.
+    conclusion: Multiply the row count by the row length when the rows are complete and equal.
+    status: answered
+    claims:
+      - id: groups
+        kind: fact
+        statement: Each complete row contributes the same number of tiles.
+        conditions: Equal rows
+        evidence:
+          - source: notes
+            locator: Lines 2 and 3
+            origin: grid
+            finding: Three groups of four total twelve.
+            role: supports
+    worked:
+      prompt: How many tiles fill three rows of four?
+      solution: There are twelve tiles.
+      rationale: Each of three rows adds four.
+      mistake: Seven would count only the sum of the two dimensions.
+    guided:
+      prompt: How many tiles fill two rows of five?
+      hint: Add five twice.
+      solution: There are ten tiles.
+      rationale: Two equal groups give five plus five.
+      mistake: Counting one row misses the second group.
+    independent:
+      prompt: A tray has three rows of six spaces and one empty space. How many spaces are occupied?
+      change: One space is missing.
+      solution: Seventeen spaces are occupied.
+      rationale: Three sixes give eighteen spaces. Subtract the empty one.
+      mistake: If you got eighteen, check the assumption that every space is filled.

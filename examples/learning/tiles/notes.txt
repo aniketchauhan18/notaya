@@ -1,0 +1,4 @@
+Counting rectangular grids
+1. A rectangle with equal rows of unit squares has one group of squares per row.
+2. For three rows of four, repeated addition gives 4 + 4 + 4 = 12 squares.
+3. If a row has a gap, counting a complete rectangle overcounts the squares.

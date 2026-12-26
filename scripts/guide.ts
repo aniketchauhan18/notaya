@@ -1,3 +1,4 @@
+import { passages } from "./passage.js";
 import { checkLayout, navigation } from "./layout-check.js";
 import { previews } from "./page-review.js";
 import { inspectTypography } from "./typography.js";
@@ -81,6 +82,7 @@ export async function verifyGuide(path: string, pdf: string) {
   };
   let layout;
   let pdfDigest;
+  let learning;
   const ratios = new Map<string, number>();
   let typography: ReturnType<typeof inspectTypography>["metrics"] | undefined;
   if (s && !errors.length) {
@@ -174,6 +176,7 @@ export async function verifyGuide(path: string, pdf: string) {
       const count = Number(/^Pages:\s+(\d+)/m.exec(run("pdfinfo", [input]))?.[1]);
       if (!count) throw Error("No readable pages");
       const text = run("pdftotext", [input, "-"]);
+      learning = passages(s, read(join(root, "main.tex")), text, errors);
       writeFileSync(join(root, "extracted.txt"), text);
       if (
         !text.trim() ||
@@ -250,6 +253,7 @@ export async function verifyGuide(path: string, pdf: string) {
     layout,
     pdfDigest,
     research: s ? researchSummary(s) : undefined,
+    learning,
     contentReview: "pending",
     visualReview: "pending",
   };
