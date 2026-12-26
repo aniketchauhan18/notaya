@@ -33,7 +33,7 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
 
 ## Workflow
 
-1. **Plan first**: sections, which diagrams go where, what each shows. Show it.
+1. **Research first** (references/research.md): search web, official docs, RFCs; outline from sources. Then plan: sections, which diagrams go where, what each shows. Show it.
 2. Probe environment: `npx tsx scripts/doctor.ts`. If `caveatFont` is null,
    run `npx tsx scripts/fetch-font.ts` first: the font binary is not in git
    and diagram labels render blank without it. No TeX → install TinyTeX
@@ -89,7 +89,7 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
 - references/code-blocks.md: Plan D code blocks
 - references/excalidraw.md: editable exports
 - references/diagram-types.md, references/shapes.md, references/lld.md, references/hld.md: sequence, ER, swimlane, cycle, tree
-- references/fonts.md: font choices and fetching
+- references/research.md, references/fonts.md: font choices and fetching
 - references/profiles.md: document profiles
 - references/large-documents.md: long documents, BibTeX, index
 - references/troubleshooting.md: when builds fail
@@ -153,3 +153,11 @@ Every diagram must pass BOTH audits before rendering; rendering throws on failur
   ~130% (linespread 1.18), no paragraph indent, 6pt paragraph gap, generous section spacing, widow/club control, frenchspacing.
 - **No em dashes** in generated documents : use commas,
   colons, or parentheses instead of --- / —.
+
+## Research and depth gate
+Use references/research.md first-principles research.
+Standard depth must produce substantial notes, never
+thin 3-page PDF. Quality and first principles over
+speed quantity. Checklist gates PDF delivery.
+Depth per section: deep description, never contents
+inflation with thin sections.
