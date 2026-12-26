@@ -97,3 +97,185 @@ export function treeSpec(
   place(root, 0);
   return { title, alt, boxes, connectors };
 }
+
+// Sequence layout: actors on top, dashed lifelines, messages in time
+// order. Returns are dashed; self-calls loop right and back.
+export interface SeqMessage {
+  from: string;
+  to: string;
+  label: string;
+  kind?: "sync" | "async" | "return";
+}
+export function sequenceSpec(
+  title: string,
+  actors: string[],
+  messages: SeqMessage[],
+  alt?: string,
+): DiagramSpec {
+  const gap = 1400 / Math.max(actors.length, 1);
+  const cx = (i: number) => Math.round(100 + gap * i + gap / 2);
+  const boxes: Box[] = actors.map((label, i) => ({
+    id: label,
+    x: cx(i) - 110,
+    y: 150,
+    w: 220,
+    h: 84,
+    fill: FILLS[i % FILLS.length],
+    label,
+  }));
+  const idx = new Map(actors.map((a, i) => [a, i]));
+  const bottom = 320 + messages.length * 86;
+  const connectors: Connector[] = actors.map((a, i) => ({
+    from: a,
+    to: a,
+    dashed: true,
+    noArrow: true,
+    color: "#868e96",
+    points: [
+      { x: cx(i), y: 234 },
+      { x: cx(i), y: bottom },
+    ],
+  }));
+  messages.forEach((m, i) => {
+    const y = 320 + i * 86;
+    const a = cx(idx.get(m.from) ?? 0);
+    const b = cx(idx.get(m.to) ?? 0);
+    const points =
+      m.from === m.to
+        ? [
+            { x: a, y },
+            { x: a + 90, y },
+            { x: a + 90, y: y + 44 },
+            { x: a, y: y + 44 },
+          ]
+        : [
+            { x: a, y },
+            { x: b, y },
+          ];
+    connectors.push({
+      from: m.from,
+      to: m.to,
+      label: m.label,
+      dashed: m.kind === "return",
+      points,
+    });
+  });
+  return { title, alt, boxes, connectors, height: Math.max(920, bottom + 120) };
+}
+
+// ER layout: entities with attribute rows, cardinality on relations.
+export interface ErEntity {
+  name: string;
+  attributes: string[];
+}
+export interface ErRelation {
+  from: string;
+  to: string;
+  label: string;
+}
+export function erSpec(
+  title: string,
+  entities: ErEntity[],
+  relations: ErRelation[],
+  alt?: string,
+): DiagramSpec {
+  const gap = 1400 / Math.max(entities.length, 1);
+  const boxes: Box[] = entities.map((e, i) => ({
+    id: e.name,
+    x: Math.round(100 + gap * i + gap / 2 - 150),
+    y: 280,
+    w: 300,
+    h: 84 + e.attributes.length * 52,
+    fill: FILLS[i % FILLS.length],
+    label: [e.name, ...e.attributes].join("\n"),
+  }));
+  const byId = new Map(boxes.map((b) => [b.id, b]));
+  const connectors: Connector[] = relations.map((r, i) => {
+    const a = byId.get(r.from)!;
+    const b = byId.get(r.to)!;
+    const y = 200 - i * 46;
+    const ax = a.x + a.w / 2;
+    const bx = b.x + b.w / 2;
+    return {
+      from: r.from,
+      to: r.to,
+      label: r.label,
+      points:
+        Math.abs(bx - ax) > gap * 1.5
+          ? [
+              { x: ax, y: a.y },
+              { x: ax, y: y + 40 },
+              { x: bx, y: y + 40 },
+              { x: bx, y: b.y },
+            ]
+          : [
+              { x: a.x + a.w, y: a.y + 90 },
+              { x: b.x, y: b.y + 90 },
+            ],
+    };
+  });
+  return { title, alt, boxes, connectors };
+}
+
+// Swimlane layout: lane containers, steps stacked in their lane,
+// flows elbow-routed between steps in time order.
+export interface SwimStep {
+  lane: string;
+  label: string;
+}
+export function swimlaneSpec(
+  title: string,
+  lanes: string[],
+  steps: SwimStep[],
+  alt?: string,
+): DiagramSpec {
+  const laneW = 1400 / Math.max(lanes.length, 1);
+  const containers = lanes.map((label, i) => ({
+    x: Math.round(100 + laneW * i),
+    y: 150,
+    w: Math.round(laneW - 24),
+    h: 640,
+    label,
+    fill: ["#f3f0ff", "#e7f5ff", "#ebfbee", "#fff9db"][i % 4],
+    border: ["#7048e8", "#1971c2", "#2b8a3e", "#e67700"][i % 4],
+  }));
+  const perLane = new Map<string, number>();
+  const boxes: Box[] = steps.map((s, i) => {
+    const lane = lanes.indexOf(s.lane);
+    const row = perLane.get(s.lane) ?? 0;
+    perLane.set(s.lane, row + 1);
+    return {
+      id: `s${i}`,
+      x: Math.round(100 + laneW * lane + 24),
+      y: 250 + row * 150,
+      w: Math.round(laneW - 72),
+      h: 96,
+      fill: FILLS[i % FILLS.length],
+      label: s.label,
+    };
+  });
+  const connectors: Connector[] = boxes.slice(1).map((b, i) => {
+    const a = boxes[i];
+    const ax = a.x + a.w / 2;
+    const bx = b.x + b.w / 2;
+    const points =
+      ax === bx
+        ? [
+            { x: ax, y: a.y + a.h },
+            { x: bx, y: b.y },
+          ]
+        : b.y > a.y
+          ? [
+              { x: ax, y: a.y + a.h },
+              { x: ax, y: (a.y + a.h + b.y) / 2 },
+              { x: bx, y: (a.y + a.h + b.y) / 2 },
+              { x: bx, y: b.y },
+            ]
+          : [
+              { x: bx > ax ? a.x + a.w : a.x, y: a.y + a.h / 2 },
+              { x: bx > ax ? b.x : b.x + b.w, y: b.y + b.h / 2 },
+            ];
+    return { from: a.id, to: b.id, points };
+  });
+  return { title, alt, boxes, connectors, containers };
+}

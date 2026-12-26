@@ -241,3 +241,54 @@ test("mermaid export names every node and edge", () => {
   for (const b of spec.boxes) assert.ok(mmd.includes(b.id), b.id);
   assert.equal((mmd.match(/-->/g) ?? []).length, spec.connectors.length);
 });
+
+import { sequenceSpec } from "../scripts/layouts.js";
+test("sequence layout: lifelines, returns dashed, self-call loops", () => {
+  const spec = sequenceSpec(
+    "Login",
+    ["User", "App", "DB"],
+    [
+      { from: "User", to: "App", label: "login" },
+      { from: "App", to: "App", label: "validate" },
+      { from: "App", to: "DB", label: "query" },
+      { from: "DB", to: "App", label: "row", kind: "return" },
+    ],
+  );
+  assert.deepEqual(audit(spec), []);
+  assert.equal(spec.connectors.filter((c) => c.noArrow).length, 3);
+  assert.ok(spec.connectors.some((c) => c.dashed && c.label === "row"));
+});
+
+import { erSpec } from "../scripts/layouts.js";
+test("ER layout: attributes inside entities, cardinality labels", () => {
+  const spec = erSpec(
+    "Shop",
+    [
+      { name: "users", attributes: ["id PK", "email"] },
+      { name: "orders", attributes: ["id PK", "user_id FK"] },
+      { name: "products", attributes: ["id PK", "price"] },
+    ],
+    [
+      { from: "users", to: "orders", label: "1 : N" },
+      { from: "orders", to: "products", label: "M : N" },
+    ],
+  );
+  assert.deepEqual(audit(spec), []);
+  assert.ok(spec.boxes[0].label.includes("email"));
+});
+
+import { swimlaneSpec } from "../scripts/layouts.js";
+test("swimlane layout: steps stay in lanes, cross-lane flow routes", () => {
+  const spec = swimlaneSpec(
+    "Order",
+    ["Customer", "Store", "Courier"],
+    [
+      { lane: "Customer", label: "place order" },
+      { lane: "Store", label: "pack" },
+      { lane: "Courier", label: "deliver" },
+      { lane: "Customer", label: "receive" },
+    ],
+  );
+  assert.deepEqual(audit(spec), []);
+  assert.equal(spec.containers?.length, 3);
+});

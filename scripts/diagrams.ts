@@ -28,6 +28,8 @@ export interface Connector {
   points: Point[];
   color?: string;
   label?: string;
+  dashed?: boolean;
+  noArrow?: boolean;
 }
 export interface Container {
   x: number;
@@ -175,8 +177,17 @@ export function renderSvg(rawSpec: DiagramSpec): string {
     const color = c.color ?? "#1e1e1e";
     const pts = c.points.map((p: any) => `${p.x},${p.y}`).join(" ");
     parts.push(
-      `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>`,
+      `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"${c.dashed ? ' stroke-dasharray="12 10"' : ""}/>`,
     );
+    if (c.noArrow) {
+      if (c.label) {
+        const m = c.points[Math.floor(c.points.length / 2)];
+        parts.push(
+          `<text x="${m.x}" y="${m.y - 18}" text-anchor="middle" font-family="Caveat" font-size="36" fill="${color}">${esc(c.label)}</text>`,
+        );
+      }
+      continue;
+    }
     const a = c.points[c.points.length - 2],
       b = c.points[c.points.length - 1];
     const ang = Math.atan2(b.y - a.y, b.x - a.x);
@@ -185,7 +196,10 @@ export function renderSvg(rawSpec: DiagramSpec): string {
         `<line x1="${b.x}" y1="${b.y}" x2="${b.x + 28 * Math.cos(ang + da)}" y2="${b.y + 28 * Math.sin(ang + da)}" stroke="${color}" stroke-width="4"/>`,
       );
     if (c.label) {
-      const m = c.points[Math.floor(c.points.length / 2)];
+      const m = {
+        x: c.points.reduce((t, q) => t + q.x, 0) / c.points.length,
+        y: Math.min(...c.points.map((q) => q.y)),
+      };
       parts.push(
         `<text x="${m.x}" y="${m.y - 18}" text-anchor="middle" font-family="Caveat" font-size="36" fill="${color}">${esc(c.label)}</text>`,
       );
