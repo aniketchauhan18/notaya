@@ -28,15 +28,15 @@ function edgePoints(a: Box, b: Box) {
 // box to box along the ring; labels stay inside boxes.
 export function cycleSpec(title: string, labels: string[], alt?: string): DiagramSpec {
   const cx = 800,
-    cy = 540,
-    r = 330;
+    cy = Math.max(540, Math.max(300, labels.length * 52) + 230),
+    r = Math.max(300, labels.length * 52);
   const boxes: Box[] = labels.map((label, i) => {
     const a = (i / labels.length) * Math.PI * 2 - Math.PI / 2;
     return {
       id: `n${i}`,
-      x: Math.round(cx + r * Math.cos(a) - 95),
+      x: Math.round(cx + r * Math.cos(a) - Math.max(labels.length > 8 ? 150 : 190, Math.min(260, label.length * 17 + 40)) / 2),
       y: Math.round(cy + r * Math.sin(a) - 42),
-      w: 190,
+      w: Math.max(labels.length > 8 ? 150 : 190, Math.min(260, label.length * 17 + 40)),
       h: 84,
       fill: FILLS[i % FILLS.length],
       label,
@@ -47,10 +47,11 @@ export function cycleSpec(title: string, labels: string[], alt?: string): Diagra
     return {
       from: b.id,
       to: next.id,
+      ring: true,
       points: edgePoints(b, next),
     };
   });
-  return { title, alt, boxes, connectors };
+  return { title, alt, boxes, connectors, height: Math.round(cy + r + 190) };
 }
 
 // Tree layout for taxonomy and argument maps. Input is parent -> children.
@@ -80,18 +81,24 @@ export function treeSpec(
       label,
     };
     boxes.push(box);
-    for (const kid of kidBoxes) {
+    kidBoxes.forEach((kid, ki) => {
       connectors.push({
         from: label,
         to: kid.id,
-        points: [
-          { x: box.x + box.w, y: box.y + 45 },
-          { x: (box.x + box.w + kid.x) / 2, y: box.y + 45 },
-          { x: (box.x + box.w + kid.x) / 2, y: kid.y + 45 },
-          { x: kid.x, y: kid.y + 45 },
-        ],
+        points:
+          box.y === kid.y
+            ? [
+                { x: box.x + box.w, y: box.y + 45 },
+                { x: kid.x, y: kid.y + 45 },
+              ]
+            : [
+                { x: box.x + box.w, y: box.y + 30 + ki * 14 },
+                { x: (box.x + box.w + kid.x) / 2 + ki * 12, y: box.y + 30 + ki * 14 },
+                { x: (box.x + box.w + kid.x) / 2 + ki * 12, y: kid.y + 45 },
+                { x: kid.x, y: kid.y + 45 },
+              ],
       });
-    }
+    });
     return box;
   };
   place(root, 0);

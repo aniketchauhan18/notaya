@@ -88,7 +88,7 @@ paper unless asked): compiled PDF + editable `.tex` + `figures/*.png`.
 - references/typography.md: type scale and margins
 - references/code-blocks.md: Plan D code blocks
 - references/excalidraw.md: editable exports
-- references/diagram-types.md: sequence, ER, swimlane, cycle, tree
+- references/diagram-types.md, references/shapes.md, references/lld.md, references/hld.md: sequence, ER, swimlane, cycle, tree
 - references/fonts.md: font choices and fetching
 - references/profiles.md: document profiles
 - references/large-documents.md: long documents, BibTeX, index

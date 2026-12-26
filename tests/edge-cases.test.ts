@@ -298,3 +298,21 @@ test("canvas height fits content, no excessive white gap", () => {
   const spec = erSpec("Shop", [{ name: "users", attributes: ["id"] }], []);
   assert.ok(fitHeight(spec) < 620);
 });
+
+test("cycle scales to 12 nodes without overlap; tree chain has no zero segments", () => {
+  const c = cycleSpec("C", Array.from({ length: 12 }, (_, i) => "n" + i));
+  assert.deepEqual(audit(c), []);
+  const t = treeSpec("T", "root", { root: ["a"], a: ["b"], b: ["c"] });
+  assert.deepEqual(pixelAudit(t), []);
+});
+
+test("edge label placement avoids boxes or audit reports collision", async () => {
+  const { edgeLabelPos } = await import("../scripts/diagrams.js");
+  const spec = {
+    title: "T",
+    boxes: [{ id: "a", x: 100, y: 200, w: 200, h: 100, label: "A", fill: "#fff" }],
+    connectors: [{ from: "a", to: "a", label: "HTTPS", points: [{ x: 300, y: 250 }, { x: 600, y: 250 }] }],
+  } as never;
+  const pos = edgeLabelPos((spec as { connectors: never[] }).connectors[0], (spec as { boxes: never[] }).boxes);
+  assert.equal(pos.collides, false);
+});

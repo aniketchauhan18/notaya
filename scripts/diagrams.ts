@@ -16,7 +16,7 @@ export interface Box {
   h: number;
   fill: string;
   label: string;
-  shape?: "rect" | "ellipse" | "diamond";
+  shape?: "rect" | "ellipse" | "diamond" | "cylinder" | "hexagon" | "parallelogram" | "cloud" | "person" | "document" | "cube" | "stacked" | "stadium" | "uml";
 }
 export interface Point {
   x: number;
@@ -30,6 +30,7 @@ export interface Connector {
   label?: string;
   dashed?: boolean;
   noArrow?: boolean;
+  ring?: boolean;
 }
 export interface Container {
   x: number;
@@ -65,15 +66,22 @@ function roughPath(drawable: ReturnType<typeof gen.rectangle>): string {
 }
 
 // --- Text fitting: text must never overflow its block ---
+const INNER: Record<string, number> = {
+  hexagon: 0.68, parallelogram: 0.72, cloud: 0.66, stadium: 0.74,
+  cylinder: 0.86, person: 0.62, cube: 0.66, document: 0.84,
+  ellipse: 0.72, diamond: 0.55, stacked: 0.92, rect: 0.94,
+};
 export function fitLabel(
   label: string,
   boxW: number,
   boxH: number,
+  shape?: string,
 ): { lines: string[]; fontSize: number } {
-  const charW = (fs: number) => fs * 0.36; // conservative Caveat average glyph width
+  const inner = (INNER[shape ?? "rect"] ?? 0.94) * boxW;
+  const charW = (fs: number) => fs * 0.38; // conservative Caveat average glyph width
   let smallest: string[] = label.split("\n");
-  for (let fs = 42; fs >= 26; fs -= 2) {
-    const maxChars = Math.max(4, Math.floor((boxW - 36) / charW(fs)));
+  for (let fs = 36; fs >= 22; fs -= 2) {
+    const maxChars = Math.max(4, Math.floor((inner - 28) / charW(fs)));
     const lines: string[] = [];
     for (const raw of label.split("\n")) {
       let cur = "";
@@ -90,14 +98,15 @@ export function fitLabel(
   }
   // Even at minimum size, return the wrapped lines: audit then reports the
   // height overflow honestly instead of rendering one overflowing line.
-  return { lines: smallest, fontSize: 26 };
+  return { lines: smallest, fontSize: 22 };
 }
 export function textOverflows(spec: DiagramSpec): string[] {
   const errors: string[] = [];
   for (const box of spec.boxes) {
-    const { lines, fontSize } = fitLabel(box.label, box.w, box.h);
-    const widest = Math.max(...lines.map((l) => l.length)) * fontSize * 0.36;
-    if (widest > box.w - 24)
+    const { lines, fontSize } = fitLabel(box.label, box.w, box.h, box.shape);
+    const labelShift = box.shape === "person" ? box.h * 0.3 : box.shape === "cylinder" ? box.h * 0.1 : box.shape === "cube" ? box.h * 0.12 : 0;
+    const widest = Math.max(...lines.map((l) => l.length)) * fontSize * 0.38;
+    if (widest > (INNER[box.shape ?? "rect"] ?? 0.94) * box.w - 20)
       errors.push(
         `text in ${box.id} overflows width (${Math.round(widest)} > ${box.w - 24}); grow box w/h or shorten label`,
       );
@@ -161,6 +170,36 @@ export function fitHeight(spec: DiagramSpec): number {
   );
   return Math.round(bottom + (spec.footer ? 150 : 110));
 }
+
+// Edge label placement, first principles (Imhof/Kakoulis-Tollis):
+// a label is a rectangle; it must overlap no box and no foreign line,
+// and its association with its own edge must be unambiguous. Search
+// candidate positions along the longest segment, offset to both
+// sides, and pick the first collision-free one; audit reports if none.
+export function edgeLabelPos(
+  c: Connector,
+  boxes: Box[],
+): { x: number; y: number; w: number; h: number; collides: boolean } {
+  const w = (c.label ?? "").length * 30 * 0.38 + 16;
+  const h = 36;
+  let best = { x: 0, y: 0, len: -1 };
+  for (let i = 0; i + 1 < c.points.length; i++) {
+    const a = c.points[i], b = c.points[i + 1];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len > best.len) best = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, len };
+  }
+  const candidates: { x: number; y: number }[] = [];
+  for (const dy of [-26, 34, -52, 60])
+    for (const dx of [0, -60, 60, -120, 120])
+      candidates.push({ x: best.x + dx, y: best.y + dy });
+  for (const cand of candidates) {
+    const hit = boxes.some(
+      (b) => cand.x + w / 2 > b.x && cand.x - w / 2 < b.x + b.w && cand.y > b.y && cand.y - h < b.y + b.h,
+    );
+    if (!hit) return { ...cand, w, h, collides: false };
+  }
+  return { ...candidates[0], w, h, collides: true };
+}
 export function renderSvg(rawSpec: DiagramSpec): string {
   const spec = centerSpec(rawSpec);
   const W = spec.width ?? 1600,
@@ -168,12 +207,11 @@ export function renderSvg(rawSpec: DiagramSpec): string {
   const parts: string[] = [`<rect width="${W}" height="${H}" fill="white"/>`];
   for (let x = 30; x < W; x += 42)
     for (let y = 30; y < H; y += 42)
-      parts.push(`<circle cx="${x}" cy="${y}" r="1.6" fill="#e3e3e3"/>`);
+      parts.push(`<circle cx="${x}" cy="${y}" r="1.3" fill="#e9ecef"/>`);
   parts.push(
-    `<text x="${W / 2}" y="70" text-anchor="middle" font-family="Caveat" font-size="58" fill="#1e1e1e">${esc(spec.title)}</text>`,
+    `<text x="${W / 2}" y="70" text-anchor="middle" font-family="Caveat" font-size="50" fill="#1e1e1e">${esc(spec.title)}</text>`,
   );
   parts.push(
-    `<line x1="${W / 2 - 330}" y1="96" x2="${W / 2 + 330}" y2="96" stroke="#e03131" stroke-width="4"/>`,
   );
   for (const ct of spec.containers ?? []) {
     parts.push(
@@ -203,15 +241,12 @@ export function renderSvg(rawSpec: DiagramSpec): string {
     const ang = Math.atan2(b.y - a.y, b.x - a.x);
     for (const da of [2.75, -2.75])
       parts.push(
-        `<line x1="${b.x}" y1="${b.y}" x2="${b.x + 28 * Math.cos(ang + da)}" y2="${b.y + 28 * Math.sin(ang + da)}" stroke="${color}" stroke-width="4"/>`,
+        `<line x1="${b.x}" y1="${b.y}" x2="${b.x + 20 * Math.cos(ang + da)}" y2="${b.y + 20 * Math.sin(ang + da)}" stroke="${color}" stroke-width="4"/>`,
       );
     if (c.label) {
-      const m = {
-        x: c.points.reduce((t, q) => t + q.x, 0) / c.points.length,
-        y: Math.min(...c.points.map((q) => q.y)),
-      };
+      const pos = edgeLabelPos(c, spec.boxes);
       parts.push(
-        `<text x="${m.x}" y="${m.y - 18}" text-anchor="middle" font-family="Caveat" font-size="36" fill="${color}">${esc(c.label)}</text>`,
+        `<text x="${pos.x}" y="${pos.y}" text-anchor="middle" font-family="Caveat" font-size="30" fill="${color}" stroke="#ffffff" stroke-width="6" paint-order="stroke">${esc(c.label)}</text>`,
       );
     }
   }
@@ -220,8 +255,8 @@ export function renderSvg(rawSpec: DiagramSpec): string {
       fill: box.fill,
       fillStyle: "solid" as const,
       stroke: "#1e1e1e",
-      strokeWidth: 3,
-      roughness: 1.1,
+      strokeWidth: 2.4,
+      roughness: 0.9,
       seed: 7,
     };
     if (box.shape === "ellipse")
@@ -240,11 +275,66 @@ export function renderSvg(rawSpec: DiagramSpec): string {
           ),
         ),
       );
-    else parts.push(roughPath(gen.rectangle(box.x, box.y, box.w, box.h, opts)));
-    const { lines, fontSize } = fitLabel(box.label, box.w, box.h);
+    else if (box.shape === "cylinder") {
+      const eh = box.h * 0.22;
+      parts.push(roughPath(gen.rectangle(box.x, box.y + eh / 2, box.w, box.h - eh / 2, opts)));
+      parts.push(roughPath(gen.ellipse(box.x + box.w / 2, box.y + eh / 2, box.w, eh, opts)));
+    } else if (box.shape === "hexagon") {
+      const d = box.w * 0.14;
+      parts.push(roughPath(gen.polygon([[box.x + d, box.y], [box.x + box.w - d, box.y], [box.x + box.w, box.y + box.h / 2], [box.x + box.w - d, box.y + box.h], [box.x + d, box.y + box.h], [box.x, box.y + box.h / 2]], opts)));
+    } else if (box.shape === "parallelogram") {
+      const d = box.w * 0.16;
+      parts.push(roughPath(gen.polygon([[box.x + d, box.y], [box.x + box.w, box.y], [box.x + box.w - d, box.y + box.h], [box.x, box.y + box.h]], opts)));
+    } else if (box.shape === "cloud") {
+      const pts: [number, number][] = [];
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * Math.PI * 2;
+        const bump = 1 + 0.09 * Math.sin(a * 5);
+        pts.push([box.x + box.w / 2 + (box.w / 2) * bump * Math.cos(a), box.y + box.h / 2 + (box.h / 2) * bump * Math.sin(a)]);
+      }
+      parts.push(roughPath(gen.polygon(pts, opts)));
+    } else if (box.shape === "person") {
+      const r = box.h * 0.2;
+      parts.push(roughPath(gen.ellipse(box.x + box.w / 2, box.y + r + 6, r * 2, r * 2, opts)));
+      parts.push(roughPath(gen.ellipse(box.x + box.w / 2, box.y + box.h * 0.78, box.w * 0.72, box.h * 0.5, opts)));
+    } else if (box.shape === "document") {
+      const f = box.w * 0.2;
+      parts.push(roughPath(gen.polygon([[box.x, box.y], [box.x + box.w - f, box.y], [box.x + box.w, box.y + f], [box.x + box.w, box.y + box.h], [box.x, box.y + box.h]], opts)));
+      parts.push(roughPath(gen.polygon([[box.x + box.w - f, box.y], [box.x + box.w - f, box.y + f], [box.x + box.w, box.y + f]], opts)));
+    } else if (box.shape === "cube") {
+      const o = Math.min(box.w, box.h) * 0.24;
+      parts.push(roughPath(gen.rectangle(box.x + o, box.y, box.w - o, box.h - o, opts)));
+      parts.push(roughPath(gen.rectangle(box.x, box.y + o, box.w - o, box.h - o, opts)));
+      parts.push(roughPath(gen.line(box.x, box.y + o, box.x + o, box.y, opts)));
+      parts.push(roughPath(gen.line(box.x + box.w - o, box.y + o, box.x + box.w, box.y, opts)));
+      parts.push(roughPath(gen.line(box.x + box.w - o, box.y + box.h, box.x + box.w, box.y + box.h - o, opts)));
+    } else if (box.shape === "stacked") {
+      parts.push(roughPath(gen.rectangle(box.x + 22, box.y - 14, box.w - 22, box.h - 6, opts)));
+      parts.push(roughPath(gen.rectangle(box.x + 11, box.y - 7, box.w - 11, box.h - 3, opts)));
+      parts.push(roughPath(gen.rectangle(box.x, box.y, box.w, box.h, opts)));
+    } else if (box.shape === "stadium") {
+      const pts: [number, number][] = [];
+      const r = box.h / 2;
+      for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + (i / 16) * Math.PI; pts.push([box.x + box.w - r + r * Math.cos(a), box.y + r + r * Math.sin(a)]); }
+      for (let i = 0; i <= 16; i++) { const a = Math.PI / 2 + (i / 16) * Math.PI; pts.push([box.x + r + r * Math.cos(a), box.y + r + r * Math.sin(a)]); }
+      parts.push(roughPath(gen.polygon(pts, opts)));
+    } else parts.push(roughPath(gen.rectangle(box.x, box.y, box.w, box.h, opts)));
+    if (box.shape === "uml") {
+      // UML class: name centred on top, divider, members left-aligned
+      const raw = box.label.split("\n");
+      const fs = 30;
+      parts.push(`<text x="${box.x + box.w / 2}" y="${box.y + 42}" text-anchor="middle" font-family="Caveat" font-size="34" font-weight="bold" fill="#1e1e1e">${esc(raw[0])}</text>`);
+      parts.push(`<line x1="${box.x + 6}" y1="${box.y + 58}" x2="${box.x + box.w - 6}" y2="${box.y + 58}" stroke="#1e1e1e" stroke-width="2"/>`);
+      raw.slice(1).forEach((line, i) => {
+        parts.push(`<text x="${box.x + 22}" y="${box.y + 98 + i * 38}" text-anchor="start" font-family="Caveat" font-size="${fs}" fill="#1e1e1e">${esc(line)}</text>`);
+      });
+      continue;
+    }
+    const { lines, fontSize } = fitLabel(box.label, box.w, box.h, box.shape);
+    const labelShift = box.shape === "person" ? box.h * 0.3 : box.shape === "cylinder" ? box.h * 0.1 : box.shape === "cube" ? box.h * 0.12 : 0;
     lines.forEach((line, i) => {
       const y =
-        box.y + box.h / 2 + (i - (lines.length - 1) / 2) * (fontSize * 1.05) + fontSize * 0.35;
+        box.y + box.h / 2 + labelShift + (i - (lines.length - 1) / 2) * (fontSize * 1.05) + fontSize * 0.35;
       parts.push(
         `<text x="${box.x + box.w / 2}" y="${y}" text-anchor="middle" font-family="Caveat" font-size="${fontSize}" fill="#1e1e1e">${esc(line)}</text>`,
       );
@@ -252,7 +342,7 @@ export function renderSvg(rawSpec: DiagramSpec): string {
   }
   if (spec.footer)
     parts.push(
-      `<text x="${W / 2}" y="${H - 60}" text-anchor="middle" font-family="Caveat" font-size="46" fill="#1971c2">${esc(spec.footer)}</text>`,
+      `<text x="${W / 2}" y="${H - 60}" text-anchor="middle" font-family="Caveat" font-size="34" fill="#868e96">${esc(spec.footer)}</text>`,
     );
   const desc = spec.alt ? `<title>${esc(spec.title)}</title><desc>${esc(spec.alt)}</desc>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">${desc}${parts.join("")}</svg>`;
@@ -341,11 +431,14 @@ export function pixelAudit(spec: DiagramSpec): string[] {
     for (let i = 0; i + 1 < c.points.length; i++) {
       const a = c.points[i],
         b = c.points[i + 1];
-      if (a.x !== b.x && a.y !== b.y)
+      if (!c.ring && a.x !== b.x && a.y !== b.y)
         errors.push(`connector ${c.from}->${c.to} segment ${i} is diagonal`);
       if (a.x === b.x && a.y === b.y)
         errors.push(`connector ${c.from}->${c.to} segment ${i} is zero-length`);
     }
+  for (const c of spec.connectors)
+    if (c.label && edgeLabelPos(c, spec.boxes).collides)
+      errors.push(`edge label "${c.label}" on ${c.from}->${c.to} collides with a box; move boxes or shorten label`);
   // shared-lane overlap: collinear overlapping segments from different connectors
   const segs: { id: string; a: Point; b: Point }[] = [];
   for (const c of spec.connectors)
