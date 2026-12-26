@@ -8,19 +8,19 @@ For a one-page request omit the cover, abstract and contents. On narrow pages, s
 
 ## Standard guide defaults
 
-Open with a title and introduction on the first page. Give the table of contents its own page. The shared style starts the first lesson on the following page and lets later lessons flow continuously. Long contents may span multiple dedicated pages. Use a fresh page for independent answers. Use Latin Modern Roman for document text, captions, code and running heads. Use handwritten Caveat inside diagrams. Use size, weight and spacing for hierarchy. Mathematical symbols retain the matching Latin Modern math fonts.
+Open with a title, introduction and objectives on the first page. Short guides (six lessons or fewer from guide.yaml) put a compact contents list on that opening page; longer guides give the contents its own page. Lessons flow continuously. Hints get their own section before the solutions, and guided and independent answers stay at the back. Use Latin Modern Roman for document text, captions and running heads, and Latin Modern Typewriter for code so columns align. Use handwritten Caveat inside diagrams. Use size, weight and spacing for hierarchy. Mathematical symbols retain the matching Latin Modern math fonts.
 
 | Element | Treatment | Inspect |
 |---|---|---|
-| Page | A4, 20 mm sides, 21 mm top, 23 mm bottom | 170 mm wide text column, clear binding and footer |
-| Body | Upright Latin Modern, 13 pt body on the 12 pt article class | Comfortable tracking across a full line, no large word gaps |
-| Paragraph | Justified, zero first-line indent, 4 pt paragraph gap | Align every paragraph with the left edge of its text block |
-| Opening | Centred 28 pt bold title, 15 pt Roman subtitle | Break a long title into meaningful phrases |
-| Section | 20 pt bold serif, two-digit section number | Keep a heading and its opening lines together |
-| Subheadings | 14 pt and body-size bold Roman | Keep the hierarchy shallow and wording short |
-| Running heads | 9 pt tracked uppercase, short title and series | Titles must stay apart, with room above the header rule |
+| Page | A4, 22 mm sides, 22 mm top, 24 mm bottom | About 166 mm text column, clear binding and footer |
+| Body | Upright Latin Modern, 12 pt body, line spread 1.1 | Comfortable tracking across a full line, no large word gaps |
+| Paragraph | Justified, zero first-line indent, 6 pt paragraph gap, ragged bottom | Align every paragraph with the left edge of its text block |
+| Opening | Centred 27 pt bold title, 14 pt Roman subtitle, objectives and short contents | Break a long title into meaningful phrases |
+| Section | 18 pt bold serif, accent section number matching the contents | Keep a heading and its opening lines together |
+| Subheadings | 13.5 pt and body-size bold Roman, unnumbered | Keep the hierarchy shallow and wording short |
+| Running heads | 9 pt tracked uppercase, short title and current lesson title | Titles must stay apart, with room above the header rule |
 | Figure caption | Centre the bold Roman label and caption together beneath the figure | Keep the caption on the figure page and explain the takeaway |
-| Navigation | Separate clickable contents page, dotted leaders, centred page numbers | Verify destinations after the last compile |
+| Navigation | Clickable contents (opening page for short guides), dotted leaders, right-aligned page numbers, PDF bookmarks | Verify destinations after the last compile |
 
 The PDF title and subject come from the first two arguments of \notesinfo. The last two are short running labels. Keep formatting commands out of metadata. For an intentional line break on the cover only, use the optional argument of \notescover.
 
@@ -56,7 +56,7 @@ The PDF title and subject come from the first two arguments of \notesinfo. The l
 ## Visual review
 
 Use the shared upright A4 style with pdfLaTeX by default. For another format select a [document profile](profiles.md) before building. For every diagram use
-`\studyfigure[.96\linewidth]{fig-id}{figures/name.png}{What the diagram shows.}`.
+`\studyfigure[.8\linewidth]{fig-id}{figures/name.png}{What the diagram shows.}`, sized by content and capped at 35 percent of the text height.
 Match the study record ID. The command centres the image and every line of
 its caption. It supplies the label. Keep table captions above tables.
 A legacy figure can still compile, but a declared figure without positions
@@ -97,3 +97,52 @@ listed warnings and findings. Preserve the digest and finding details.
 Run `npm run review -- check NEW review.json` to validate the record.
 The check verifies consistency. It cannot authenticate the reviewer or
 replace a content review.
+
+Book reference lessons: professional book hierarchy part
+chapter section, running heads folio, generous margins,
+figure table captions numbered, sidebars key ideas,
+end chapter summary questions references, index glossary,
+consistent heading numbering, widow orphan control,
+justified text hyphenation, front matter contents lists.
+Do not copy copyrighted text layout exact, learn principles.
+Sampled 50 pages across book: chapter opener epigraph,
+numbered sections, stakeholder lists, discussion questions
+end chapter, sidebars, tactics catalog, patterns tradeoffs,
+documentation rationale, metrics. Apply epigraph optional,
+discussion questions, tradeoff tables, sidebar key idea.
+Example starts new line labelled Example. Definition,
+mechanism, example, mistake, summary separate paragraphs
+never paragraph continuation blob.
+
+Book typography rethink from sampled pages: running head
+section title left folio right thin rule, numbered bold
+section heading, justified serif body first-line indent
+except after heading list, bullet list hanging indent,
+sidebar separated grey rule smaller sans/serif, generous
+white space, narrow measure, hyphenation, paragraph rhythm.
+Example list sidebar start new block. Headings hierarchy
+clear size weight spacing. Captions below figures tables.
+Screenshot faults: bold labels too heavy same size body,
+Q1 repeated, worked answer heading awkward, code spacing
+wide, heading stranded bottom, thin content. Fix label
+small caps/bold smaller, Q numbering sequential, keep
+heading with next, code tight, richer content.
+
+Research paper source lessons paragraph text: 11pt article,
+abstract block, section hierarchy, justified paragraphs
+first-line indent, itemize rules, verbatim code block,
+figure center caption label, citations bibliography.
+Paragraph indentation consistent, blank line separation,
+no bold label blob, example list code own block.
+LaTeX skill lessons: KOMA option, microtype protrusion
+expansion, booktabs no vertical, caption above table below
+figure, enumitem, label after caption, widow club 10000,
+float htbp centering, csquotes, en dash ranges.
+
+## Callouts, answers and references
+
+Three callout levels only: definition with an accent left rule, remember with a light tint, common mistake with a warning left rule. Every coloured block also has a word label, and all three can break across pages. Do not stack more than two boxes in a row.
+
+Questions are numbered Q1, Q2, Q3 in order. The worked answer sits beside its question; hints appear in their own section before the solutions so reading a hint does not reveal an answer; guided and independent answers use the same Q number with separate Answer, Why and Common mistake parts.
+
+References omit an unknown date instead of printing it, put the address on its own line with \url, and show the access date. Solutions and references are unnumbered. A line wider than the measure by more than 2 pt fails the build.

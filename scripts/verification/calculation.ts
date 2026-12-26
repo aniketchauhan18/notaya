@@ -120,8 +120,12 @@ export function checkEquations(
     const visible = c.expected + (c.unit ?? "");
     const at = tex.indexOf("\\studyvalue{" + c.id + "}");
     const prefix = tex.slice(0, at);
-    const owner = c.answer ? "\\task{" + c.answer + "}" : "\\lesson{" + c.section + "}";
-    const pos = prefix.lastIndexOf(c.answer ? "\\task{" : "\\lesson{");
+    const owners = c.answer
+      ? ["\\task{" + c.answer + "}", "\\nyanswer{" + c.answer + "}"]
+      : ["\\lesson{" + c.section + "}"];
+    const pos = Math.max(
+      ...owners.map((owner) => prefix.lastIndexOf(owner.slice(0, owner.indexOf("{") + 1))),
+    );
     const page = positions.find((r) => r.includes("|value|" + c.id + "|"))?.split("|")[0];
     const printed = (page ? (pdf.split("\f")[Number(page) - 1] ?? "") : positions.length ? "" : pdf)
       .replace(/−/g, "-")
@@ -129,7 +133,7 @@ export function checkEquations(
     const present = printed.some((s, i) =>
       [s, s + printed[i + 1]].some((t) => t.replace(/[.,;:]$/, "") === visible),
     );
-    if (at < 0 || pos < 0 || !prefix.startsWith(owner, pos) || !present)
+    if (at < 0 || pos < 0 || !owners.some((owner) => prefix.startsWith(owner, pos)) || !present)
       errors.push({
         code: "PRINTED_VALUE",
         path: c.id,

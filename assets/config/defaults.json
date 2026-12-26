@@ -1,14 +1,19 @@
 {
-  "learning": { "audience": "Beginner", "depth": "comprehensive" },
+  "learning": {
+    "audience": "Beginner",
+    "depth": "comprehensive"
+  },
   "document": {
     "profile": "book",
     "width": 210,
     "height": 297,
-    "left": 20,
-    "right": 20,
-    "top": 21,
-    "bottom": 23,
-    "size": 13
+    "left": 22,
+    "right": 22,
+    "top": 22,
+    "bottom": 24,
+    "size": 12
   },
-  "diagrams": { "font": "Caveat" }
+  "diagrams": {
+    "font": "Caveat"
+  }
 }

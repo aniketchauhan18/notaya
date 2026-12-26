@@ -37,10 +37,17 @@ export function buildPdf(tex: string, engine = "pdflatex") {
       encoding: "utf8",
       maxBuffer: 16 * 1024 * 1024,
     });
-    if (result.error || result.status !== 0)
+    if (result.error)
       throw Error(
-        cmd + " failed: " + (result.error?.message ?? (result.stdout + result.stderr).slice(-1600)),
+        cmd +
+          " failed: " +
+          result.error.message +
+          ((result.error as NodeJS.ErrnoException).code === "ENOENT"
+            ? ". Install it and put it on PATH (see npm run doctor)."
+            : ""),
       );
+    if (result.status !== 0)
+      throw Error(cmd + " failed: " + (result.stdout + result.stderr).slice(-1600));
   }
   let bib = "",
     index = "";
@@ -93,6 +100,12 @@ export function buildPdf(tex: string, engine = "pdflatex") {
           ),
         );
       if (failures.length) throw Error(failures.join("\n"));
+      const overfull = [
+        ...log.matchAll(/Overfull \\hbox \(([\d.]+)pt too wide\)[^\n]*(?:\n[^\n]*)?/g),
+      ]
+        .filter((m) => Number(m[1]) > 2)
+        .map((m) => m[0].trim());
+      if (overfull.length) throw Error("Overfull lines wider than 2pt:\n" + overfull.join("\n"));
       const pages = Number(/Output written on [\s\S]*?\((\d+) pages?[,)]/.exec(log)?.[1]);
       if (!pages || !statSync(file("pdf")).size) throw Error("Empty PDF or missing page count");
       const warnings = log.split("\n").filter((l) => /Overfull|Warning:/.test(l));

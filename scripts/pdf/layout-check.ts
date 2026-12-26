@@ -134,7 +134,8 @@ export function checkLayout(
   if (profile === "one-page" && pages.length !== 1)
     report("PAGE_BUDGET", fallback, pages.length, 1, "pages", "Shorten the revision sheet.");
   const toc = roles.filter((r) => r.id === "contents");
-  if (!toc.length && profile !== "one-page")
+  const combined = pick("contents-list");
+  if (!toc.length && !combined.length && profile !== "one-page")
     report(
       "CONTENTS",
       fallback,
@@ -162,6 +163,7 @@ export function checkLayout(
     const body = page.lines.filter((l) => l.top > 16 * pt && l.bottom < page.height - 16 * pt);
     const intervals = body.map((l) => [l.top - 3, l.bottom + 3]);
     const insideFigures: number[][] = [];
+    const insideBoxes: number[][] = [];
     for (const id of ["table", "box"]) {
       const starts = here.filter((m) => m.kind === "block-start" && m.id === id);
       const ends = here.filter((m) => m.kind === "block-end" && m.id === id);
@@ -180,6 +182,7 @@ export function checkLayout(
       starts.forEach((m, j) => {
         const end = ends[j];
         intervals.push([m.y, end.y]);
+        if (id === "box") insideBoxes.push([m.y, end.y]);
         if (m.y < 0 || end.y > page.height)
           report("CLIPPED_BLOCK", m, "outside page", "inside page", "", "Reduce block height.");
       });
@@ -336,12 +339,16 @@ export function checkLayout(
         Math.abs(m.x - paper.left * pt) > 2 ||
         m.kind !== "paragraph" ||
         !["lesson", "answers", "opening"].includes(role.id) ||
-        insideFigures.some(([top, end]) => m.y >= top && m.y <= end)
+        insideFigures.some(([top, end]) => m.y >= top && m.y <= end) ||
+        insideBoxes.some(([top, end]) => m.y >= top - 2 && m.y <= end + 2)
       )
         continue;
       if (here.some((other) => other.kind === "exercise" && Math.abs(other.y - m.y) < 1)) continue;
-      const line = body.find((l) => Math.abs(l.bottom - m.y) < 5);
+      const line = body
+        .filter((l) => Math.abs(l.bottom - m.y) < 5)
+        .sort((x, y) => Math.abs(x.bottom - m.y) - Math.abs(y.bottom - m.y))[0];
       if (!line || line.text.length < 25 || line.right < page.width * 0.7) continue;
+      if (/^(Listing|Figure|Table) \d+\./.test(line.text.trim())) continue; // centred captions are not prose
       const offset = line.left - paper.left * pt;
       if (offset > 2)
         report(
@@ -438,7 +445,11 @@ export async function navigation(pdf: Buffer, toc: string, result: ReturnType<ty
         message: "Review page geometry manually.",
         y: 0,
       });
-    if (p.role !== "contents") continue;
+    if (
+      p.role !== "contents" &&
+      !result.marks.some((m) => m.kind === "contents-list" && m.page === i + 1)
+    )
+      continue;
     const ann = page.node.Annots();
     if (ann)
       for (let j = 0; j < ann.size(); j++) {
@@ -454,7 +465,9 @@ export async function navigation(pdf: Buffer, toc: string, result: ReturnType<ty
   for (const [i, [, folio, id]] of entries.entries()) {
     const dest = targets.get(id);
     if (!dest || seen.has(id) || links[i] !== id || result.summary[dest - 1]?.folio !== folio) {
-      const p = result.summary.find((p) => p.role === "contents");
+      const p =
+        result.summary.find((p) => p.role === "contents") ??
+        result.summary[result.marks.find((m) => m.kind === "contents-list")!.page - 1];
       result.findings.push({
         code: "CONTENTS_LINK",
         severity: "error",

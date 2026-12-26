@@ -8,6 +8,29 @@ import { schema } from "../research/study.js";
 const text = z.string().trim().min(1);
 const id = text.regex(/^[a-zA-Z][a-zA-Z0-9-]*$/);
 const question = z.object({ prompt: text, solution: text, rationale: text, mistake: text });
+const cell = z.union([z.string(), z.number()]).transform(String);
+const block = z.union([
+  z.object({ text }).strict(),
+  z
+    .object({
+      code: z
+        .object({
+          lang: text.default("text"),
+          caption: text.optional(),
+          filename: text.optional(),
+          source: z.string().min(1),
+        })
+        .strict(),
+    })
+    .strict(),
+  z
+    .object({
+      table: z
+        .object({ caption: text, head: z.array(text).min(1), rows: z.array(z.array(cell)).min(1) })
+        .strict(),
+    })
+    .strict(),
+]);
 const chapter = z
   .object({
     title: text,
@@ -16,7 +39,7 @@ const chapter = z
     requires: z.array(id).default([]),
     motivation: text,
     definition: text,
-    body: text,
+    body: z.union([text, z.array(block).min(1)]),
     boundary: text,
     misconception: text,
     question: text,
@@ -43,6 +66,12 @@ const chapter = z
 const input = z
   .object({
     title: text,
+    shortTitle: text.optional(),
+    subtitle: text.optional(),
+    language: text.optional(),
+    workspace: z.boolean().default(false),
+    glossary: z.array(z.object({ term: text, meaning: text }).strict()).default([]),
+    review: z.array(z.object({ question: text, answer: text }).strict()).default([]),
     audience: text.default(defaults.learning.audience),
     depth: z
       .enum(["foundation", "comprehensive", "advanced", "revision", "interview", "research"])
@@ -80,13 +109,371 @@ export function init(dir: string) {
     }),
   );
 }
-export function escapeTex(s: string) {
+
+// Common Unicode that pdfLaTeX cannot print directly, mapped to LaTeX.
+// Anything else outside Latin scripts is an error naming the character and
+// field, never silently dropped.
+const unicode: Record<string, string> = {
+  "→": "$\\rightarrow$",
+  "←": "$\\leftarrow$",
+  "⇒": "$\\Rightarrow$",
+  "≤": "$\\leq$",
+  "≥": "$\\geq$",
+  "≠": "$\\neq$",
+  "≈": "$\\approx$",
+  "×": "$\\times$",
+  "÷": "$\\div$",
+  "±": "$\\pm$",
+  "−": "$-$",
+  "–": "--",
+  "—": "--",
+  "…": "\\dots{}",
+  "•": "\\textbullet{}",
+  "‘": "`",
+  "’": "'",
+  "“": "``",
+  "”": "''",
+  " ": "~",
+};
+function checkUnicode(s: string, field: string) {
+  for (const ch of s) {
+    const code = ch.codePointAt(0)!;
+    if (code < 128 || (code >= 0xc0 && code <= 0x24f) || ch in unicode) continue;
+    throw Error(
+      "Unsupported character " +
+        JSON.stringify(ch) +
+        " (U+" +
+        code.toString(16).toUpperCase() +
+        ") in field " +
+        field +
+        "; replace it or use maths markup",
+    );
+  }
+}
+export function escapeTex(s: string, field = "text") {
+  checkUnicode(s, field);
+  const parts = [...s].map((ch) => unicode[ch] ?? null);
+  let out = "";
+  [...s].forEach((ch, i) => {
+    if (parts[i] !== null) out += "\u0001" + i + "\u0002";
+    else out += ch;
+  });
+  out = out.replace(
+    /[\\{}%$&#_^~]/g,
+    (c) =>
+      ({ "\\": "\\textbackslash{}", "^": "\\textasciicircum{}", "~": "\\textasciitilde{}" })[c] ??
+      "\\" + c,
+  );
+  // Typographic quotes outside code and maths.
+  out = out.replace(/\u0001(\d+)\u0002/g, (_, i) => parts[Number(i)]!);
+  out = out
+    .replace(/"([^"\n]*)"/g, "``$1''")
+    .replace(/(^|[\s(])'(?=[A-Za-z0-9])/g, "$1`")
+    .replace(/'/g, "'");
+  return out;
+}
+function escapeCode(s: string, field: string) {
+  checkUnicode(s, field);
   return s.replace(
     /[\\{}%$&#_^~]/g,
     (c) =>
       ({ "\\": "\\textbackslash{}", "^": "\\textasciicircum{}", "~": "\\textasciitilde{}" })[c] ??
       "\\" + c,
   );
+}
+
+const mathsCommands = new Set(
+  (
+    "frac sqrt sum prod int lim alpha beta gamma delta epsilon zeta eta theta iota kappa " +
+    "lambda mu nu xi pi rho sigma tau upsilon phi chi psi omega Gamma Delta Theta Lambda " +
+    "Xi Pi Sigma Phi Psi Omega times div pm mp cdot ast circ oplus otimes neq leq geq " +
+    "approx equiv sim propto in notin subset subseteq supset cup cap forall exists neg " +
+    "land lor implies iff Rightarrow Leftarrow Leftrightarrow rightarrow leftarrow " +
+    "uparrow downarrow mapsto longrightarrow hookrightarrow langle rangle lfloor rfloor " +
+    "lceil rceil left right big Big bigg Bigg sin cos tan log ln exp max min sup inf det " +
+    "gcd hat bar vec dot ddot tilde overline underline overbrace underbrace mathbb " +
+    "mathcal mathbf mathrm text infty partial nabla emptyset quad qquad"
+  ).split(" "),
+);
+function maths(s: string, field: string) {
+  checkUnicode(s, field);
+  for (const m of s.matchAll(/\\([A-Za-z]+)/g))
+    if (!mathsCommands.has(m[1]))
+      throw Error("Maths command \\" + m[1] + " is not allowed in field " + field);
+  if (/[^A-Za-z0-9\\{}^_()[\]+-=<>.,;:!|' ]/.test(s))
+    throw Error("Unsupported character in maths in field " + field + ": " + s);
+  return "$" + s.trim() + "$";
+}
+
+// Safe rich text: `code`, **bold**, *italic*, $maths$ and @value(id).
+// Raw TeX in the source is escaped, so \input{...} prints as text.
+export function richText(s: string, field = "text"): string {
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    const rest = s.slice(i);
+    if (/^\\[$`*]/.test(rest)) {
+      out += escapeTex(rest[1], field);
+      i += 2;
+      continue;
+    }
+    const value = /^@value\(([a-zA-Z][a-zA-Z0-9-]*)\)/.exec(rest);
+    if (value) {
+      out += "\\studyvalue{" + value[1] + "}";
+      i += value[0].length;
+      continue;
+    }
+    const url = /^https?:\/\/[^\s)]+/.exec(rest);
+    if (url) {
+      const clean = url[0].replace(/[.,;:]$/, "");
+      out += "\\url{" + clean.replace(/([%#])/g, "\\$1") + "}";
+      i += clean.length;
+      continue;
+    }
+    const code = /^`([^`\n]+)`/.exec(rest);
+    if (code) {
+      out += "\\texttt{" + escapeCode(code[1], field) + "}";
+      i += code[0].length;
+      continue;
+    }
+    const bold = /^\*\*([^*\n]+)\*\*/.exec(rest);
+    if (bold) {
+      out += "\\textbf{" + richText(bold[1], field) + "}";
+      i += bold[0].length;
+      continue;
+    }
+    const italic = /^\*([^*\n]+)\*/.exec(rest);
+    if (italic) {
+      out += "\\emph{" + richText(italic[1], field) + "}";
+      i += italic[0].length;
+      continue;
+    }
+    const math = /^\$([^$\n]+)\$/.exec(rest);
+    if (math) {
+      out += maths(math[1], field);
+      i += math[0].length;
+      continue;
+    }
+    if (rest[0] === "`" || rest[0] === "$" || rest.startsWith("**"))
+      throw Error("Unbalanced markup in field " + field + " near: " + rest.slice(0, 40));
+    let j = i + 1;
+    while (
+      j < s.length &&
+      !"`*$".includes(s[j]) &&
+      !s.startsWith("@value(", j) &&
+      !/^https?:\/\//.test(s.slice(j)) &&
+      !(s[j] === "\\" && "$`*".includes(s[j + 1] ?? ""))
+    )
+      j++;
+    out += escapeTex(s.slice(i, j), field);
+    i = j;
+  }
+  return out;
+}
+
+const languages: Record<string, string> = {
+  riscv: "riscv",
+  typescript: "TypeScript",
+  ts: "TypeScript",
+  javascript: "JavaScript",
+  js: "JavaScript",
+  python: "Python",
+  c: "C",
+  cpp: "C++",
+  java: "Java",
+  bash: "bash",
+  sh: "bash",
+};
+export function codeBlock(
+  lang: string,
+  source: string,
+  field: string,
+  caption?: string,
+  filename?: string,
+) {
+  if (/\\end\{lstlisting\}/.test(source))
+    throw Error(
+      "Code in field " + field + " contains \\end{lstlisting} and cannot be typeset safely",
+    );
+  checkUnicode(source, field);
+  const lines = source.replace(/\n$/, "").split("\n").length;
+  const options = ["style=notaya"];
+  const known = languages[lang.toLowerCase()];
+  if (known) options.push("language=" + known);
+  if (caption) options.push("caption={" + escapeTex(caption, field) + "}");
+  const head = filename ? ["\\codeheader{" + escapeCode(filename, field) + "}"] : [];
+  // Short blocks stay intact: reserve their height so a listing never
+  // splits with a single orphan line on the next page.
+  const keep = lines <= 15 ? ["\\par\\Needspace{" + (lines + 4) + "\\baselineskip}"] : [];
+  return [
+    ...keep,
+    ...head,
+    "\\begin{lstlisting}[" + options.join(",") + "]",
+    source.replace(/\n$/, ""),
+    "\\end{lstlisting}",
+  ].join("\n");
+}
+
+export function tableBlock(caption: string, head: string[], rows: string[][], field: string) {
+  for (const row of rows)
+    if (row.length !== head.length)
+      throw Error(
+        "Table row in field " + field + " has " + row.length + " cells, expected " + head.length,
+      );
+  const numeric = (v: string) => /^-?[\d.,]+$/.test(v.trim());
+  const spec =
+    head
+      .map((_, col) =>
+        col === 0
+          ? "@{}l"
+          : rows.every((r) => numeric(r[col]))
+            ? "r"
+            : ">{\\raggedright\\arraybackslash}X",
+      )
+      .join("") + "@{}";
+  const changedCells = rows.reduce(
+    (n, row, r) => n + (r > 0 ? row.filter((v, c) => c > 0 && v !== rows[r - 1][c]).length : 0),
+    0,
+  );
+  const changed =
+    changedCells > 0 && changedCells <= ((rows.length - 1) * (head.length - 1) * 17) / 20;
+  const note =
+    changed && rows.length > 1
+      ? (/[.!?]$/.test(caption.trim()) ? " " : ". ") + "Bold cells changed from the row above."
+      : "";
+  const cellTex = (v: string, r: number, c: number) => {
+    const body = richText(v, field);
+    return changed && r > 0 && c > 0 && v !== rows[r - 1][c] ? "\\textbf{" + body + "}" : body;
+  };
+  return [
+    "\\begin{table}[!ht]",
+    "\\centering",
+    "\\caption{" + richText(caption, field) + note + "}",
+    "\\begin{tabularx}{\\linewidth}{" + spec + "}",
+    "\\toprule",
+    head.map((h) => "\\textbf{" + richText(h, field) + "}").join(" & ") + " \\\\",
+    "\\midrule",
+    ...rows.map((row, r) => row.map((v, c) => cellTex(v, r, c)).join(" & ") + " \\\\"),
+    "\\bottomrule",
+    "\\end{tabularx}",
+    "\\end{table}",
+  ].join("\n");
+}
+
+// Block-level rich text for lesson bodies: fenced code, lists and
+// blank-line paragraphs on top of the inline markup.
+export function richBlocks(s: string, field = "body"): string[] {
+  const out: string[] = [];
+  const lines = s.split("\n");
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+    const fence = /^```(\S*)\s*$/.exec(line.trim());
+    if (fence) {
+      const start = i;
+      i++;
+      const buf: string[] = [];
+      while (i < lines.length && lines[i].trim() !== "```") buf.push(lines[i++]);
+      if (i >= lines.length)
+        throw Error("Unclosed code fence in field " + field + " at line " + (start + 1));
+      i++;
+      out.push(codeBlock(fence[1] || "text", buf.join("\n"), field));
+      continue;
+    }
+    if (/^\s*-\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+      const ordered = /^\s*\d+\.\s+/.test(line);
+      const items: string[] = [];
+      while (i < lines.length && (ordered ? /^\s*\d+\.\s+/ : /^\s*-\s+/).test(lines[i]))
+        items.push(lines[i++].replace(/^\s*(?:-|\d+\.)\s+/, ""));
+      out.push(
+        "\\begin{" +
+          (ordered ? "enumerate" : "itemize") +
+          "}\n" +
+          items.map((item) => "\\item " + richText(item, field)).join("\n") +
+          "\n\\end{" +
+          (ordered ? "enumerate" : "itemize") +
+          "}",
+      );
+      continue;
+    }
+    const buf = [line.trim()];
+    i++;
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^```/.test(lines[i].trim()) &&
+      !/^\s*-\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i])
+    )
+      buf.push(lines[i++].trim());
+    out.push(richText(buf.join(" "), field));
+  }
+  return out;
+}
+
+// Running heads end on a whole word and drop trailing filler words, so a
+// long title never prints cut in half.
+export function shortTitle(title: string, explicit?: string) {
+  const source = (explicit ?? title).replace(/[`*$]/g, "").trim();
+  if (source.length <= 30) return source;
+  const words = source.slice(0, 31).split(/\s+/);
+  words.pop();
+  const filler = new Set(["from", "of", "first", "the", "a", "an", "and", "to", "in", "for"]);
+  while (words.length > 1 && filler.has(words.at(-1)!.toLowerCase())) words.pop();
+  return words.join(" ") || source.slice(0, 30);
+}
+
+const babel: Record<string, string> = {
+  en: "english",
+  "en-gb": "british",
+  "en-us": "american",
+  de: "ngerman",
+  fr: "french",
+  es: "spanish",
+};
+
+
+// Guide quality gate: catches the faults a reader sees first. The same
+// diagram reused across lessons, sentences repeated between lessons, and
+// one-line lesson bodies. Duplication is an error; thinness is a warning
+// because short revision lessons can be legitimate.
+export function guideQuality(
+  chapters: { key: string; bodyText: string; figureSpecs: string[] }[],
+): { errors: string[]; warnings: string[] } {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const specOwner = new Map<string, string>();
+  const sentenceOwner = new Map<string, string>();
+  for (const c of chapters) {
+    const words = c.bodyText.split(/\s+/).filter(Boolean).length;
+    if (words < 80)
+      warnings.push(
+        "Lesson " + c.key + " body is thin (" + words + " words); explain, do not summarise",
+      );
+    for (const spec of c.figureSpecs) {
+      const owner = specOwner.get(spec);
+      if (owner && owner !== c.key)
+        errors.push(
+          "Lessons " + owner + " and " + c.key + " reuse the identical diagram; draw a distinct figure per lesson",
+        );
+      else specOwner.set(spec, c.key);
+    }
+    for (const raw of c.bodyText.split(/(?<=[.!?])\s+/)) {
+      const sentence = raw.trim().toLowerCase();
+      if (sentence.split(/\s+/).length < 8) continue;
+      const owner = sentenceOwner.get(sentence);
+      if (owner && owner !== c.key)
+        errors.push(
+          "Sentence repeated in lessons " + owner + " and " + c.key + ": " + raw.trim().slice(0, 80),
+        );
+      else sentenceOwner.set(sentence, c.key);
+    }
+  }
+  return { errors, warnings };
 }
 export function author(dir: string) {
   const read = (file: string) => readFileSync(join(dir, file), "utf8");
@@ -98,27 +485,65 @@ export function author(dir: string) {
     questions = [],
     exercises = [],
     figures = [],
+    hints: string[] = [],
     answers: string[] = [];
-  const t = (s: string) =>
-    escapeTex(s).replace(/@value\(([a-zA-Z][a-zA-Z0-9-]*)\)/g, "\\studyvalue{$1}");
-  const body = [
-    "\\documentclass[12pt,a4paper]{article}",
-    "\\usepackage{notaya}",
+  let qnum = 0;
+  const t = (s: string, field = "text") => richText(s, field);
+  const plain = (s: string, field = "text") => escapeTex(s.replace(/[`*]/g, ""), field);
+  const chapters = Object.entries(a.chapters);
+  const quality = guideQuality(
+    chapters.map(([key, c]) => ({
+      key,
+      bodyText:
+        typeof c.body === "string"
+          ? c.body
+          : c.body.map((b) => ("text" in b ? b.text : "")).join(" "),
+      figureSpecs: c.figures.map((f) => read(f.spec)),
+    })),
+  );
+  for (const w of quality.warnings) console.warn("Warning: " + w);
+  if (quality.errors.length) throw Error(quality.errors.join("\n"));
+  const subtitle = a.subtitle ?? "";
+  const body = ["\\documentclass[12pt,a4paper]{article}", "\\usepackage{notaya}"];
+  if (a.language) {
+    const option = babel[a.language.toLowerCase()];
+    if (!option) throw Error("Unsupported language " + a.language + " in field language");
+    body.push("\\usepackage[" + option + "]{babel}");
+  }
+  body.push(
+    "% field: title",
     "\\notesinfo{" +
-      t(a.title) +
+      plain(a.title, "title") +
       "}{" +
-      t(a.audience) +
+      plain(subtitle, "subtitle") +
       "}{" +
-      t(a.title.slice(0, 28)) +
-      "}{Study guide}",
+      plain(shortTitle(a.title, a.shortTitle), "shortTitle") +
+      "}{}",
     "\\begin{document}",
     "\\notesopening",
-    t(a.scope),
-    "\\tableofcontents",
-  ];
-  for (const [key, c] of Object.entries(a.chapters)) {
+    "% field: scope",
+    t(a.scope, "scope"),
+  );
+  if (a.sourceMode === "provisional" || a.gaps.length)
+    body.push(
+      "\\textbf{Provisional.} " +
+        t(
+          a.gaps.length
+            ? "Research is limited: " + a.gaps.join("; ") + "."
+            : "Based on limited research; treat unsettled points as provisional.",
+          "gaps",
+        ),
+    );
+  body.push(
+    "\\begin{nyintro}{What you will be able to do}",
+    ...chapters.map(([key, c]) => "\\item " + t(c.objective, "chapters." + key + ".objective")),
+    "\\end{nyintro}",
+    chapters.length <= 6 ? "\\shortcontents" : "\\tableofcontents",
+  );
+  for (const [key, c] of chapters) {
     const concept = "concept-" + key,
       goal = "goal-" + key;
+    const field = (name: string) => "chapters." + key + "." + name;
     sections.push({ id: key, steps: [{ action: "teach", concept }] });
     goals.push({ id: goal, task: c.objective, section: key, concepts: [concept] });
     concepts.push({
@@ -132,12 +557,37 @@ export function author(dir: string) {
       misconception: c.misconception,
     });
     body.push(
-      "\\lesson{" + key + "}{" + t(c.title) + "}",
-      "\\studyobjective{" + t(c.objective) + "}",
-      t(c.motivation),
-      "\\textbf{" + t(c.concept) + ".} " + t(c.definition),
-      t(c.body),
+      "% field: " + field("title"),
+      "\\lesson{" + key + "}{" + t(c.title, field("title")) + "}",
+      "\\markboth{" + plain(c.title, field("title")) + "}{}",
+      "\\studyobjective{" + t(c.objective, field("objective")) + "}",
+      t(c.motivation, field("motivation")),
+      "\\studydefinition{" +
+        t(c.concept, field("concept")) +
+        "}{" +
+        t(c.definition, field("definition")) +
+        "}",
+      "% field: " + field("body"),
     );
+    if (typeof c.body === "string") body.push(...richBlocks(c.body, field("body")));
+    else
+      for (const item of c.body) {
+        if ("text" in item) body.push(...richBlocks(item.text, field("body")));
+        else if ("code" in item)
+          body.push(
+            codeBlock(
+              item.code.lang,
+              item.code.source,
+              field("body"),
+              item.code.caption,
+              item.code.filename,
+            ),
+          );
+        else
+          body.push(
+            tableBlock(item.table.caption, item.table.head, item.table.rows, field("body")),
+          );
+      }
     questions.push({
       goal,
       question: c.question,
@@ -151,90 +601,141 @@ export function author(dir: string) {
       claims.push({ ...claim, section: key });
       const refs = [...new Set(claim.evidence.map((e) => e.source))];
       body.push(
+        "% field: " + field("claims"),
         "\\label{" +
           claim.id +
           "}" +
-          t(claim.statement) +
-          (refs.length ? "~\\cite{" + refs.join(",") + "}" : ""),
+          escapeTex(claim.statement, field("claims")) +
+          (refs.length ? "~\\cite{" + refs.join(",") + "}" : "") +
+          (claim.reasoning ? " " + t(claim.reasoning, field("claims")) : "") +
+          (claim.limitation ? " " + t(claim.limitation, field("claims")) : ""),
       );
-      if (claim.reasoning) body.push(t(claim.reasoning));
-      if (claim.limitation) body.push(t(claim.limitation));
     }
     for (const f of c.figures) {
       const { caption, ...rest } = f;
+      const spec = JSON.parse(read(f.spec));
       figures.push({
         ...rest,
         section: key,
         concepts: [concept],
-        alt: JSON.parse(read(f.spec)).alt,
+        alt: spec.alt,
         exports: ["png", "excalidraw", "mmd"],
       });
+      const boxes = Array.isArray(spec.boxes) ? spec.boxes.length : 8;
+      const width =
+        boxes <= 3 ? ".65\\linewidth" : boxes <= 6 ? ".92\\linewidth" : ".96\\linewidth";
       body.push(
-        "\\studyfigure{" +
+        "% field: " + field("figures"),
+        "\\studyfigure[" +
+          width +
+          "]{" +
           f.id +
           "}{" +
           f.spec.replace(".spec.json", ".png") +
           "}{" +
-          t(caption) +
+          t(caption, field("figures")) +
           "}",
       );
     }
     body.push(
-      "\\textbf{Where it stops.} " + t(c.boundary),
-      "\\textbf{Common mistake.} " + t(c.misconception),
+      "\\textbf{Where it stops.} " + t(c.boundary, field("boundary")),
+      "\\studywarning{" + t(c.misconception, field("misconception")) + "}",
+      "\\studysummary{" + t(c.conclusion, field("conclusion")) + "}",
     );
-    body.push("\\studysummary{" + t(c.conclusion) + "}");
-    if (c.gap) body.push("\\textbf{Uncertainty.} " + t(c.gap));
+    if (c.gap) body.push("\\textbf{Uncertainty.} " + t(c.gap, field("gap")));
     for (const kind of ["worked", "guided", "independent"] as const) {
       const q = c[kind],
         id = key + "-" + kind,
         answer = id + "-answer";
       exercises.push({ ...q, id, goal, kind, answer });
+      qnum++;
+      const qlabel = "Q" + qnum + ".";
       body.push(
+        "% field: " + field(kind),
         "\\task{" +
           id +
           "}{" +
           { worked: "Worked example", guided: "Try with a hint", independent: "Try independently" }[
             kind
           ] +
+          "} \\textbf{" +
+          qlabel +
           "} " +
-          t(q.prompt),
+          t(
+            q.prompt.trim().endsWith("?") ? q.prompt : q.prompt.trim() + "?",
+            field(kind + ".prompt"),
+          ),
       );
-      if (kind === "guided") body.push("Hint. " + t(c.guided.hint));
-      (kind === "independent" ? answers : body).push(
-        "\\task{" +
-          answer +
-          "}{" +
-          (kind === "independent" ? t(c.title) : "Reasoning") +
-          "} " +
-          t(q.solution) +
-          " " +
-          t(q.rationale) +
-          " " +
-          t(q.mistake),
-      );
+      if (a.workspace && kind !== "worked") body.push("\\vspace{18pt}");
+      const labelled =
+        "\\nyanswer{" +
+        answer +
+        "}{" +
+        qlabel +
+        "}{" +
+        t(q.solution, field(kind + ".solution")) +
+        "}{" +
+        t(q.rationale, field(kind + ".rationale")) +
+        "}{" +
+        t(q.mistake, field(kind + ".mistake")) +
+        "}";
+      if (kind === "worked") body.push(labelled);
+      else {
+        if (kind === "guided")
+          hints.push("\\textbf{Hint " + qlabel + "} " + t(c.guided.hint, field("guided.hint")));
+        answers.push(labelled);
+      }
     }
   }
-  body.push(
-    "\\topicheading{Recall and revisit}",
-    "Explain the mechanism from memory. Tomorrow reconstruct the key steps. After three days change an assumption. In a week combine two ideas. After two weeks teach the topic. In a month solve an unfamiliar case.",
-    "\\answerkey{solutions}{Solutions}",
-    ...answers,
-  );
+  body.push("% field: review", "\\topicheading{Recall and revisit}");
+  if (a.review.length)
+    body.push(
+      "\\begin{enumerate}",
+      ...a.review.map((r) => "\\item " + t(r.question, "review")),
+      "\\end{enumerate}",
+    );
+  else
+    body.push(
+      "\\begin{enumerate}",
+      ...chapters.map(([key, c]) => "\\item " + t(c.question, "chapters." + key + ".question")),
+      "\\end{enumerate}",
+    );
+  if (a.glossary.length)
+    body.push(
+      "\\studyglossary",
+      "\\begin{description}",
+      ...a.glossary.map((g) => "\\item[" + t(g.term, "glossary") + "] " + t(g.meaning, "glossary")),
+      "\\end{description}",
+    );
+  if (hints.length) body.push("\\hintkey{hints}{Hints}", ...hints);
+  body.push("\\answerkey{solutions}{Solutions}", ...answers);
+  if (a.review.length)
+    body.push(
+      "\\topicheading{Recall answers}",
+      "\\begin{enumerate}",
+      ...a.review.map((r) => "\\item " + t(r.answer, "review")),
+      "\\end{enumerate}",
+    );
   if (a.sources.length)
     body.push(
+      "% field: sources",
+      "{\\raggedright",
       "\\begin{thebibliography}{99}",
-      ...a.sources.map(
-        (s) =>
-          "\\bibitem{" +
-          s.id +
-          "} " +
-          t([s.creator, s.title, s.published, s.url ?? s.file].join(". ")),
-      ),
+      ...a.sources.map((s) => {
+        const parts = [s.creator, s.title];
+        if (s.published && s.published.toLowerCase() !== "unknown") parts.push(s.published);
+        let entry =
+          "\\bibitem{" + s.id + "} " + parts.map((p) => plain(p, "sources")).join(". ") + ".";
+        if (s.url) entry += "\n\\par\\url{" + s.url + "}";
+        else if (s.file) entry += " " + plain(s.file, "sources") + ".";
+        if (s.accessed) entry += " Accessed " + s.accessed + ".";
+        return entry;
+      }),
       "\\end{thebibliography}",
+      "}",
     );
   body.push("\\end{document}");
-  const { chapters, title, depth, searches, ...base } = a;
+  const { chapters: _chapters, title, depth, searches, ...base } = a;
   if (a.profile === "one-page")
     throw Error("Use notaya sheet INPUT.txt OUTPUT for single-page conversions");
   const study = {

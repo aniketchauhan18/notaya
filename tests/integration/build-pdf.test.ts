@@ -34,9 +34,15 @@ test(
       join(root, "references.bib"),
       "@book{test,author={Some Author},title={Test},publisher={Press},year={2001}}",
     );
-    assert.ok(buildPdf(file).ok);
-    assert.match(readFileSync(join(root, "main.ind"), "utf8"), /entry/);
-    assert.match(readFileSync(join(root, "main.bbl"), "utf8"), /Test/);
+    // makeindex is a separate TeX tool; where it is absent the build must
+    // fail with a clear PATH message instead of a bare spawn error.
+    if (spawnSync("which", ["makeindex"]).status === 0) {
+      assert.ok(buildPdf(file).ok);
+      assert.match(readFileSync(join(root, "main.ind"), "utf8"), /entry/);
+      assert.match(readFileSync(join(root, "main.bbl"), "utf8"), /Test/);
+    } else {
+      assert.throws(() => buildPdf(file), /makeindex failed:.*PATH/);
+    }
     const engine = spawnSync("sh", ["-c", "command -v pdflatex"], {
       encoding: "utf8",
     }).stdout.trim();
