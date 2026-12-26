@@ -12,6 +12,7 @@ async function verify(dir: string) {
   const report = await verifyGuide(join(dir, "study.json"), join(dir, "main.pdf"));
   log(report);
   if (report.status !== "passed") process.exitCode = 1;
+  return report;
 }
 async function run() {
   if (cmd === "doctor") return doctor(args);
@@ -52,7 +53,13 @@ async function run() {
     const start = performance.now();
     const result = buildExample(input, dest, resolve("build/.diagram-cache"));
     log({ ...result, dest, elapsedMs: Math.round(performance.now() - start) });
-    if (cmd === "generate") await verify(dest);
+    if (cmd === "generate") {
+      const report = await verify(dest);
+      if (args.includes("--extras") && report.status === "passed") {
+        const { extras } = await import("./extras.js");
+        log({ extras: extras(dest, study) });
+      }
+    }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
