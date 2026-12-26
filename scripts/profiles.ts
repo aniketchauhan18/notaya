@@ -4,7 +4,7 @@ const standard = { width: 210, height: 297, left: 20, right: 20, top: 21, bottom
 export const profiles = {
   book: standard,
   textbook: { ...standard },
-  compact: { ...standard, left: 16, right: 16, size: 11 },
+  compact: { ...standard, left: 23, right: 23, size: 12 },
   mobile: { ...standard, width: 148, height: 210, left: 13, right: 13, size: 12 },
   print: { ...standard, left: 24, right: 18, bottom: 27 },
   "one-page": { ...standard, width: 297, height: 210, left: 16, right: 16, size: 10 },

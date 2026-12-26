@@ -1,3 +1,4 @@
+import { delivery } from "./delivery.js";
 import { profileStyle } from "./profiles.js";
 import { checkEquations } from "./calculation.js";
 import { passages } from "./passage.js";
@@ -272,6 +273,11 @@ export async function verifyGuide(path: string, pdf: string) {
       ? "incomplete"
       : "passed";
   const report = {
+    delivery: delivery(status, s, errors, warnings, mathematics),
+    profile: s?.profile ?? "book",
+    buildDigest: existsSync(join(root, "build.json"))
+      ? digest(join(root, "build.json"))
+      : undefined,
     status,
     errors,
     warnings,

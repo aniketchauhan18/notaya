@@ -1,3 +1,4 @@
+import { local } from "./study.js";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -9,6 +10,13 @@ function report(root: string) {
     .update(readFileSync(join(root, "main.pdf")))
     .digest("hex");
   if (data.pdfDigest !== hash || !data.layout?.pages.length) throw Error("Verify this PDF first");
+  const hashFile = (p: string) =>
+    createHash("sha256")
+      .update(readFileSync(local(root, p)))
+      .digest("hex");
+  if (data.buildDigest !== hashFile("build.json")) throw Error("Reverify changed build");
+  for (const [path, value] of Object.entries(read(join(root, "build.json")).files))
+    if (hashFile(path) !== value) throw Error("Rebuild changed input " + path);
   return data;
 }
 function tiles(root: string) {
@@ -18,8 +26,10 @@ function tiles(root: string) {
   return list.map((t) => Buffer.from(t, "base64"));
 }
 const [mode, root, file] = process.argv.slice(2);
-if (!file || !["check", "prepare", "compare"].includes(mode))
-  throw Error("Use prepare|check GUIDE REVIEW.json or compare GUIDE BASELINE");
+if (!file || !["check", "prepare", "compare", "content", "approve"].includes(mode))
+  throw Error(
+    "Use prepare|check|content GUIDE REVIEW.json or approve GUIDE CONTENT.json VISUAL.json or compare GUIDE BASELINE",
+  );
 const r = report(root);
 if (mode === "compare") {
   const a = tiles(file),
@@ -39,16 +49,77 @@ if (mode === "compare") {
   if (r.status !== "passed") throw Error("Resolve failed or incomplete checks first");
   const template = {
     pdfDigest: r.pdfDigest,
+    buildDigest: r.buildDigest,
     reviewer: "",
     pagesReviewed: [],
     warnings: r.warnings,
     findings: r.layout.findings.map(({ preview, ...finding }: Record<string, unknown>) => finding),
     decision: "pending",
   };
-  if (mode === "prepare")
+  if (mode === "content" || mode === "approve") {
+    const areas = [
+      "evidence",
+      "reasoning",
+      "calculations",
+      "exercises",
+      "figures",
+      "beginnerWalkthrough",
+      "limitations",
+    ];
+    const record = {
+      pdfDigest: r.pdfDigest,
+      buildDigest: r.buildDigest,
+      author: "",
+      reviewer: "",
+      decision: "pending",
+      areas: Object.fromEntries(areas.map((a) => [a, ""])),
+      manualEquations: r.mathematics.review,
+      findings: [] as unknown[],
+    };
+    if (mode === "content")
+      writeFileSync(file, JSON.stringify(record, null, 2) + "\n", { flag: "wx" });
+    else {
+      const signed = read(file);
+      const nonempty = (v: unknown) => typeof v === "string" && !!v.trim();
+      if (
+        !nonempty(signed.author) ||
+        !nonempty(signed.reviewer) ||
+        signed.author.trim().toLowerCase() === signed.reviewer.trim().toLowerCase() ||
+        !areas.every((k) => nonempty(signed.areas?.[k])) ||
+        !Array.isArray(signed.findings) ||
+        !signed.findings.every(
+          (f: Record<string, unknown>) =>
+            f?.resolved === true &&
+            ["severity", "location", "evidence", "correction"].every((k) => nonempty(f[k])),
+        ) ||
+        !isDeepStrictEqual(signed, {
+          ...record,
+          author: signed.author,
+          reviewer: signed.reviewer,
+          decision: "approved",
+          areas: signed.areas,
+          findings: signed.findings,
+        })
+      )
+        throw Error("Content review incomplete, stale or unresolved");
+      const visual = read(process.argv[5]);
+      checkVisual(visual);
+      console.log(
+        JSON.stringify({
+          approval: "approved",
+          pdfDigest: r.pdfDigest,
+          content: signed.reviewer,
+          visual: visual.reviewer,
+        }),
+      );
+    }
+  } else if (mode === "prepare")
     writeFileSync(file, JSON.stringify(template, null, 2) + "\n", { flag: "wx" });
   else {
-    const signed = read(file);
+    checkVisual(read(file));
+    console.log("Visual approval matches this PDF and its findings.");
+  }
+  function checkVisual(signed: { reviewer: string }) {
     const expected = {
       ...template,
       reviewer: signed.reviewer,
@@ -61,6 +132,5 @@ if (mode === "compare") {
       !isDeepStrictEqual(signed, expected)
     )
       throw Error("Stale or incomplete visual approval");
-    console.log("Visual approval matches this PDF and its findings.");
   }
 }
