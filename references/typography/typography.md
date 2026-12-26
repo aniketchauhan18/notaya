@@ -16,7 +16,7 @@ Open with a title, introduction and objectives on the first page. Short guides (
 | Body | Upright Latin Modern, 12 pt body, line spread 1.1 | Comfortable tracking across a full line, no large word gaps |
 | Paragraph | Justified, zero first-line indent, 6 pt paragraph gap, ragged bottom | Align every paragraph with the left edge of its text block |
 | Opening | Centred 27 pt bold title, 14 pt Roman subtitle, objectives and short contents | Break a long title into meaningful phrases |
-| Section | 18 pt bold serif, accent section number matching the contents | Keep a heading and its opening lines together |
+| Section | 18 pt bold serif, black section number matching the contents | Keep a heading and its opening lines together |
 | Subheadings | 13.5 pt and body-size bold Roman, unnumbered | Keep the hierarchy shallow and wording short |
 | Running heads | 9 pt tracked uppercase, short title and current lesson title | Titles must stay apart, with room above the header rule |
 | Figure caption | Centre the bold Roman label and caption together beneath the figure | Keep the caption on the figure page and explain the takeaway |
@@ -141,7 +141,7 @@ float htbp centering, csquotes, en dash ranges.
 
 ## Callouts, answers and references
 
-Three callout levels only: definition with an accent left rule, remember with a light tint, common mistake with a warning left rule. Every coloured block also has a word label, and all three can break across pages. Do not stack more than two boxes in a row.
+Three callout levels only: definition with a black left rule, remember with a thin frame, common mistake with a black left rule. Document text is black only; colour is reserved for code blocks and diagrams. Every block also has a word label, and all three can break across pages. Do not stack more than two boxes in a row.
 
 Questions are numbered Q1, Q2, Q3 in order. The worked answer sits beside its question; hints appear in their own section before the solutions so reading a hint does not reveal an answer; guided and independent answers use the same Q number with separate Answer, Why and Common mistake parts.
 
