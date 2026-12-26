@@ -1,0 +1,10 @@
+title: Can this book be borrowed?
+alt: Check the catalogue. A book on the shelf can be lent. Otherwise offer a hold.
+direction: horizontal
+nodes:
+  - {id: lookup, label: Check catalogue}
+  - {id: loan, label: Record loan}
+  - {id: hold, label: Offer a hold}
+edges:
+  - {from: lookup, to: loan, label: Available}
+  - {from: lookup, to: hold, label: On loan}

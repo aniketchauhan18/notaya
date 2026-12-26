@@ -15,6 +15,10 @@ async function verify(dir: string) {
 }
 async function run() {
   if (cmd === "doctor") return doctor(args);
+  if (cmd === "diagrams" && src?.endsWith(".yaml")) {
+    const { semantic } = await import("./semantic.js");
+    return semantic(src, out ?? src.slice(0, -5));
+  }
   if (cmd === "review") {
     process.argv.splice(2, 1);
     await import("./review.js");
