@@ -1,16 +1,16 @@
 # Document profiles
 
-- **Standard notes**: A4, 13pt body, 2cm sides, continuous lessons, the default template.
-- **Cheat sheet**: landscape A4, two columns, 9pt, tight boxes; verify
-  nothing is clipped and the whole subject fits the page budget.
-- **School**: 12pt body, larger headings, more figure space, simpler
-  section structure.
-- **Interview one-pager**: single page, decision tables, trade-offs.
-- **Print**: black text only, bottom margin largest, preflight with
-  pdfinfo and visual inspection before printing.
-- **Screen/phone**: A5 or narrower measure, larger body, link styling.
+Choose the presentation before writing. Set profile in guide.yaml or study.json.
 
-Pick the profile before writing; do not shrink a standard document into
-a cheat sheet after the fact.
+| Profile | Layout |
+|---|---|
+| book | Default A4, 13pt Latin Modern, 20mm sides, continuous lessons |
+| textbook | Book with fresh lesson pages and section-based equation numbers |
+| compact | A4, 12pt, tighter paragraph and line spacing, 25mm sides |
+| print | A4, extra binding and bottom clearance, restrained code styling |
+| mobile | A5, 12pt, narrower margins and reduced title sizes |
+| one-page | Use the separate sheet command for supplied plain text, landscape A4 and two columns |
 
-A format controls page design. Choose research depth separately. For one-page requests omit the standard title, abstract and contents pages, preserve the requested scope and disclose omissions. Check the actual page count with pdfinfo. Inspect print output visually.
+Use short running titles. For a school audience adjust prerequisites, vocabulary and worked examples. For interview revision prioritise explanations, trade-offs and mistakes. A one-page conversion has no front matter and must fit the limit. Check the raster image before delivery. Check print contrast on paper. Colour figures are retained.
+
+Keep the default book typography for full learning guides. Use the shared commands for definitions, goals, misconceptions and summaries. The studytheorem and studyproof environments support mathematical arguments. Use studyglossary and studyreading to introduce terms and further reading.

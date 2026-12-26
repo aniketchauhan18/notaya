@@ -15,6 +15,17 @@ The name blends *notes* with *aya*.
 
 Invoke Notaya with a topic such as “Caching”. The agent plans for a beginner, reads sources, connects claims to passages, teaches prerequisites and gives practice with worked answers. For source-only revision, specify the material and page limit. For web research the agent needs browsing access.
 
+For a new guide, see the [authoring workflow](references/authoring.md). The [tiles example](examples/learning/tiles/guide.yaml) generates a v3 record, linked citations and separate solutions from one YAML manuscript. The commands below run from the repository root.
+
+```bash
+npm run setup
+npm run notaya -- generate examples/learning/tiles build/tiles
+npm run notaya -- diagrams examples/loan.yaml build/loan
+```
+
+Setup runs npm ci and checks the complete PDF toolchain. On x64 Linux with APT it can extract Poppler locally. Install missing TeX packages using the doctor instructions. For an isolated environment run `docker build -t notaya .` and `docker run --rm notaya`. The default container command runs the tests.
+
+### Existing TeX projects
 The agent writes the guide. The TypeScript commands below build and check an existing guide directory. Use the [cache lesson](examples/learning/cache/main.tex) or [history lesson](examples/learning/history/main.tex) as a starting point. See the [study record format](references/study-record.md).
 
 ```bash

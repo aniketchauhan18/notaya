@@ -55,7 +55,7 @@ The PDF title and subject come from the first two arguments of \notesinfo. The l
 
 ## Visual review
 
-Use the shared upright A4 style with pdfLaTeX. For every diagram use
+Use the shared upright A4 style with pdfLaTeX by default. For another format select a [document profile](profiles.md) before building. For every diagram use
 `\studyfigure[.96\linewidth]{fig-id}{figures/name.png}{What the diagram shows.}`.
 Match the study record ID. The command centres the image and every line of
 its caption. It supplies the label. Keep table captions above tables.

@@ -1,0 +1,42 @@
+# Guide authoring
+
+Start from the [tiles guide](../examples/learning/tiles/guide.yaml) or use `npm run notaya -- init GUIDE`. The scaffold has deliberately empty fields. Complete them using evidence and original teaching content. Put a single guide in each source directory. Use a new output directory outside it. The host agent does the research. The CLI works on local files.
+
+## Inputs
+
+Choose one of two forms per directory.
+
+- Write plain text in `guide.yaml`. The compiler creates the study record and TeX in staging. Keep chapter keys stable when reordering. Each chapter defines one major concept and goal. Use previous chapter keys in `requires`. Give claims, sources and figures their own distinct IDs. Use supplied files relative to the guide. Record the source type, authority, relevance, currency, limitations and access under `quality`. Never label inaccessible evidence as inspected.
+- For custom proofs, advanced math or several concepts per chapter, write `study.json` and `main.tex` directly. Existing v1 and v2 guides still build. For v3 add the source quality fields, non-assumed concept definition, motivation, boundary and misconception, and exercise prompt and solution. Require one worked, one guided with a hint and one changed-condition independent exercise per goal. Describe the change in `change`. Anchor each claim with `\\label{claim-id}` in its declared lesson, print its statement and attach its evidence using `\\cite{source-id}` in that paragraph. Include each research gap in the guide. Use literal chapter inputs. Review equations in unsupported macros by hand.
+
+Set YAML depth to foundation, comprehensive (default), advanced, revision, interview or research. Adapt the actual explanations and practice to that level. Select [the layout](profiles.md) separately.
+
+A chapter figure has id, question, caption and spec. The spec points to a relative .spec.json file containing alt text. To create one from [relationships](../examples/loan.yaml), run `npm run notaya -- diagrams examples/loan.yaml GUIDE/figures`. Inspect the generated panels and use a separate caption for each. Flowcharts accept horizontal, vertical or auto direction. Large flows split by edge batches, so keep related edges adjacent and verify that each panel is understandable alone. Cycle input takes labels and tree input takes root and children. All diagrams require a title and alt text.
+
+## Correctness
+
+Use a calculations array for important answers. See the registered result in the tiles example. Give each calculation an id, section, expression and expected decimal string. Set answer to the answer label for a solution. Use optional named decimal inputs, places for half-up rounding, unit for the printed unit and from for conversion. Supported units are ms, s, min, h, mm, cm, m, km, g and kg. Insert `@value(occupied)` into a YAML solution or `\\studyvalue{occupied}` in TeX. Keep the generated values.tex with editable output.
+
+The verifier checks bounded decimal arithmetic, percentages, powers, comparisons and simple fractions in supported TeX math delimiters. It also checks registered results against their physical PDF pages. Review mathematical prose, variable substitutions, symbolic derivations, unsupported environments and problem assumptions separately. Read the mathematics.review list. A consistent record can still contain an incorrect assumption. Check each original passage yourself.
+
+## Commands
+
+Run `npm run notaya -- COMMAND` with one of the following arguments.
+
+| Arguments | Result |
+|---|---|
+| `validate GUIDE` | Check the study record without rendering |
+| `diagrams GUIDE OUT` | Stage and export declared figures |
+| `build GUIDE OUT` | Stage and compile |
+| `verify OUT` | Check the staged PDF and inputs |
+| `generate GUIDE OUT` | Build and verify together |
+| `generate GUIDE OUT --extras` | Also make a separate study pack on success |
+| `sheet INPUT.txt OUT` | Fit supplied lines on a two-column sheet. Start headings with # and a space |
+
+The optional extras directory contains exercises, solutions, paired task data, cards, concepts, source metadata and a revision schedule. Inspect them separately. Legacy guides rely on simple task paragraphs and may reference the primary PDF. Use v3 for fully specified tasks and definitions. Default delivery is the main PDF. Preserve the working files separately.
+
+## Review and delivery
+
+Read verification.json and open layout.index. Fix failures first. Resolve research and inspection gaps or describe the result as provisional. A passed machine check permits delivery with review status disclosed. It does not grant independent approval. For [visual review](typography.md#visual-review) use the existing prepare and check commands.
+
+For separate content review, run `npm run review -- content OUT content.json` outside the generated report. The reviewer records author and reviewer names, evidence for every area or why it does not apply, and findings with severity, location, evidence, correction and resolved status. Resolve material defects in the source and rebuild. Preserve manualEquations and digests. Only an independent reviewer can set decision to approved. Run `npm run review -- approve OUT content.json visual.json` to check both records against the current PDF and build inputs. Identity is self-declared. Keep private records outside Git. The automated report stays separate from the approval decision.

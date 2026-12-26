@@ -1,4 +1,6 @@
-# Study record v2
+# Study records v1 through v3
+
+For new guides use the [v3 authoring workflow](authoring.md). The v2 examples below remain supported. V3 extends the research fields with passage checks, source quality notes, learning steps and structured exercise content.
 
 Copy the [cache record](../examples/learning/cache/study.json) or the [history record](../examples/learning/history/study.json) and replace its content. The runtime schema in [study.ts](../scripts/study.ts) controls field names. Use unique IDs starting with a letter. Keep inputs inside the guide directory. Use UTF-8, ISO dates and relative paths.
 
@@ -13,7 +15,7 @@ Run `npm run verify:study -- GUIDE/study.json`. Exit 0 indicates structural succ
 
 ## Research fields for new guides
 
-Use schemaVersion 2. Existing v1 files still load and their research coverage is reported as unrecorded. To migrate, add the following fields and change the version together.
+Use schemaVersion 2 or 3. Existing v1 files still load and their research coverage is reported as unrecorded. To migrate, add the following fields and change the version together.
 
 - `research.questions[]` links a goal ID to a question, claims (IDs), challenge, conclusion and status (answered, limited or open). Include a gap for limited or open answers. Connect every claim directly or through a derivation. Open questions make final verification incomplete.
 - `research.searches[]` records method (web or supplied), query or direct lookup, kept (source IDs) and decision. Record what actually happened. Every retained source needs a matching lookup. Research date is the final review date.
