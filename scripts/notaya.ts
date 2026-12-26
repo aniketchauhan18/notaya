@@ -1,0 +1,57 @@
+import { init, stage } from "./author.js";
+import { doctor } from "./doctor.js";
+import { loadStudy } from "./study.js";
+import { buildExample, verifyGuide, renderFigures } from "./guide.js";
+import { join, resolve, basename } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+const [cmd, ...args] = process.argv.slice(2);
+const [src, out] = args.filter((x) => !x.startsWith("--"));
+const log = (v: unknown) => console.log(JSON.stringify(v, null, 2));
+async function verify(dir: string) {
+  const report = await verifyGuide(join(dir, "study.json"), join(dir, "main.pdf"));
+  log(report);
+  if (report.status !== "passed") process.exitCode = 1;
+}
+async function run() {
+  if (cmd === "doctor") return doctor(args);
+  if (cmd === "review") {
+    process.argv.splice(2, 1);
+    await import("./review.js");
+    return;
+  }
+  if (!src || !["init", "verify", "generate", "build", "validate", "diagrams"].includes(cmd))
+    throw Error(
+      "Use init|validate|diagrams|build|generate|verify GUIDE [OUTPUT], doctor or review",
+    );
+  if (cmd === "init") return init(src);
+  if (cmd === "verify") return verify(src);
+  const dest = resolve(out ?? join("build", basename(src) + "-" + Date.now()));
+  const tmp = mkdtempSync(join(tmpdir(), "notaya-author-"));
+  try {
+    const input = cmd === "diagrams" ? dest : join(tmp, "input");
+    stage(src, input);
+    const { study, errors, warnings } = loadStudy(join(input, "study.json"));
+    if (!study || errors.length || cmd === "validate") {
+      log({ errors, warnings });
+      if (errors.length || warnings.length) process.exitCode = 1;
+      return;
+    }
+    if (cmd === "diagrams") {
+      renderFigures(input, study);
+      return log({ dest });
+    }
+    const start = Date.now();
+    const result = buildExample(input, dest, resolve("build/.diagram-cache"));
+    log({ ...result, dest, elapsedMs: Date.now() - start });
+    if (cmd === "generate") await verify(dest);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+try {
+  await run();
+} catch (e) {
+  console.error(String(e));
+  process.exitCode = 2;
+}

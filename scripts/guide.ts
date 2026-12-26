@@ -3,6 +3,8 @@ import { previews } from "./page-review.js";
 import { inspectTypography } from "./typography.js";
 import {
   cpSync,
+  mkdirSync,
+  copyFileSync,
   existsSync,
   lstatSync,
   readFileSync,
@@ -51,7 +53,7 @@ function figure(root: string, f: Figure) {
   if (defects.length) throw Error(f.id + ": " + defects.join(", "));
   return { base: path.slice(0, -".spec.json".length), spec };
 }
-export function buildExample(source: string, out: string) {
+export function buildExample(source: string, out: string, cache?: string) {
   const root = resolve(out);
   if (existsSync(root)) throw Error("Choose a fresh output directory: " + root);
   const { study, errors } = loadStudy(join(source, "study.json"));
@@ -66,12 +68,7 @@ export function buildExample(source: string, out: string) {
   const style = join(root, "notaya.sty");
   if (!existsSync(style) && read(join(root, "main.tex")).includes("\\usepackage{notaya}"))
     cpSync(notesStyle, style);
-  for (const f of study.figures) {
-    const { base, spec } = figure(root, f);
-    renderPng(spec, base + ".png");
-    write(base + ".excalidraw", toExcalidraw(spec));
-    if (f.exports.includes("mmd")) writeFileSync(base + ".mmd", toMermaid(spec));
-  }
+  renderFigures(root, study, cache);
   const result = buildPdf(join(root, "main.tex"));
   write(join(root, "build.json"), { ...result, files: manifest(root) });
   return result;
@@ -258,4 +255,36 @@ export async function verifyGuide(path: string, pdf: string) {
   };
   write(join(root, "verification.json"), report);
   return report;
+}
+export function renderFigures(root: string, study: Study, cache?: string) {
+  for (const f of study.figures) {
+    const { base, spec } = figure(root, f);
+    if (!cache) {
+      renderPng(spec, base + ".png");
+    } else {
+      const key = createHash("sha256").update(JSON.stringify(spec));
+      for (const path of ["scripts/diagrams.ts", "package-lock.json", "assets/fonts/Caveat.ttf"])
+        key.update(readFileSync(path));
+      const folder = join(cache, key.digest("hex"));
+      const files = [".png", ".svg"];
+      const receipt = join(folder, "hashes.json");
+      if (
+        existsSync(receipt) &&
+        files.every(
+          (ext) =>
+            existsSync(join(folder, "image" + ext)) &&
+            digest(join(folder, "image" + ext)) === JSON.parse(read(receipt))[ext],
+        )
+      ) {
+        for (const ext of files) copyFileSync(join(folder, "image" + ext), base + ext);
+      } else {
+        renderPng(spec, base + ".png");
+        mkdirSync(folder, { recursive: true });
+        for (const ext of files) copyFileSync(base + ext, join(folder, "image" + ext));
+        write(receipt, Object.fromEntries(files.map((ext) => [ext, digest(base + ext)])));
+      }
+    }
+    write(base + ".excalidraw", toExcalidraw(spec));
+    if (f.exports.includes("mmd")) writeFileSync(base + ".mmd", toMermaid(spec));
+  }
 }
