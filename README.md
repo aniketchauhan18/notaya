@@ -102,27 +102,29 @@ delivers the `.tex` source and diagram files.
 
 ## Example gallery
 
-These pages come from the six-page [caching guide](examples/learning/cache). Select either page to read it at full size.
+### Two ways to teach from first principles
 
-| Contents | First lesson |
+Select a page to read it at full size. The [math lesson](examples/learning/tiles/guide.yaml) builds multiplication from equal rows. The [history lesson](examples/learning/history/main.tex) asks what a date can tell us about the fall of Western Rome.
+
+| Counting a tiled floor | What ended in 476? |
 | --- | --- |
-| [![Dedicated contents page with lesson titles and page numbers](examples/gallery/contents.png)](examples/gallery/contents.png) | [![First lesson with a cache hit and miss diagram, centred caption, worked example and practice question](examples/gallery/lesson.png)](examples/gallery/lesson.png) |
+| [![A worked example, a hint and an independent tile-counting problem](examples/gallery/tiles.png)](examples/gallery/tiles.png) | [![A history lesson comparing the end of an office with changes in everyday life](examples/gallery/history.png)](examples/gallery/history.png) |
 
-### The butterfly life cycle
+### Binary search
 
-![An egg hatches into a caterpillar, which forms a chrysalis and emerges as a butterfly. Adult females lay eggs.](examples/gallery/butterfly.png)
+![A target smaller than the middle value goes left. A match returns its index. A larger target goes right.](examples/gallery/search.png)
 
-### How likely is exactly one head?
+Try searching for **13** in **[2, 5, 8, 13, 21]**. The middle value is 8. Which values can you rule out after one comparison?
 
-![Four equally likely outcomes of two independent fair coin tosses. HT and TH are highlighted in green.](examples/gallery/coin.png)
+### Recording and playing sound
 
-The green paths show the two ways to get exactly one head. Together they account for **2 of 4 outcomes**, or **50%**.
+![A microphone produces a signal that is digitised, stored as samples and reconstructed for a speaker.](examples/gallery/sound.png)
 
-### How a library loan works
+### One path through the water cycle
 
-![A reader scans a card and book. The kiosk requests a loan from the catalogue, receives a due date and prints a receipt.](examples/gallery/library.png)
+![Ocean water evaporates, forms clouds and falls as rain on land. Rivers carry water back to the ocean.](examples/gallery/water.png)
 
-Edit the [life cycle](examples/gallery/butterfly.spec.json), [probability tree](examples/gallery/coin.spec.json) or [library sequence](examples/gallery/library.spec.json) to try your own examples.
+Edit the [binary search layout](examples/gallery/search.spec.json), [audio flow](examples/gallery/sound.yaml) or [water cycle](examples/gallery/water.yaml) to create your own diagrams.
 
 ## Contributing
 

@@ -1,0 +1,99 @@
+{
+  "title": "Which half can we discard?",
+  "alt": "In a sorted list, compare the target with the middle value. Search left for a smaller target, stop on equality or search right for a larger target.",
+  "width": 1460,
+  "height": 725,
+  "boxes": [
+    {
+      "x": 530,
+      "y": 140,
+      "id": "middle",
+      "w": 400,
+      "h": 110,
+      "label": "Compare with middle",
+      "fill": "#a5d8ff"
+    },
+    {
+      "x": 70,
+      "y": 480,
+      "id": "left",
+      "w": 400,
+      "h": 110,
+      "label": "Keep left half",
+      "fill": "#b2f2bb"
+    },
+    {
+      "x": 530,
+      "y": 480,
+      "id": "found",
+      "w": 400,
+      "h": 110,
+      "label": "Return index",
+      "fill": "#ffec99"
+    },
+    {
+      "x": 990,
+      "y": 480,
+      "id": "right",
+      "w": 400,
+      "h": 110,
+      "label": "Keep right half",
+      "fill": "#d0bfff"
+    }
+  ],
+  "connectors": [
+    {
+      "from": "middle",
+      "to": "left",
+      "label": "Smaller",
+      "points": [
+        {
+          "x": 530,
+          "y": 195
+        },
+        {
+          "x": 270,
+          "y": 195
+        },
+        {
+          "x": 270,
+          "y": 480
+        }
+      ]
+    },
+    {
+      "from": "middle",
+      "to": "found",
+      "label": "Equal",
+      "points": [
+        {
+          "x": 730,
+          "y": 250
+        },
+        {
+          "x": 730,
+          "y": 480
+        }
+      ]
+    },
+    {
+      "from": "middle",
+      "to": "right",
+      "label": "Larger",
+      "points": [
+        {
+          "x": 930,
+          "y": 195
+        },
+        {
+          "x": 1190,
+          "y": 195
+        },
+        {
+          "x": 1190,
+          "y": 480
+        }
+      ]
+    }
+  ]
+}

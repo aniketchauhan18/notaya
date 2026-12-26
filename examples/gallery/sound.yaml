@@ -1,0 +1,14 @@
+title: How does a microphone recording become sound again?
+alt: A microphone converts sound into an electrical signal. A converter samples the signal into numbers. Playback converts the numbers back to a signal, which drives a speaker.
+direction: horizontal
+nodes:
+  - {id: mic, label: Microphone}
+  - {id: adc, label: Digitise}
+  - {id: file, label: Store samples}
+  - {id: dac, label: Reconstruct signal}
+  - {id: speaker, label: Speaker}
+edges:
+  - {from: mic, to: adc}
+  - {from: adc, to: file}
+  - {from: file, to: dac}
+  - {from: dac, to: speaker}
