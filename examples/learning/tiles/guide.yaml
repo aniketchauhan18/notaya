@@ -22,6 +22,12 @@ searches:
     query: Read the three grid observations.
     kept: [notes]
     decision: Use the count and the missing-tile counterexample together.
+calculations:
+  - id: occupied
+    section: tiles
+    expression: "3*6-1"
+    expected: "17"
+    answer: tiles-independent-answer
 chapters:
   tiles:
     title: Can we count just one row?
@@ -61,6 +67,6 @@ chapters:
     independent:
       prompt: A tray has three rows of six spaces and one empty space. How many spaces are occupied?
       change: One space is missing.
-      solution: Seventeen spaces are occupied.
+      solution: There are @value(occupied) occupied spaces.
       rationale: Three sixes give eighteen spaces. Subtract the empty one.
       mistake: If you got eighteen, check the assumption that every space is filled.

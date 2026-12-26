@@ -1,3 +1,4 @@
+import { checkEquations } from "./calculation.js";
 import { passages } from "./passage.js";
 import { checkLayout, navigation } from "./layout-check.js";
 import { previews } from "./page-review.js";
@@ -70,6 +71,21 @@ export function buildExample(source: string, out: string, cache?: string) {
   if (!existsSync(style) && read(join(root, "main.tex")).includes("\\usepackage{notaya}"))
     cpSync(notesStyle, style);
   renderFigures(root, study, cache);
+  if (study.calculations?.length)
+    writeFileSync(
+      join(root, "values.tex"),
+      study.calculations
+        .map(
+          (c) =>
+            "\\expandafter\\def\\csname result" +
+            c.id +
+            "\\endcsname{" +
+            c.expected +
+            (c.unit ? "~" + c.unit : "") +
+            "}",
+        )
+        .join("\n"),
+    );
   const result = buildPdf(join(root, "main.tex"));
   write(join(root, "build.json"), { ...result, files: manifest(root) });
   return result;
@@ -83,6 +99,7 @@ export async function verifyGuide(path: string, pdf: string) {
   let layout;
   let pdfDigest;
   let learning;
+  let mathematics;
   const ratios = new Map<string, number>();
   let typography: ReturnType<typeof inspectTypography>["metrics"] | undefined;
   if (s && !errors.length) {
@@ -177,6 +194,12 @@ export async function verifyGuide(path: string, pdf: string) {
       if (!count) throw Error("No readable pages");
       const text = run("pdftotext", [input, "-"]);
       learning = passages(s, read(join(root, "main.tex")), text, errors);
+      mathematics = checkEquations(
+        read(join(root, "main.tex")),
+        text,
+        s.calculations ?? [],
+        errors,
+      );
       writeFileSync(join(root, "extracted.txt"), text);
       if (
         !text.trim() ||
@@ -254,6 +277,7 @@ export async function verifyGuide(path: string, pdf: string) {
     pdfDigest,
     research: s ? researchSummary(s) : undefined,
     learning,
+    mathematics,
     contentReview: "pending",
     visualReview: "pending",
   };

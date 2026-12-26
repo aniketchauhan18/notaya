@@ -119,7 +119,8 @@ export function author(dir: string) {
     exercises = [],
     figures = [],
     answers: string[] = [];
-  const t = escapeTex;
+  const t = (s: string) =>
+    escapeTex(s).replace(/@value\(([a-zA-Z][a-zA-Z0-9-]*)\)/g, "\\studyvalue{$1}");
   const body = [
     "\\documentclass[12pt,a4paper]{article}",
     "\\usepackage{notaya}",

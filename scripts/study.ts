@@ -1,3 +1,4 @@
+import { calculation, checkCalculations } from "./calculation.js";
 import { z } from "zod";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, relative, resolve, isAbsolute } from "node:path";
@@ -55,6 +56,7 @@ export const schema = z.object({
     })
     .optional(),
   topic: text,
+  calculations: z.array(calculation).optional(),
   learningDepth: z
     .enum(["foundation", "comprehensive", "advanced", "revision", "interview", "research"])
     .optional(),
@@ -266,6 +268,18 @@ export function validateStudy(raw: unknown, root: string) {
   if (!s.claims.length && !(s.schemaVersion >= 2 && s.sourceMode === "provisional"))
     fail("EVIDENCE", "claims", "Record the central claims");
   reviewResearch(s, errors, warnings);
+  checkCalculations(s.calculations ?? [], errors);
+  for (const c of s.calculations ?? [])
+    if (
+      !s.sections.some((x) => x.id === c.section) ||
+      (c.answer &&
+        !s.exercises.some(
+          (e) =>
+            e.answer === c.answer &&
+            s.goals.some((g) => g.id === e.goal && g.section === c.section),
+        ))
+    )
+      fail("CALCULATION_TARGET", c.id, "Unknown lesson or answer");
   if (s.schemaVersion === 3) {
     for (const src of s.sources) {
       if (!src.quality)
