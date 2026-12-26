@@ -1,3 +1,4 @@
+import { profiles } from "./profiles.js";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString, PDFHexString } from "pdf-lib";
 import type { Study } from "./study.js";
 
@@ -73,9 +74,11 @@ export function occupied(intervals: number[][], top: number, bottom: number) {
 export function checkLayout(
   xml: string,
   raw: string,
-  study: Pick<Study, "figures" | "sections" | "exercises">,
+  study: Pick<Study, "figures" | "sections" | "exercises" | "profile">,
   ratios: Map<string, number>,
 ) {
+  const profile = study.profile ?? "book",
+    paper = profiles[profile];
   const pages = textPages(xml),
     marks = positions(raw, pages),
     findings: Finding[] = [];
@@ -115,7 +118,7 @@ export function checkLayout(
       "Rebuild with the current Notaya style.",
       "unavailable",
     );
-    return { findings, summary, marks };
+    return { findings, summary, marks, profile };
   }
   for (const s of study.sections)
     if (!pick("lesson", s.id).length)
@@ -128,8 +131,10 @@ export function checkLayout(
         "Use the lesson or answerkey command.",
         "unavailable",
       );
+  if (profile === "one-page" && pages.length !== 1)
+    report("PAGE_BUDGET", fallback, pages.length, 1, "pages", "Shorten the revision sheet.");
   const toc = roles.filter((r) => r.id === "contents");
-  if (!toc.length)
+  if (!toc.length && profile !== "one-page")
     report(
       "CONTENTS",
       fallback,
@@ -198,11 +203,11 @@ export function checkLayout(
       const top = m.y - (right.x - m.x) * (ratios.get(m.id) ?? 0);
       intervals.push([top, m.y]);
       insideFigures.push([top - 1, end.y + 1]);
-      if (Math.abs(axis - page.width / 2) > 1)
+      if (Math.abs(axis - (page.width + (paper.left - paper.right) * pt) / 2) > 1)
         report(
           "FIGURE_AXIS",
           m,
-          mm(axis - page.width / 2),
+          mm(axis - (page.width + (paper.left - paper.right) * pt) / 2),
           0,
           "mm",
           "Centre the figure in the text column.",
@@ -264,7 +269,7 @@ export function checkLayout(
           "review",
         );
     }
-    const occupancy = occupied(intervals, 21 * pt, page.height - 23 * pt);
+    const occupancy = occupied(intervals, paper.top * pt, page.height - paper.bottom * pt);
     summary.push({ page: pageNo, role: role.id, folio: role.folio, occupancy });
     if (
       role.id === "lesson" &&
@@ -328,7 +333,7 @@ export function checkLayout(
           );
       }
       if (
-        Math.abs(m.x - 20 * pt) > 2 ||
+        Math.abs(m.x - paper.left * pt) > 2 ||
         m.kind !== "paragraph" ||
         !["lesson", "answers", "opening"].includes(role.id) ||
         insideFigures.some(([top, end]) => m.y >= top && m.y <= end)
@@ -337,7 +342,7 @@ export function checkLayout(
       if (here.some((other) => other.kind === "exercise" && Math.abs(other.y - m.y) < 1)) continue;
       const line = body.find((l) => Math.abs(l.bottom - m.y) < 5);
       if (!line || line.text.length < 25 || line.right < page.width * 0.7) continue;
-      const offset = line.left - 20 * pt;
+      const offset = line.left - paper.left * pt;
       if (offset > 2)
         report(
           "PARAGRAPH_INDENT",
@@ -383,7 +388,7 @@ export function checkLayout(
         "Move the solution to a later page.",
       );
   }
-  return { findings, summary, marks };
+  return { findings, summary, marks, profile };
 }
 
 export async function navigation(pdf: Buffer, toc: string, result: ReturnType<typeof checkLayout>) {
@@ -418,8 +423,8 @@ export async function navigation(pdf: Buffer, toc: string, result: ReturnType<ty
       page.getRotation().angle ||
       box.x ||
       box.y ||
-      Math.abs(box.width - 595.28) > 1 ||
-      Math.abs(box.height - 841.89) > 1
+      Math.abs(box.width - profiles[result.profile].width * pt) > 1 ||
+      Math.abs(box.height - profiles[result.profile].height * pt) > 1
     )
       result.findings.push({
         code: "PROFILE",
@@ -428,7 +433,7 @@ export async function navigation(pdf: Buffer, toc: string, result: ReturnType<ty
         folio: p.folio,
         object: "geometry",
         actual: "nonstandard",
-        expected: "upright A4",
+        expected: result.profile,
         unit: "",
         message: "Review page geometry manually.",
         y: 0,
@@ -465,7 +470,7 @@ export async function navigation(pdf: Buffer, toc: string, result: ReturnType<ty
     }
     seen.add(id);
   }
-  if (!entries.length && result.summary.length)
+  if (!entries.length && result.summary.length && result.profile !== "one-page")
     result.findings.push({
       code: "NO_LINKS",
       severity: "unavailable",

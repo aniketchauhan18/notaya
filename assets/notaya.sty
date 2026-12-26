@@ -185,3 +185,12 @@
 \newcommand{\studyvalue}[1]{\ifcsname result#1\endcsname\else\input{values.tex}\fi
   \ifcsname result#1\endcsname\csname result#1\endcsname\else
   \PackageError{notaya}{Unregistered calculation #1}{}\fi}
+
+\newtheorem{studytheorem}{Theorem}[section]
+\newenvironment{studyproof}{\par\noindent\textbf{Proof.}\enspace}{\hfill$\square$\par}
+\newcommand{\studydefinition}[2]{\par\textbf{#1.}\enspace #2\par}
+\newcommand{\studyobjective}[1]{\par\textbf{Goal.}\enspace #1\par}
+\newcommand{\studywarning}[1]{\par\textbf{Common mistake.}\enspace #1\par}
+\newcommand{\studysummary}[1]{\par\textbf{Remember.}\enspace #1\par}
+\newcommand{\studyglossary}{\topicheading{Glossary}}
+\newcommand{\studyreading}{\topicheading{Further reading}}

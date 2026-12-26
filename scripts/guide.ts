@@ -1,3 +1,4 @@
+import { profileStyle } from "./profiles.js";
 import { checkEquations } from "./calculation.js";
 import { passages } from "./passage.js";
 import { checkLayout, navigation } from "./layout-check.js";
@@ -70,6 +71,8 @@ export function buildExample(source: string, out: string, cache?: string) {
   const style = join(root, "notaya.sty");
   if (!existsSync(style) && read(join(root, "main.tex")).includes("\\usepackage{notaya}"))
     cpSync(notesStyle, style);
+  if (study.profile && study.profile !== "book")
+    writeFileSync(style, profileStyle(read(style), study.profile));
   renderFigures(root, study, cache);
   if (study.calculations?.length)
     writeFileSync(

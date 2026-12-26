@@ -20,10 +20,10 @@ export function previews(dir: string, findings: Finding[]) {
     const issues = findings.filter((f) => f.page === i + 1);
     for (const [j, f] of issues.entries()) {
       const h = Math.min(240, height),
-        top = Math.max(0, Math.min(height - h, Math.round((f.y * height) / 842) - 100));
+        top = Math.max(0, Math.min(height - h, Math.round((f.y * 100) / 72) - 100));
       const crop = new PNG({ width, height: h });
       PNG.bitblt(page, crop, 0, top, width, h, 0, 0);
-      const row = Math.min(h - 1, Math.max(0, Math.round((f.y * height) / 842) - top));
+      const row = Math.min(h - 1, Math.max(0, Math.round((f.y * 100) / 72) - top));
       for (let x = 0; x < 24; x++) crop.data.writeUInt32BE(0xd63425ff, 4 * (width * row + x));
       const file = "issue-" + (i + 1) + "-" + j + ".png";
       writeFileSync(join(dir, file), PNG.sync.write(crop));

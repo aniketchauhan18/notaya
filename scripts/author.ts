@@ -153,6 +153,7 @@ export function author(dir: string) {
     });
     body.push(
       "\\lesson{" + key + "}{" + t(c.title) + "}",
+      "\\studyobjective{" + t(c.objective) + "}",
       t(c.motivation),
       "\\textbf{" + t(c.concept) + ".} " + t(c.definition),
       t(c.body),
@@ -202,6 +203,7 @@ export function author(dir: string) {
       "\\textbf{Where it stops.} " + t(c.boundary),
       "\\textbf{Common mistake.} " + t(c.misconception),
     );
+    body.push("\\studysummary{" + t(c.conclusion) + "}");
     if (c.gap) body.push("\\textbf{Uncertainty.} " + t(c.gap));
     for (const kind of ["worked", "guided", "independent"] as const) {
       const q = c[kind],
@@ -253,6 +255,8 @@ export function author(dir: string) {
     );
   body.push("\\end{document}");
   const { chapters, title, depth, searches, ...base } = a;
+  if (a.profile === "one-page")
+    throw Error("Use notaya sheet INPUT.txt OUTPUT for single-page conversions");
   const study = {
     ...base,
     schemaVersion: 3,
