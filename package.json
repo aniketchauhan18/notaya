@@ -15,13 +15,18 @@
     "build:example": "tsx scripts/build-example.ts",
     "verify:guide": "tsx scripts/verify-guide.ts",
     "evaluate": "tsx scripts/evaluate.ts",
-    "review": "tsx scripts/review.ts"
+    "review": "tsx scripts/review.ts",
+    "setup": "node scripts/setup.mjs",
+    "notaya": "tsx scripts/notaya.ts"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
+    "decimal.js": "^10.6.0",
+    "elkjs": "^0.12.2",
     "pdf-lib": "^1.17.1",
     "pngjs": "^7.0.0",
     "roughjs": "^4.6.6",
+    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -1,0 +1,13 @@
+*
+!package*.json
+!tsconfig.json
+!scripts/
+!assets/
+!tests/
+!examples/
+!references/
+!SKILL.md
+!README.md
+!evals/
+assets/fonts/
+*.log
