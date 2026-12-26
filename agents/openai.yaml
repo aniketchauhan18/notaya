@@ -1,0 +1,4 @@
+interface:
+  display_name: "Notaya"
+  short_description: "Research topics and create illustrated study guides"
+  default_prompt: "Use $notaya to teach me a topic from first principles and generate an illustrated study PDF."

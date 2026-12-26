@@ -36,3 +36,4 @@ coverage/
 *.fdb_latexmk
 /examples/learning/**/main.pdf
 /tests/fixtures/**/main.pdf
+/dist/

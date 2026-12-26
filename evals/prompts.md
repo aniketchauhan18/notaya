@@ -13,4 +13,4 @@
 Use a new session for each run. Compare 22b4766 with the candidate using the same model and tools. Repeat A and D three times per version. Keep the first attempt including any failures. Record the prompt, host, commit, model, access, date, chosen route, tool trace, sources, outputs and scores in a private run directory.
 
 F supplied text — "A store opens at nine. On Friday it opens at ten. Saturday is closed." Check the exception survives compression.
-G fixture — copy examples/cache.spec.json and duplicate the first connector. Verify shared routing fails before the edit. Keep the same meaning after the fix.
+G fixture — copy examples/diagrams/architecture/cache.spec.json and duplicate the first connector. Verify shared routing fails before the edit. Keep the same meaning after the fix.

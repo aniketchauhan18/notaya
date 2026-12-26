@@ -1,0 +1,34 @@
+chapters:
+  intro:
+    title: ""
+    objective: ""
+    concept: ""
+    requires: []
+    motivation: ""
+    definition: ""
+    body: ""
+    boundary: ""
+    misconception: ""
+    question: ""
+    challenge: ""
+    conclusion: ""
+    status: open
+    gap: ""
+    claims: []
+    worked:
+      prompt: ""
+      solution: ""
+      rationale: ""
+      mistake: ""
+    guided:
+      prompt: ""
+      solution: ""
+      rationale: ""
+      mistake: ""
+      hint: ""
+    independent:
+      prompt: ""
+      solution: ""
+      rationale: ""
+      mistake: ""
+      change: ""

@@ -2,6 +2,9 @@
 !package*.json
 !tsconfig.json
 !scripts/
+!agents/
+!tools/
+!LICENSE
 !assets/
 !tests/
 !examples/

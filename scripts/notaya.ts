@@ -1,10 +1,12 @@
-import { init, stage } from "./author.js";
-import { doctor } from "./doctor.js";
-import { loadStudy } from "./study.js";
-import { buildExample, verifyGuide, renderFigures } from "./guide.js";
+import { diagramCache, enableLocalTools } from "./core/paths.js";
+import { init, stage } from "./authoring/author.js";
+import { doctor } from "./environment/doctor.js";
+import { loadStudy } from "./research/study.js";
+import { buildExample, verifyGuide, renderFigures } from "./verification/guide.js";
 import { join, resolve, basename, sep } from "node:path";
 import { mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
+enableLocalTools();
 const [cmd, ...args] = process.argv.slice(2);
 const [src, out] = args.filter((x) => !x.startsWith("--"));
 const log = (v: unknown) => console.log(JSON.stringify(v, null, 2));
@@ -17,16 +19,16 @@ async function verify(dir: string) {
 async function run() {
   if (cmd === "doctor") return doctor(args);
   if (cmd === "sheet" && src && out) {
-    const { sheet } = await import("./sheet.js");
+    const { sheet } = await import("./pdf/sheet.js");
     return log(sheet(src, out));
   }
   if (cmd === "diagrams" && src?.endsWith(".yaml")) {
-    const { semantic } = await import("./semantic.js");
+    const { semantic } = await import("./diagrams/semantic.js");
     return semantic(src, out ?? src.slice(0, -5));
   }
   if (cmd === "review") {
     process.argv.splice(2, 1);
-    await import("./review.js");
+    await import("./verification/review.js");
     return;
   }
   if (!src || !["init", "verify", "generate", "build", "validate", "diagrams"].includes(cmd))
@@ -53,12 +55,12 @@ async function run() {
       return log({ dest });
     }
     const start = performance.now();
-    const result = buildExample(input, dest, resolve("build/.diagram-cache"));
+    const result = buildExample(input, dest, diagramCache());
     log({ ...result, dest, elapsedMs: Math.round(performance.now() - start) });
     if (cmd === "generate") {
       const report = await verify(dest);
       if (args.includes("--extras") && report.status === "passed") {
-        const { extras } = await import("./extras.js");
+        const { extras } = await import("./authoring/extras.js");
         log({ extras: extras(dest, study) });
       }
     }

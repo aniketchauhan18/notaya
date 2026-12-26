@@ -20,18 +20,19 @@ For a new guide, see the [authoring workflow](references/authoring.md). The [til
 ```bash
 npm run setup
 npm run notaya -- generate examples/learning/tiles build/tiles
-npm run notaya -- diagrams examples/loan.yaml build/loan
+npm run notaya -- diagrams examples/diagrams/loan.yaml build/loan
 ```
 
 Setup runs npm ci and checks the complete PDF toolchain. On x64 Linux with APT it can extract Poppler locally. Install missing TeX packages using the doctor instructions. For an isolated environment run `docker build -t notaya .` and `docker run --rm notaya`. The default container command runs the tests.
 
 ### Existing TeX projects
-The agent writes the guide. The TypeScript commands below build and check an existing guide directory. Use the [cache lesson](examples/learning/cache/main.tex) or [history lesson](examples/learning/history/main.tex) as a starting point. See the [study record format](references/study-record.md).
+
+The agent writes the guide. The TypeScript commands below build and check an existing guide directory. Use the [cache lesson](examples/learning/cache/main.tex) or [history lesson](examples/learning/history/main.tex) as a starting point. See the [study record format](references/research/study-record.md).
 
 ```bash
 npm ci
 npm run doctor
-npx tsx scripts/fetch-font.ts
+npx tsx scripts/environment/fetch-font.ts
 npm run verify:study -- examples/learning/cache/study.json
 npm run build:example -- examples/learning/cache build/cache
 npm run verify:guide -- build/cache/study.json build/cache/main.pdf
@@ -39,17 +40,17 @@ npm run verify:guide -- build/cache/study.json build/cache/main.pdf
 
 Use a fresh output directory for each build. Replace each occurrence of the guide name in the commands with `history` for the no-figure example. The output contains the PDF, TeX, JSON record, auxiliary files and declared exports. Verification writes extracted text, page previews and `verification.json`. A build manifest detects changed files. Share the PDF and editable sources, keeping diagnostic files private where appropriate.
 
-The v2 study check connects every goal to a research question, records search decisions, distinguishes supporting and contrary evidence, and checks derivations and practice coverage. See the [research workflow](references/research.md). The guide check compares the compiled labels, citations, figures and exports and runs Poppler. A provisional guide cannot pass final verification. Review the actual sources and inspect every page before delivery. Automated checks cannot judge teaching quality. See [evaluation prompts](evals/prompts.md) and [review criteria](evals/review.md).
+The v2 study check connects every goal to a research question, records search decisions, distinguishes supporting and contrary evidence, and checks derivations and practice coverage. See the [research workflow](references/research/research.md). The guide check compares the compiled labels, citations, figures and exports and runs Poppler. A provisional guide cannot pass final verification. Review the actual sources and inspect every page before delivery. Automated checks cannot judge teaching quality. See [evaluation prompts](evals/prompts.md) and [review criteria](evals/review.md).
 
 For release comparisons run `npm run evaluate -- evals/results.json`. The empty initial record deliberately reports incomplete. Keep completed evaluation records in a private copy outside the repository.
 
 ## Typography and print checks
 
-Use the [notes template](assets/notes-template.tex) with [notaya.sty](assets/notaya.sty). Both pilots use this style. Guide builds include the style file in the output. Keep it beside the TeX source when editing elsewhere. The standalone build command can also find the bundled style.
+Use the [notes template](assets/latex/notes-template.tex) with [notaya.sty](assets/latex/notaya.sty). Both pilots use this style. Guide builds include the style file in the output. Keep it beside the TeX source when editing elsewhere. The standalone build command can also find the bundled style.
 
-The [typography guide](references/typography.md) covers cover titles, running headers, lesson headings, exercises, captions and references. Full verification uses Poppler including pdffonts. The typography report shows estimated line length, minimum text clearance and embedded fonts. Review any warnings alongside the rendered previews.
+The [typography guide](references/typography/typography.md) covers cover titles, running headers, lesson headings, exercises, captions and references. Full verification uses Poppler including pdffonts. The typography report shows estimated line length, minimum text clearance and embedded fonts. Review any warnings alongside the rendered previews.
 
-Open the contact sheet listed under `layout.index` in `verification.json`. See [visual review](references/typography.md#visual-review) for comparing builds, interpreting measurement crops and recording approval for an exact PDF.
+Open the contact sheet listed under `layout.index` in `verification.json`. See [visual review](references/typography/typography.md#visual-review) for comparing builds, interpreting measurement crops and recording approval for an exact PDF.
 
 ## Install
 
@@ -58,6 +59,18 @@ npx skills add aniketchauhan18/notaya -g
 ```
 
 Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
+
+### Portable installation
+
+From a source checkout run `npm ci` and `npm run package:skill`. Copy the entire `dist/notaya` directory into your skills folder. Keep its JavaScript chunks alongside the CLI. Run setup once in that directory. The compiled version needs Node 20+ and production dependencies. It uses the same TeX and Poppler tools as the source version.
+
+```bash
+SKILL_ROOT=/absolute/path/to/notaya
+npm --prefix "$SKILL_ROOT" run setup
+node "$SKILL_ROOT/scripts/notaya.mjs" generate "$SKILL_ROOT/examples/learning/tiles" ./my-guide
+```
+
+The CLI resolves relative guide and output paths from your workspace. Set `NOTAYA_CACHE_DIR` to override the reusable diagram cache under `$XDG_CACHE_HOME/notaya` or `~/.cache/notaya`. From the checkout run `npm run check:skill` for metadata and links. Run `npm run test:install` after packaging for a clean, isolated installation test.
 
 ## What it does
 
@@ -68,7 +81,7 @@ Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
 - **Typography**: 13 pt Latin Modern Roman text with 20 mm side margins, distinct heading hierarchy,
   flush-left paragraph starts, a dedicated contents page, letterspaced running header,
   centred figures with handwritten Caveat labels, and no em dashes.
-- **Verification**: compile twice, check warnings, render pages, look at them.
+- **Verification**: compile until references settle, check warnings, render pages, look at them.
 - **Editable exports**: every diagram also exports to native `.excalidraw`
   (bound arrows, bound text) and Mermaid DSL, from the same audited spec.
 
@@ -76,13 +89,13 @@ Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
 
 ```bash
 npm install
-npx tsx scripts/fetch-font.ts                  # Caveat for all diagrams
-npx tsx scripts/doctor.ts                      # probe Node / font / TeX / Poppler
-npx tsx scripts/audit-lines.ts examples/cache.spec.json
-npx tsx scripts/diagrams.ts examples/cache.spec.json examples/cache.png
-npx tsx scripts/verify.ts examples/cache.spec.json   # machine-readable report
+npx tsx scripts/environment/fetch-font.ts                  # Caveat for all diagrams
+npx tsx scripts/environment/doctor.ts                      # probe Node / font / TeX / Poppler
+npx tsx scripts/diagrams/audit-lines.ts examples/diagrams/architecture/cache.spec.json
+npx tsx scripts/diagrams/diagrams.ts examples/diagrams/architecture/cache.spec.json examples/diagrams/architecture/cache.png
+npx tsx scripts/diagrams/verify.ts examples/diagrams/architecture/cache.spec.json   # machine-readable report
 npm test                                             # edge-case tests
-npx tsx scripts/build-pdf.ts your-notes.tex     # needs pdfLaTeX
+npx tsx scripts/pdf/build-pdf.ts your-notes.tex     # needs pdfLaTeX
 ```
 
 Requirements: Node.js 20+. For PDF compilation, pdfLaTeX (TinyTeX or TeX Live).
@@ -94,9 +107,11 @@ delivers the `.tex` source and diagram files.
 | Path | Purpose |
 |---|---|
 | `SKILL.md` | Agent instructions and triggers |
+| `agents/` | Codex discovery metadata |
+| `tools/` | Distribution build, link validation and isolated installation tests |
 | `scripts/` | TypeScript pipeline: diagrams, audit, feedback loop, doctor, build |
 | `references/` | Diagram rules, spec format, typography, troubleshooting |
-| `assets/` | LaTeX notes template |
+| `assets/` | LaTeX style, templates and shared defaults |
 | `examples/` | Sample spec and generated diagrams |
 | `tests/` | Real-world edge-case tests |
 
@@ -124,7 +139,7 @@ Try searching for **13** in **[2, 5, 8, 13, 21]**. The middle value is 8. Which 
 
 ![Ocean water evaporates, forms clouds and falls as rain on land. Rivers carry water back to the ocean.](examples/gallery/water.png)
 
-Edit the [binary search layout](examples/gallery/search.spec.json), [audio flow](examples/gallery/sound.yaml) or [water cycle](examples/gallery/water.yaml) to create your own diagrams.
+Edit the [binary search layout](examples/diagrams/search.spec.json), [audio flow](examples/diagrams/sound.yaml) or [water cycle](examples/diagrams/water.yaml) to create your own diagrams.
 
 ## Contributing
 

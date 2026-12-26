@@ -4,20 +4,23 @@
   "type": "module",
   "private": false,
   "scripts": {
-    "diagrams": "tsx scripts/diagrams.ts",
-    "audit": "tsx scripts/audit-lines.ts",
-    "doctor": "tsx scripts/doctor.ts",
-    "build": "tsx scripts/build-pdf.ts",
+    "diagrams": "tsx scripts/diagrams/diagrams.ts",
+    "audit": "tsx scripts/diagrams/audit-lines.ts",
+    "doctor": "tsx scripts/environment/doctor.ts",
+    "build": "tsx scripts/pdf/build-pdf.ts",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \"examples/*.json\"",
-    "test": "tsx --test tests/*.test.ts",
-    "verify:study": "tsx scripts/verify-study.ts",
-    "build:example": "tsx scripts/build-example.ts",
-    "verify:guide": "tsx scripts/verify-guide.ts",
-    "evaluate": "tsx scripts/evaluate.ts",
-    "review": "tsx scripts/review.ts",
+    "test": "tsx --test tests/*/*.test.ts",
+    "verify:study": "tsx scripts/research/verify-study.ts",
+    "build:example": "tsx scripts/cli/build-example.ts",
+    "verify:guide": "tsx scripts/verification/verify-guide.ts",
+    "evaluate": "tsx scripts/verification/evaluate.ts",
+    "review": "tsx scripts/verification/review.ts",
     "setup": "node scripts/setup.mjs",
-    "notaya": "tsx scripts/notaya.ts"
+    "notaya": "tsx scripts/notaya.ts",
+    "package:skill": "node tools/package.mjs",
+    "check:skill": "node tools/check.mjs",
+    "test:install": "node tools/smoke.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
@@ -32,6 +35,7 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/pngjs": "^6.0.5",
+    "esbuild": "^0.28.2",
     "prettier": "^3.10.3",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0"

@@ -7,5 +7,5 @@ WORKDIR /opt/notaya
 COPY package*.json ./
 RUN npm ci
 COPY . .
-RUN npx tsx scripts/fetch-font.ts && npm run doctor -- --require full --smoke
+RUN npx tsx scripts/environment/fetch-font.ts && npm run doctor -- --require full --smoke
 CMD ["npm","test"]
