@@ -11,8 +11,59 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run check:skill
       - run: npm test
-      - run: npx tsx scripts/audit-lines.ts examples/cache.spec.json
-      - run: npx tsx scripts/feedback-loop.ts examples/cache.spec.json
-      - run: npx tsx scripts/fetch-font.ts
-      - run: npx tsx scripts/diagrams.ts examples/cache.spec.json /tmp/cache.png
+      - run: npx tsx scripts/diagrams/audit-lines.ts examples/diagrams/architecture/cache.spec.json
+      - run: npx tsx scripts/diagrams/feedback-loop.ts examples/diagrams/architecture/cache.spec.json
+      - run: npx tsx scripts/environment/fetch-font.ts
+      - run: npx tsx scripts/diagrams/diagrams.ts examples/diagrams/architecture/cache.spec.json /tmp/cache.png
+  guides:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Install PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils
+          pdflatex --version
+          pdfinfo -v
+          for tool in bibtex makeindex pdftoppm pdftotext pdffonts; do command -v "$tool"; done
+          npx tsx scripts/environment/fetch-font.ts
+          npm run doctor -- --require full --smoke
+          mkdir -p build
+          dpkg-query -W > build/packages.txt
+          sha256sum assets/fonts/Caveat.ttf > build/font.sha256
+          pdflatex --version > build/renderer.txt
+          pdfinfo -v >> build/renderer.txt 2>&1
+      - name: Require all PDF integration tests
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test | tee build/tests.txt
+          grep -Eq "^# skipped 0$" build/tests.txt
+      - run: npm run package:skill
+      - run: npm run test:install
+      - name: Build template and verify both learning guides
+        run: |
+          mkdir -p build/template
+          cp assets/latex/notes-template.tex assets/latex/notaya.sty build/template/
+          npm run build -- build/template/notes-template.tex
+          npx tsx scripts/diagrams/feedback-loop.ts examples/learning/cache/figures/*.spec.json
+          npm run notaya -- generate examples/learning/tiles build/tiles --extras
+          npm run notaya -- diagrams examples/diagrams/loan.yaml build/loan
+          for guide in cache history; do
+            npm run verify:study -- "examples/learning/$guide/study.json"
+            npm run build:example -- "examples/learning/$guide" "build/$guide"
+            npm run verify:guide -- "build/$guide/study.json" "build/$guide/main.pdf"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guide-reports-${{ github.run_id }}
+          path: build/
+          retention-days: 14
