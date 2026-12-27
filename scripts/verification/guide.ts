@@ -25,9 +25,15 @@ import {
   mkdtempSync,
 } from "node:fs";
 import { dirname, join, resolve, relative } from "node:path";
-import { execFileSync } from "node:child_process";
-import { isDeepStrictEqual } from "node:util";
-import { researchSummary, loadStudy, local, type Study, type Diagnostic } from "../research/study.js";
+import { execFile } from "node:child_process";
+import { promisify, isDeepStrictEqual } from "node:util";
+import {
+  researchSummary,
+  loadStudy,
+  local,
+  type Study,
+  type Diagnostic,
+} from "../research/study.js";
 import { validateSpec, audit, pixelAudit, textOverflows, renderPng } from "../diagrams/diagrams.js";
 import { toExcalidraw } from "../diagrams/exports/export-excalidraw.js";
 import { toMermaid } from "../diagrams/exports/export-mermaid.js";
@@ -396,23 +402,39 @@ export async function verifyGuide(path: string, pdf: string) {
     }
     try {
       const input = resolve(pdf);
-      const run = (cmd: string, args: string[]) =>
-        execFileSync(cmd, args, {
-          encoding: "utf8",
-          env: { ...process.env, LC_ALL: "C" },
-          maxBuffer: 64 * 1024 * 1024,
-        });
-      const count = Number(/^Pages:\s+(\d+)/m.exec(run("pdfinfo", [input]))?.[1]);
+      const execute = promisify(execFile);
+      const run = async (cmd: string, args: string[]) =>
+        (
+          await execute(cmd, args, {
+            encoding: "utf8",
+            env: { ...process.env, LC_ALL: "C" },
+            maxBuffer: 64 * 1024 * 1024,
+          })
+        ).stdout;
+      const count = Number(/^Pages:\s+(\d+)/m.exec(await run("pdfinfo", [input]))?.[1]);
       if (!count) throw Error("No readable pages");
-      const text = run("pdftotext", [input, "-"]);
+      // Independent, read-only inspections share the same PDF. Wait for all
+      // children even on failure so no preview writer outlives verification.
+      const preview = mkdtempSync(join(root, "pages-"));
+      const checks = await Promise.allSettled([
+        run("pdftotext", [input, "-"]),
+        run("pdftotext", ["-bbox-layout", input, "-"]),
+        run("pdffonts", [input]),
+        run("pdftoppm", ["-png", "-r", "100", input, join(preview, "page")]),
+      ]);
+      const [text, xml, fonts] = checks.map((result) => {
+        if (result.status === "rejected") throw result.reason;
+        return result.value;
+      });
       const source = manuscript(root);
       learning = passages(s, source, text, errors);
+      const rawLayout = existsSync(base + ".layout") ? read(base + ".layout") : "";
       mathematics = checkEquations(
         source,
         text,
         s.calculations ?? [],
         errors,
-        existsSync(base + ".layout") ? read(base + ".layout").split(/\r?\n/) : [],
+        rawLayout ? rawLayout.split(/\r?\n/) : [],
       );
       writeFileSync(join(root, "extracted.txt"), text);
       if (
@@ -427,11 +449,8 @@ export async function verifyGuide(path: string, pdf: string) {
           if (!p.trim())
             warnings.push({ code: "EMPTY", path: String(i + 1), message: "Inspect empty page" });
         });
-      const preview = mkdtempSync(join(root, "pages-"));
-      run("pdftoppm", ["-png", "-r", "100", input, join(preview, "page")]);
       if (readdirSync(preview).length !== count) throw Error("Incomplete previews");
-      const xml = run("pdftotext", ["-bbox-layout", input, "-"]);
-      const inspection = inspectTypography(xml, run("pdffonts", [input]));
+      const inspection = inspectTypography(xml, fonts);
       typography = inspection.metrics;
       for (const family of typography.families)
         if (!/^(LMRoman|LMMono|LMMath|LMEX|LMSymbol|MSAM|MSBM)/.test(family))
@@ -442,14 +461,8 @@ export async function verifyGuide(path: string, pdf: string) {
           });
       warnings.push(...inspection.warnings);
       pdfDigest = digest(input);
-      const checked = checkLayout(
-        xml,
-        existsSync(base + ".layout") ? read(base + ".layout") : "",
-        s,
-        ratios,
-      );
+      const checked = checkLayout(xml, rawLayout, s, ratios);
       if (s.schemaVersion === 3) {
-        const rawLayout = existsSync(base + ".layout") ? read(base + ".layout") : "";
         for (const span of exerciseBlocks(xml, rawLayout, s.exercises)) {
           const ex = s.exercises.find((x) => x.id === span.id);
           const rawExpected = ex?.[span.field];

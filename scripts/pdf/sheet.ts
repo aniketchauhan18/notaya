@@ -6,7 +6,6 @@ import { profileStyle } from "./profiles.js";
 import { escapeTex } from "../authoring/author.js";
 import { inspectTypography } from "./typography.js";
 import { previews } from "./page-review.js";
-import { textPages } from "./layout-check.js";
 
 // A constrained conversion is intentionally independent of the research schema.
 export function sheet(src: string, out: string) {
@@ -23,6 +22,7 @@ export function sheet(src: string, out: string) {
     tex,
     [
       "\\documentclass[twocolumn]{article}",
+      "\\def\\notayaplainsheet{}",
       "\\usepackage{notaya}",
       "\\begin{document}",
       ...text
@@ -38,8 +38,8 @@ export function sheet(src: string, out: string) {
   if (build.pages !== 1 || /Overfull/.test(readFileSync(join(out, "main.log"), "utf8")))
     throw Error("PAGE_BUDGET: shorten the sheet before delivery");
   const xml = execFileSync("pdftotext", ["-bbox-layout", pdf, "-"], { encoding: "utf8" });
-  const p = textPages(xml)[0];
-  if (!p || Math.abs(p.width - 842) > 1 || Math.abs(p.height - 595) > 1)
+  const size = /<page width="([\d.]+)" height="([\d.]+)">/.exec(xml);
+  if (!size || Math.abs(Number(size[1]) - 842) > 1 || Math.abs(Number(size[2]) - 595) > 1)
     throw Error("Unexpected sheet geometry");
   const inspection = inspectTypography(xml, execFileSync("pdffonts", [pdf], { encoding: "utf8" }));
   const dir = join(out, "pages");

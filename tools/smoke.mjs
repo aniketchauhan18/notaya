@@ -21,6 +21,8 @@ try {
   mkdirSync(cwd);
   execFileSync("unzip", ["-q", resolve("dist/notaya.zip"), "-d", zipExtract], { stdio: "inherit" });
   assert.ok(existsSync(join(root, "SKILL.md")));
+  assert.ok(existsSync(join(root, "assets/fonts/Caveat.ttf")));
+  assert.match(readFileSync(join(root, "assets/fonts/OFL.txt"), "utf8"), /SIL OPEN FONT LICENSE/i);
   assert.ok(!existsSync(join(root, "node_modules")));
   assert.ok(!existsSync(join(root, "README.md")));
   assert.ok(!existsSync(join(root, "IMPLEMENTATION_PLAN.md")));
@@ -49,9 +51,14 @@ try {
   assert.ok(existsSync(join(cwd, "standalone.png")));
   node([cli, "init", "draft"], cwd, offlineEnv);
   assert.ok(existsSync(join(cwd, "draft/guide.yaml")));
-  node([cli, "diagrams", join(root, "examples/diagrams/loan.yaml"), "diagram"], cwd, offlineEnv);
+  node([cli, "diagrams", join(root, "examples/diagrams/loan.yaml"), "diagram", "--latex"], cwd, offlineEnv);
+  assert.ok(existsSync(join(cwd, "diagram/diagram.pdf")));
+  assert.match(readFileSync(join(cwd, "diagram/diagram.tex"), "utf8"), /figure-1\.png/);
   assert.ok(existsSync(join(cwd, "diagram/figure-1.png")));
-  assert.ok(existsSync(join(cwd, "diagram/figure-1.excalidraw")));
+  const drawing = JSON.parse(readFileSync(join(cwd, "diagram/figure-1.excalidraw"), "utf8"));
+  const arrow = drawing.elements.find((e) => e.id === "arrow-0");
+  const label = drawing.elements.find((e) => e.id === "arrow-0-label");
+  assert.equal(label.x + label.width / 2, arrow.x + arrow.width / 2);
   assert.ok(existsSync(join(cwd, "diagram/figure-1.mmd")));
   const sheetRes = JSON.parse(
     execFileSync(

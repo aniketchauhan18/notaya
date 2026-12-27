@@ -3,7 +3,7 @@
 // coleam00 excalidraw-diagram-skill (editable output, bound arrows),
 // but routes come from the audited spec, so no line crosses a box.
 import { readFileSync, writeFileSync } from "node:fs";
-import { centerSpec, validateSpec, type DiagramSpec } from "../diagrams.js";
+import { centerSpec, edgeLabelPos, validateSpec, type DiagramSpec } from "../diagrams.js";
 
 type El = Record<string, unknown>;
 let seed = 7;
@@ -123,8 +123,8 @@ export function toExcalidraw(rawSpec: DiagramSpec): object {
     el.endArrowhead = "arrow";
     elements.push(el);
     if (c.label) {
-      const mid = c.points[Math.floor(c.points.length / 2)];
-      elements.push(textEl(`arrow-${i}-label`, mid.x - 60, mid.y - 34, 120, c.label, 20, null));
+      const { x, y, w } = edgeLabelPos(c, spec.boxes);
+      elements.push(textEl(`arrow-${i}-label`, x - w / 2, y - 25, w, c.label, 20, null));
     }
     void rest;
   }

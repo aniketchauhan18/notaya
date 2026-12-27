@@ -61,6 +61,13 @@ for (const f of files) {
     continue;
   write(f, f.endsWith(".md") ? runtime(readFileSync(f, "utf8")) : readFileSync(f));
 }
+// Validate the pinned font (fetch once on a clean checkout) before distributing it.
+if (existsSync("assets/fonts/Caveat.ttf"))
+  write("assets/fonts/Caveat.ttf", readFileSync("assets/fonts/Caveat.ttf"));
+execFileSync(process.execPath, [join(dest, "scripts/environment/fetch-font.js")], {
+  stdio: "inherit",
+});
+write("assets/fonts/OFL.txt", readFileSync("assets/fonts/OFL.txt"));
 const pkg = read("package.json"),
   lock = read("package-lock.json");
 delete pkg.devDependencies;

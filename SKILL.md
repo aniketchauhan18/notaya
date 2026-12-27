@@ -27,6 +27,8 @@ For layout, visual grid selection or design review, read [Layout essentials](ref
 
 ## Full learning guide
 
+For ordinary lessons, including programming topics with code and trace tables, start with the [YAML example](examples/learning/tiles/guide.yaml). Write one chapter per concept directly in YAML. The compiler generates both v3 records and TeX. Use the documented fields and validation messages before inspecting implementation files. The generated page previews support visual review without Python imaging packages.
+
 1. Run `npm run doctor` from the skill root. On a clean installation use `npm run setup`. Check host browsing separately. Respect supplied-only constraints and disclose missing capabilities.
 2. Read [research](references/research/research.md), [teaching](references/learning/teaching.md) and [first principles](references/learning/first-principles.md). Plan backwards from an unfamiliar task. Show scope, starting knowledge, goals and planned figures. Seek contrary evidence and explain limits. Teach prerequisites in order.
 3. Follow [authoring](references/authoring.md). Use guide.yaml for plain lessons or [study.json](references/research/study-record.md) with trusted main.tex for richer mathematics. Prefer v3. Map claims to passages, register critical calculations and supply worked, guided and changed-condition practice. Default to a comprehensive beginner book.
@@ -37,6 +39,8 @@ For layout, visual grid selection or design review, read [Layout essentials](ref
 ## Diagram workflow
 
 Read [spec](references/diagrams/diagram-spec.md) and [routing](references/diagrams/diagram-rules.md). Choose a visual that explains a decision, mechanism or relationship. See [types](references/diagrams/diagram-types.md), [shapes](references/diagrams/shapes.md), [architecture](references/diagrams/hld.md) and [low-level design](references/diagrams/lld.md) as needed. Split crowded figures. Label the actual actors and direction. Keep artwork subordinate to meaning.
+
+For LaTeX output from a YAML diagram, append `--latex` to the diagrams command below. Deliver the generated `diagram.tex`, its figure PNGs and editable exports together with `diagram.pdf`. The portable archive includes Caveat. The Excalidraw and Mermaid files provide editability. Generate a separate TikZ drawing only when requested.
 
 Use handwritten Caveat inside diagrams. For semantic flowcharts, cycles and trees run `npm --prefix "$SKILL_ROOT" run notaya -- diagrams "$INPUT_YAML" "$OUT_DIR"` (source) or `node "$SKILL_ROOT/scripts/notaya.mjs" diagrams "$INPUT_YAML" "$OUT_DIR"` (portable). For spec JSON files from a source checkout run:
 

@@ -62,7 +62,7 @@ Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
 
 ### Portable installation
 
-From a source checkout run `npm ci` and `npm run package:skill` (maintainers need `zip` and `unzip` to build and test `dist/notaya.zip`). Copy the entire `dist/notaya` directory (or extract `dist/notaya.zip`) into your skills folder. Keep its JavaScript chunks alongside the CLI. Run setup once in that directory (requires initial network access for npm dependencies and the Caveat font; use `npm run setup -- --diagrams` for diagram-only setups without TeX or Poppler). The compiled version needs Node 20+ and production dependencies. It uses the same TeX and Poppler tools as the source version.
+From a source checkout run `npm ci` and `npm run package:skill` (maintainers need `zip` and `unzip` to build and test `dist/notaya.zip`). Copy the entire `dist/notaya` directory (or extract `dist/notaya.zip`) into your skills folder. Keep its JavaScript chunks alongside the CLI. Run setup once in that directory (requires initial network access for npm dependencies, use `npm run setup -- --diagrams` for diagram-only setups without TeX or Poppler). The archive includes checksum-verified Caveat and its SIL Open Font License. The compiled version needs Node 20+ and production dependencies. It uses the same TeX and Poppler tools as the source version.
 
 ```bash
 SKILL_ROOT=/absolute/path/to/notaya

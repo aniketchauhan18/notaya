@@ -66,6 +66,7 @@ export async function layout(g: Graph) {
     height: Math.max(104, Math.ceil(n.label.length / 34) * 48 + 42),
   }));
   const gap = Math.max(145, ...g.edges.map((e) => (e.label ? measure(e.label) + 20 : 0)));
+  const titleWidth = measure(g.title) * 1.6;
   const failures = new Set<string>();
   for (let i = 0; i < 4; i++) {
     const direction =
@@ -83,7 +84,7 @@ export async function layout(g: Graph) {
         "elk.layered.mergeEdges": "false",
       },
     });
-    const width = Math.max(900, measure(g.title) * 1.6, Math.ceil(r.width! + 100)),
+    const width = Math.max(900, titleWidth, Math.ceil(r.width! + 100)),
       x = Math.round((width - r.width!) / 2);
     const point = (p: { x: number; y: number }) => ({
       x: x + Math.round(p.x),
@@ -166,4 +167,5 @@ export async function semantic(path: string, out: string) {
     writeFileSync(base + ".excalidraw", JSON.stringify(toExcalidraw(s)));
     writeFileSync(base + ".mmd", toMermaid(s));
   }
+  return specs.length;
 }

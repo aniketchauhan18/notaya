@@ -19,6 +19,32 @@
 \RequirePackage[final,protrusion=true,expansion=true]{microtype}
 \RequirePackage{letterspace}
 \RequirePackage{amsmath,amssymb}
+% Plain-text sheets need body type and headings only. Keep the same
+% paragraph settings as the guide without loading its boxes and navigation.
+\newcommand{\notayabodysettings}{%
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\linespread{1.1}
+\setlength{\emergencystretch}{2em}
+\tolerance=1200
+\hyphenpenalty=300
+\exhyphenpenalty=100
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=1000
+\frenchspacing
+\raggedbottom
+}
+\ifdefined\notayaplainsheet
+\RequirePackage{titlesec}
+\notayabodysettings
+\titleformat{\subsection}{\normalfont\raggedright\hyphenpenalty=10000\relax
+  \fontsize{13.5}{17}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{14pt plus 2pt}{6pt}
+\pagestyle{empty}
+\expandafter\endinput
+\fi
 \RequirePackage{booktabs}
 \RequirePackage{tabularx}
 \RequirePackage{array}
@@ -90,20 +116,7 @@
 \newcommand{\codeheader}[1]{\par\Needspace{5\baselineskip}%
   {\small\ttfamily\notayamark{filename}{code}#1\par}\nopagebreak\vspace{-4pt}}
 
-% ---- Paragraphs and page breaking ----------------------------------------
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt plus 1pt minus 1pt}
-\linespread{1.1}
-\setlength{\emergencystretch}{2em}
-\tolerance=1200
-\hyphenpenalty=300
-\exhyphenpenalty=100
-\widowpenalty=10000
-\clubpenalty=10000
-\displaywidowpenalty=10000
-\brokenpenalty=1000
-\frenchspacing
-\raggedbottom
+\notayabodysettings
 \setlist{leftmargin=1.8em,labelsep=.6em,itemsep=3pt,topsep=6pt,parsep=0pt,partopsep=0pt}
 \renewcommand{\arraystretch}{1.18}
 \renewcommand{\topfraction}{.85}
