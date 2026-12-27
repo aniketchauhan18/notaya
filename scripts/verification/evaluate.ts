@@ -1,4 +1,3 @@
-import { resource } from "../core/paths.js";
 import { z } from "zod";
 import { readFileSync } from "node:fs";
 const text = z.string().trim().min(1);
@@ -47,9 +46,7 @@ const run = z.object({
 export type Evaluation = z.infer<typeof run>;
 export function evaluate(input: unknown, extended = false) {
   const runs = z.array(run).parse(input);
-  const trials = extended
-    ? Object.keys(JSON.parse(readFileSync(resource("evals/extended.json"), "utf8")))
-    : [..."ABCDEFGHI"];
+  const trials = extended ? ["A", "B", "C", "D", "J", "K", "L", "M", "N", "O"] : [..."ABCDEFGHI"];
   if (runs.some((r) => !trials.includes(r.trial))) throw Error("Trial not in requested suite");
   const blockers: string[] = [];
   const missing: string[] = [];
