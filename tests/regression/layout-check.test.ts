@@ -101,3 +101,54 @@ for (const mode of ["short", "long", "broken"])
     await navigation(pdf, toc.replace("section.1", "section.2"), result);
     assert.ok(result.findings.some((f) => f.code === "CONTENTS_LINK"));
   });
+
+test("detects stranded worked prompt and distinguishes complete one-line hint from detached heading", () => {
+  const xml = `
+    <page width="595" height="842">
+      <line xMin="62" yMin="700" xMax="300" yMax="714"><word xMin="62" yMin="700" xMax="300" yMax="714">Worked prompt line.</word></line>
+    </page>
+    <page width="595" height="842">
+      <line xMin="62" yMin="100" xMax="300" yMax="114"><word xMin="62" yMin="100" xMax="300" yMax="114">Answer line.</word></line>
+      <line xMin="62" yMin="200" xMax="120" yMax="214"><word xMin="62" yMin="200" xMax="120" yMax="214">Hints</word></line>
+      <line xMin="62" yMin="220" xMax="260" yMax="234"><word xMin="62" yMin="220" xMax="260" yMax="234">Hint Q2. Add five twice.</word></line>
+    </page>
+    <page width="595" height="842">
+      <line xMin="62" yMin="100" xMax="150" yMax="114"><word xMin="62" yMin="100" xMax="150" yMax="114">Empty</word></line>
+    </page>
+  `;
+  const layout = [
+    "1|1|page|lesson|4063232|45875200",
+    "1|1|exercise|q1-worked|4063232|9300000",
+    "2|2|page|lesson|4063232|45875200",
+    "2|2|exercise|q1-worked-answer|4063232|48000000",
+    "2|2|lesson|hints|4063232|42000000",
+    "3|3|page|lesson|4063232|45875200",
+    "3|3|lesson|empty-hints|4063232|40000000",
+  ].join("\n");
+  const result = checkLayout(
+    xml,
+    layout,
+    {
+      sections: [
+        { id: "hints", steps: [{ action: "teach", concept: "c" }] },
+        { id: "empty-hints", steps: [{ action: "teach", concept: "c" }] },
+      ],
+      figures: [],
+      exercises: [
+        {
+          id: "q1-worked",
+          goal: "g",
+          kind: "worked",
+          answer: "q1-worked-answer",
+          rationale: "r",
+          mistake: "m",
+        },
+      ],
+    },
+    new Map(),
+  );
+  const codes = result.findings.map((f) => `${f.code}:${f.object}`);
+  assert.ok(codes.includes("STRANDED_WORKED:q1-worked"), JSON.stringify(codes));
+  assert.ok(!codes.includes("SHORT_OPENING:hints"), JSON.stringify(codes));
+  assert.ok(codes.includes("DETACHED_HEADING:empty-hints"), JSON.stringify(codes));
+});

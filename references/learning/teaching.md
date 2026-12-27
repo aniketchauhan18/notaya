@@ -6,24 +6,10 @@
 4. For each goal show a worked case, offer an attempt with a hint, then ask an independent question with different conditions. Put independent answers on later pages. Explain the reasoning, diagnose a plausible error and point back to the missing step. Use a diagram only when it adds information. Explain it in adjacent text.
 5. End with a one-minute teach-back and mixed retrieval questions to revisit after a delay. Invite a prediction before showing the solution. Check that an answer cannot be obtained by copying a nearby sentence.
 
-Before delivery, walk forward as a novice, then review as a skeptical expert. Recompute each result, check whether changing an assumption changes the answer, and compare every arrow with the prose. Record the first point of confusion and revise it. Use the [review sheet](../../evals/review.md) for benchmark runs.
+Before delivery, walk forward as a novice, then review as a skeptical expert. Recompute each result, check whether changing an assumption changes the answer, and compare every arrow with the prose. Record the first point of confusion and revise it. Use the [review instructions](../authoring.md#review-and-delivery) for benchmark runs.
 
-State change visual: lesson where values change or data
-moves requires before-after table or diagram. Bare topic:
-ask cheat sheet short notes full book unless stated.
-No LaTeX Poppler: Markdown HTML fallback name skipped checks.
-Support marking sourced derived background, unsupported
-listed verification, provisional when limited research.
-Short guide under 10 pages title intro contents combined.
-Quality gate: one chapter thin guide fails best PDF.
-Require multiple deep chapters, state table diagram,
-occupancy warning near-empty title contents, code font
-allowed, beginner walkthrough before delivery claim.
-Question punctuation: every question ends ? symbol.
-Use question annotation/label Question. before prompt,
-worked guided independent practice clearly marked.
-Question numbering Q1 Q2 Q3 annotation, question mark.
-Typography book quality, no repeated filler paragraphs,
-each section unique deep content, diagrams tables.
-Never write phrase question annotation in PDF. Use Q1. Q2.
-Content must be real unique deep, no filler repetition.
+State change visual: where values change or data moves, use a before-after table or a diagram when helpful; keep figures optional when a diagram adds no information.
+Task routing follows [SKILL.md](../../SKILL.md#choose-the-task): a bare topic starts a full beginner guide without a format questionnaire.
+Missing tools: if pdfLaTeX is unavailable, deliver editable sources and name the missing PDF; if Poppler is unavailable, disclose the skipped inspection checks.
+Follow the [profile rules](../typography/profiles.md) for contents and lesson breaks.
+Quality gate: explain each lesson deeply without filler or repeated paragraphs; number questions Q1, Q2, Q3 with question marks and one worked example followed by guided and independent practice.

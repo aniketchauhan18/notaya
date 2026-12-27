@@ -6,7 +6,7 @@ bug reports, diagram examples, typography rules, and code.
 ## Ground rules
 
 - TypeScript only for scripts. Run `npm run format` and `npm run typecheck`.
-- Diagrams must pass `scripts/diagrams/audit-lines.ts` and the 50-iteration feedback loop.
+- Diagrams must pass `scripts/diagrams/audit-lines.ts` and the deterministic feedback loop.
 - Keep `SKILL.md` lean. Put detail in `references/` and link to it.
 - Comments should explain why, for agents and humans, not restate the code.
 - No em dashes in generated documents.

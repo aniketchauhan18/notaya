@@ -199,13 +199,42 @@
   {\par\Needspace{4\baselineskip}\begin{keyidea}\noindent\phantomsection\label{#1}\notayamark{exercise}{#1}%
    {\bfseries #2}\enspace\ignorespaces}
   {\end{keyidea}}
-% One answer entry: question number, then Answer, Why and Common mistake as
-% separate labelled parts so the reasoning never runs into the mistake.
+% Keep legacy task and practice commands available for hand-authored TeX.
+\newcommand{\nytakeaway}[1]{\par\addvspace{10pt}%
+  {\centering\large #1\par}\addvspace{10pt}}
+\newcommand{\nyactivity}[2]{\par\Needspace{#2\baselineskip}\addvspace{15pt}%
+  \noindent{\fontsize{15}{18}\selectfont\bfseries #1}\par\nobreak}
+\newcommand{\nyquestion}[2]{\par\addvspace{6pt}\Needspace{3\baselineskip}%
+  \noindent\phantomsection\label{#1}\notayamark{exercise}{#1}%
+  \hangindent=30pt\makebox[30pt][l]{\bfseries #2}\ignorespaces}
+\newcommand{\nyresult}[2]{\leavevmode\notayamark{answer-start}{#1}#2\notayamark{answer-end}{#1}}
 \newcommand{\nyanswer}[5]{%
-  \par\addvspace{9pt}\Needspace{4\baselineskip}%
-  \noindent\phantomsection\label{#1}\notayamark{exercise}{#1}{\bfseries #2 Answer.}\enspace #3\par
-  \textbf{Why.}\enspace #4\par
-  \textbf{Common mistake.}\enspace #5\par}
+  \nyquestion{#1}{#2}\nyresult{#1}{#3} #4 #5\par}
+% A small array illustrates equal groups. Scale to the available column.
+\newcommand{\nygrid}[2]{%
+  \setlength{\unitlength}{\dimexpr 90pt/#2\relax}%
+  \ifdim\unitlength>19pt\setlength{\unitlength}{19pt}\fi
+  \begin{picture}(#2,#1)
+    \multiput(0,0)(0,1){#1}{\multiput(0,0)(1,0){#2}{%
+      \framebox(.88,.88){\color{black!10}\rule{.84\unitlength}{.84\unitlength}}}}
+  \end{picture}}
+\newcommand{\nyworkedanswer}[5]{%
+  \par\nobreak\smallskip
+  \noindent\phantomsection\label{#1}\notayamark{exercise}{#1}%
+  \ifx\nyvisual\empty
+    \nyresult{#1}{#3} #4%
+  \else
+    \ifdim\linewidth<380pt
+      \makebox[\linewidth][c]{\nyvisual}\par\nobreak
+      \nyresult{#1}{#3} #4%
+    \else
+      \hspace*{30pt}\begin{minipage}{106pt}\nyvisual\end{minipage}%
+      \begin{minipage}{\dimexpr\linewidth-136pt\relax}
+        \raggedright #4\par\smallskip\nyresult{#1}{#3}%
+      \end{minipage}%
+    \fi
+  \fi\par\addvspace{6pt}#5\par}
+\newenvironment{nyworked}[1]{\def\nyvisual{#1}\let\nyanswer\nyworkedanswer}{\par}
 
 % ---- Opening and contents ---------------------------------------------------
 \newcommand{\notesopening}{%
@@ -215,7 +244,7 @@
   \ifx\notessubtitle\empty\else\vspace{6pt}{\centering\fontsize{14}{18}\selectfont\notessubtitle\par}\fi
   \vspace{14pt}}
 \newcommand{\answerkey}[2]{\clearpage\gdef\notayarole{answers}\section*{#2}\phantomsection\addcontentsline{toc}{section}{#2}\label{#1}\notayamark{lesson}{#1}}
-\newcommand{\hintkey}[2]{\clearpage\gdef\notayarole{answers}\section*{#2}\phantomsection\addcontentsline{toc}{section}{#2}\label{#1}\notayamark{lesson}{#1}}
+\newcommand{\hintkey}[2]{\par\Needspace{5\baselineskip}\addvspace{18pt plus 4pt minus 2pt}\section*{#2}\phantomsection\addcontentsline{toc}{section}{#2}\label{#1}\notayamark{lesson}{#1}}
 
 % The dedicated contents keeps the whole list between page boundaries.
 % tocloft installs its definition at the start of the document.
@@ -239,6 +268,9 @@
 \newcommand{\notayarole}{opening}
 \newcommand{\notayamark}[2]{%
   \pdfsavepos\write\notayalog{\number\ReadonlyShipoutCounter|\thepage|#1|#2|\the\pdflastxpos|\the\pdflastypos}}
+\newcommand{\notayacodespace}[1]{%
+  \edef\notayatemp{\noexpand\write\notayalog{\noexpand\number\ReadonlyShipoutCounter|\noexpand\thepage|code-space|#1|\number\fontdimen2\font|0}}%
+  \notayatemp}
 \AddToHook{shipout/foreground}{%
   \notayamark{page}{\notayarole}}
 % Figures are sized by the caller and capped at 35 percent of the text

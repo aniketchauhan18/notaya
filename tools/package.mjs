@@ -42,21 +42,23 @@ for (const f of result.outputFiles) {
 write("scripts/build-id", hash.digest("hex"));
 const runtime = (text) =>
   text
+    .replaceAll('npx tsx "$SKILL_ROOT/scripts/', 'node "$SKILL_ROOT/scripts/')
+    .replaceAll("npx tsx $SKILL_ROOT/scripts/", "node $SKILL_ROOT/scripts/")
     .replaceAll("npx tsx scripts/", "node scripts/")
     .replaceAll("tsx scripts/", "node scripts/")
     .replace(/(scripts\/[\w/-]+)\.ts\b/g, "$1.js")
-    .replaceAll("scripts/notaya.js", "scripts/notaya.mjs");
+    .replaceAll("scripts/notaya.js", "scripts/notaya.mjs")
+    .replace(/npm --prefix "\$SKILL_ROOT" run notaya -- /g, 'node "$SKILL_ROOT/scripts/notaya.mjs" ')
+    .replace(/npm --prefix "\$SKILL_ROOT" run build -- /g, 'node "$SKILL_ROOT/scripts/pdf/build-pdf.js" ')
+    .replace(/npm run build -- /g, 'node "$SKILL_ROOT/scripts/pdf/build-pdf.js" ')
+    .replace(/npm run doctor\b/g, 'node "$SKILL_ROOT/scripts/environment/doctor.js"');
 for (const f of files) {
   if (
-    !/^(SKILL\.md$|LICENSE$|agents\/openai\.yaml$|references\/.*\.md$|assets\/(config|latex|templates)\/.*\.(json|tex|sty|yaml)$|examples\/learning\/.*\.(json|tex|yaml|txt)$|examples\/diagrams\/loan.yaml$|examples\/diagrams\/architecture\/cache.spec.json$|evals\/(extended.json|review.md|transfer.md|results.json)$|scripts\/environment\/local-poppler.mjs$)/.test(
+    !/^(SKILL\.md$|LICENSE$|agents\/openai\.yaml$|references\/.*\.md$|assets\/(config|latex|templates)\/.*\.(json|tex|sty|yaml)$|examples\/learning\/.*\.(json|tex|yaml|txt)$|examples\/diagrams\/loan.yaml$|examples\/diagrams\/architecture\/cache.spec.json$|scripts\/environment\/local-poppler.mjs$)/.test(
       f,
     )
   )
     continue;
-  if (f === "evals/results.json") {
-    write(f, "[]\n");
-    continue;
-  }
   write(f, f.endsWith(".md") ? runtime(readFileSync(f, "utf8")) : readFileSync(f));
 }
 const pkg = read("package.json"),
@@ -81,3 +83,7 @@ write(
 write("package.json", JSON.stringify(pkg, null, 2) + "\n");
 write("package-lock.json", JSON.stringify(lock, null, 2) + "\n");
 execFileSync(process.execPath, ["tools/check.mjs", dest], { stdio: "inherit" });
+const archive = "dist/notaya.zip";
+if (existsSync(archive)) rmSync(archive);
+execFileSync("zip", ["-rq", "notaya.zip", "notaya"], { cwd: "dist", stdio: "inherit" });
+console.log("Packaged Claude-compatible archive at " + archive);

@@ -15,9 +15,15 @@ Set YAML depth to foundation, comprehensive (default), advanced, revision, inter
 
 A chapter figure has id, question, caption and spec. The spec points to a relative .spec.json file containing alt text. To create one from [relationships](../examples/diagrams/loan.yaml), run `npm run notaya -- diagrams examples/diagrams/loan.yaml GUIDE/figures`. Inspect the generated panels and use a separate caption for each. Flowcharts accept horizontal, vertical or auto direction. Large flows split by edge batches, so keep related edges adjacent and verify that each panel is understandable alone. Cycle input takes labels and tree input takes root and children. All diagrams require a title and alt text.
 
+## Lesson layout
+
+Write a concise chapter conclusion for the centred takeaway. Write the boundary, misconception, rationale and mistake as self-contained sentences. The template supplies question numbers, section headings and a link to solutions. Avoid repeating these in the text. See [profile rules](typography/profiles.md).
+
+For a worked example about equal groups, a chapter may include `workedGrid: { rows: 3, columns: 4 }`. Choose 1–6 rows and 1–8 columns matching the example. This draws a small vector array beside a short explanation, stacked on narrow pages. Omit it for other topics or long derivations. Use the regular figure workflow for editable diagrams.
+
 ## Guide quality gate
 
-The compiler rejects a guide that reuses the identical diagram spec in two lessons or repeats a sentence of eight or more words across lessons, and warns when a lesson body is under 80 words. Each lesson needs its own figure that shows its own mechanism, and its own explanation written for that lesson. Retitling the same diagram or copying paragraphs between lessons fails the build.
+The compiler rejects a guide that reuses the identical diagram spec in two lessons or repeats a sentence of eight or more words across lessons, and warns when a lesson body is under 80 words. Figures are optional when a diagram adds no information; when a lesson includes one, it needs its own figure showing its own mechanism, and every lesson needs its own explanation. Retitling the same diagram or copying paragraphs between lessons fails the build.
 
 ## Correctness
 

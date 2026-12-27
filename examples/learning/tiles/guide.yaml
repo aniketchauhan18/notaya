@@ -33,14 +33,14 @@ chapters:
     title: Can we count just one row?
     objective: Count the squares and explain when a shortcut fails.
     concept: Equal groups
-    motivation: Imagine covering a kitchen floor with small tiles. How could you order enough without counting every tile?
+    motivation: Imagine tiling a kitchen floor. How many tiles should you order?
     definition: Groups are equal when each contains the same number of items.
-    body: Start with four squares. Place another row of four below them. Now there are eight. A third row brings the total to twelve. Multiplication records how many times we add four.
-    boundary: If the last row has a gap, subtract each missing tile.
-    misconception: Adding the two side lengths counts neither all the squares nor all the edges.
-    question: When does counting one row suffice?
+    body: Lay a row of four squares. Place a second row of four below it. The rows match exactly. Each time you add another complete row, you add four more tiles.
+    boundary: If the rectangle has gaps, subtract one for each missing tile.
+    misconception: Adding the side lengths does not count the tiles inside the rectangle.
+    question: If two rows have different lengths, can you still use the same shortcut? Explain why.
     challenge: Check the count again after removing a square.
-    conclusion: Multiply the row count by the row length when the rows are complete and equal.
+    conclusion: Number of tiles = number of rows × tiles per row
     status: answered
     claims:
       - id: groups
@@ -53,11 +53,12 @@ chapters:
             origin: grid
             finding: Three groups of four total twelve.
             role: supports
+    workedGrid: { rows: 3, columns: 4 }
     worked:
       prompt: How many tiles fill three rows of four?
       solution: There are twelve tiles.
-      rationale: Each of three rows adds four.
-      mistake: Seven would count only the sum of the two dimensions.
+      rationale: Each row adds four tiles. The three rows give $4 + 4 + 4 = 12$.
+      mistake: Why not $3 + 4$? You need four tiles for *each* of the three rows.
     guided:
       prompt: How many tiles fill two rows of five?
       hint: Add five twice.

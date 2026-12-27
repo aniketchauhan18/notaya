@@ -3,7 +3,7 @@ import { parse, stringify } from "yaml";
 import { z } from "zod";
 import { basename, join, resolve, sep } from "node:path";
 import { cpSync, mkdirSync, readFileSync, writeFileSync, existsSync, lstatSync } from "node:fs";
-import { schema } from "../research/study.js";
+import { schema, type Diagnostic } from "../research/study.js";
 
 const text = z.string().trim().min(1);
 const id = text.regex(/^[a-zA-Z][a-zA-Z0-9-]*$/);
@@ -49,6 +49,10 @@ const chapter = z
     gap: text.optional(),
     claims: z.array(schema.shape.claims.element.omit({ section: true })),
     worked: question,
+    workedGrid: z.object({
+      rows: z.number().int().min(1).max(6),
+      columns: z.number().int().min(1).max(8),
+    }).strict().optional(),
     guided: question.extend({ hint: text }),
     independent: question.extend({ change: text }),
     figures: z
@@ -174,12 +178,17 @@ export function escapeTex(s: string, field = "text") {
 }
 function escapeCode(s: string, field: string) {
   checkUnicode(s, field);
-  return s.replace(
+  const escaped = s.replace(
     /[\\{}%$&#_^~]/g,
     (c) =>
       ({ "\\": "\\textbackslash{}", "^": "\\textasciicircum{}", "~": "\\textasciitilde{}" })[c] ??
       "\\" + c,
   );
+  if (/^ +$/.test(escaped)) return "\\hspace*{" + escaped.length + "\\fontdimen2\\font}";
+  return escaped
+    .replace(/^ +/, (m) => "\\hspace*{" + m.length + "\\fontdimen2\\font}")
+    .replace(/ +$/, (m) => "\\hspace*{" + m.length + "\\fontdimen2\\font}")
+    .replace(/ {2,}/g, (m) => " \\hspace*{" + (m.length - 1) + "\\fontdimen2\\font}");
 }
 
 const mathsCommands = new Set(
@@ -205,52 +214,60 @@ function maths(s: string, field: string) {
   return "$" + s.trim() + "$";
 }
 
-// Safe rich text: `code`, **bold**, *italic*, $maths$ and @value(id).
-// Raw TeX in the source is escaped, so \input{...} prints as text.
-export function richText(s: string, field = "text"): string {
-  let out = "";
+export type InlineToken =
+  | { kind: "text"; value: string }
+  | { kind: "escape"; value: string }
+  | { kind: "value"; id: string }
+  | { kind: "url"; value: string }
+  | { kind: "code"; value: string }
+  | { kind: "bold"; tokens: InlineToken[] }
+  | { kind: "italic"; tokens: InlineToken[] }
+  | { kind: "math"; value: string };
+
+export function parseInline(s: string, field = "text"): InlineToken[] {
+  const tokens: InlineToken[] = [];
   let i = 0;
   while (i < s.length) {
     const rest = s.slice(i);
     if (/^\\[$`*]/.test(rest)) {
-      out += escapeTex(rest[1], field);
+      tokens.push({ kind: "escape", value: rest[1] });
       i += 2;
       continue;
     }
     const value = /^@value\(([a-zA-Z][a-zA-Z0-9-]*)\)/.exec(rest);
     if (value) {
-      out += "\\studyvalue{" + value[1] + "}";
+      tokens.push({ kind: "value", id: value[1] });
       i += value[0].length;
       continue;
     }
     const url = /^https?:\/\/[^\s)]+/.exec(rest);
     if (url) {
       const clean = url[0].replace(/[.,;:]$/, "");
-      out += "\\url{" + clean.replace(/([%#])/g, "\\$1") + "}";
+      tokens.push({ kind: "url", value: clean });
       i += clean.length;
       continue;
     }
     const code = /^`([^`\n]+)`/.exec(rest);
     if (code) {
-      out += "\\texttt{" + escapeCode(code[1], field) + "}";
+      tokens.push({ kind: "code", value: code[1] });
       i += code[0].length;
       continue;
     }
     const bold = /^\*\*([^*\n]+)\*\*/.exec(rest);
     if (bold) {
-      out += "\\textbf{" + richText(bold[1], field) + "}";
+      tokens.push({ kind: "bold", tokens: parseInline(bold[1], field) });
       i += bold[0].length;
       continue;
     }
     const italic = /^\*([^*\n]+)\*/.exec(rest);
     if (italic) {
-      out += "\\emph{" + richText(italic[1], field) + "}";
+      tokens.push({ kind: "italic", tokens: parseInline(italic[1], field) });
       i += italic[0].length;
       continue;
     }
     const math = /^\$([^$\n]+)\$/.exec(rest);
     if (math) {
-      out += maths(math[1], field);
+      tokens.push({ kind: "math", value: math[1] });
       i += math[0].length;
       continue;
     }
@@ -265,10 +282,49 @@ export function richText(s: string, field = "text"): string {
       !(s[j] === "\\" && "$`*".includes(s[j + 1] ?? ""))
     )
       j++;
-    out += escapeTex(s.slice(i, j), field);
+    tokens.push({ kind: "text", value: s.slice(i, j) });
     i = j;
   }
-  return out;
+  return tokens;
+}
+
+// Safe rich text: `code`, **bold**, *italic*, $maths$ and @value(id).
+// Raw TeX in the source is escaped, so \input{...} prints as text.
+export function richText(s: string, field = "text", codeMarkId?: string): string {
+  const render = (tokens: InlineToken[]): string =>
+    tokens
+      .map((tok) => {
+        switch (tok.kind) {
+          case "escape":
+            return escapeTex(tok.value, field);
+          case "value":
+            return "\\studyvalue{" + tok.id + "}";
+          case "url":
+            return "\\url{" + tok.value.replace(/([%#])/g, "\\$1") + "}";
+          case "code":
+            return codeMarkId
+              ? "\\notayamark{code-start}{" +
+                  codeMarkId +
+                  "}\\texttt{\\notayacodespace{" +
+                  codeMarkId +
+                  "}" +
+                  escapeCode(tok.value, field) +
+                  "}\\notayamark{code-end}{" +
+                  codeMarkId +
+                  "}"
+              : "\\texttt{" + escapeCode(tok.value, field) + "}";
+          case "bold":
+            return "\\textbf{" + render(tok.tokens) + "}";
+          case "italic":
+            return "\\emph{" + render(tok.tokens) + "}";
+          case "math":
+            return maths(tok.value, field);
+          case "text":
+            return escapeTex(tok.value, field);
+        }
+      })
+      .join("");
+  return render(parseInline(s, field));
 }
 
 const languages: Record<string, string> = {
@@ -443,17 +499,19 @@ const babel: Record<string, string> = {
 // because short revision lessons can be legitimate.
 export function guideQuality(
   chapters: { key: string; bodyText: string; figureSpecs: string[] }[],
-): { errors: string[]; warnings: string[] } {
+): { errors: string[]; warnings: Diagnostic[] } {
   const errors: string[] = [];
-  const warnings: string[] = [];
+  const warnings: Diagnostic[] = [];
   const specOwner = new Map<string, string>();
   const sentenceOwner = new Map<string, string>();
   for (const c of chapters) {
     const words = c.bodyText.split(/\s+/).filter(Boolean).length;
     if (words < 80)
-      warnings.push(
-        "Lesson " + c.key + " body is thin (" + words + " words); explain, do not summarise",
-      );
+      warnings.push({
+        code: "THIN_BODY",
+        path: c.key,
+        message: "Lesson " + c.key + " body is thin (" + words + " words); explain, do not summarise",
+      });
     for (const spec of c.figureSpecs) {
       const owner = specOwner.get(spec);
       if (owner && owner !== c.key)
@@ -488,7 +546,7 @@ export function author(dir: string) {
     hints: string[] = [],
     answers: string[] = [];
   let qnum = 0;
-  const t = (s: string, field = "text") => richText(s, field);
+  const t = (s: string, field = "text", codeMarkId?: string) => richText(s, field, codeMarkId);
   const plain = (s: string, field = "text") => escapeTex(s.replace(/[`*]/g, ""), field);
   const chapters = Object.entries(a.chapters);
   const quality = guideQuality(
@@ -501,7 +559,6 @@ export function author(dir: string) {
       figureSpecs: c.figures.map((f) => read(f.spec)),
     })),
   );
-  for (const w of quality.warnings) console.warn("Warning: " + w);
   if (quality.errors.length) throw Error(quality.errors.join("\n"));
   const subtitle = a.subtitle ?? "";
   const body = ["\\documentclass[12pt,a4paper]{article}", "\\usepackage{notaya}"];
@@ -538,9 +595,10 @@ export function author(dir: string) {
     "\\begin{nyintro}{What you will be able to do}",
     ...chapters.map(([key, c]) => "\\item " + t(c.objective, "chapters." + key + ".objective")),
     "\\end{nyintro}",
-    chapters.length <= 6 ? "\\shortcontents" : "\\tableofcontents",
+    a.profile === "compact" && chapters.length <= 6 ? "\\shortcontents\\clearpage" : "\\tableofcontents",
   );
   for (const [key, c] of chapters) {
+    if (sections.length && (a.profile === "book" || a.profile === "print")) body.push("\\clearpage");
     const concept = "concept-" + key,
       goal = "goal-" + key;
     const field = (name: string) => "chapters." + key + "." + name;
@@ -560,13 +618,11 @@ export function author(dir: string) {
       "% field: " + field("title"),
       "\\lesson{" + key + "}{" + t(c.title, field("title")) + "}",
       "\\markboth{" + plain(c.title, field("title")) + "}{}",
-      "\\studyobjective{" + t(c.objective, field("objective")) + "}",
       t(c.motivation, field("motivation")),
-      "\\studydefinition{" +
+      "\\textbf{" +
         t(c.concept, field("concept")) +
-        "}{" +
-        t(c.definition, field("definition")) +
-        "}",
+        ".} " +
+        t(c.definition, field("definition")),
       "% field: " + field("body"),
     );
     if (typeof c.body === "string") body.push(...richBlocks(c.body, field("body")));
@@ -638,9 +694,9 @@ export function author(dir: string) {
       );
     }
     body.push(
-      "\\textbf{Where it stops.} " + t(c.boundary, field("boundary")),
-      "\\studywarning{" + t(c.misconception, field("misconception")) + "}",
-      "\\studysummary{" + t(c.conclusion, field("conclusion")) + "}",
+      "\\nytakeaway{" + t(c.conclusion, field("conclusion")) + "}",
+      t(c.boundary, field("boundary")),
+      t(c.misconception, field("misconception")),
     );
     if (c.gap) body.push("\\textbf{Uncertainty.} " + t(c.gap, field("gap")));
     for (const kind of ["worked", "guided", "independent"] as const) {
@@ -650,21 +706,21 @@ export function author(dir: string) {
       exercises.push({ ...q, id, goal, kind, answer });
       qnum++;
       const qlabel = "Q" + qnum + ".";
+      if (kind === "worked") body.push("\\nyactivity{Worked example}{10}");
+      if (kind === "guided") body.push("\\nyactivity{Practice}{6}");
       body.push(
         "% field: " + field(kind),
-        "\\task{" +
+        "\\nyquestion{" + id + "}{" + qlabel + "} \\notayamark{prompt-start}{" +
           id +
-          "}{" +
-          { worked: "Worked example", guided: "Try with a hint", independent: "Try independently" }[
-            kind
-          ] +
-          "} \\textbf{" +
-          qlabel +
-          "} " +
+          "}" +
           t(
             q.prompt.trim().endsWith("?") ? q.prompt : q.prompt.trim() + "?",
             field(kind + ".prompt"),
-          ),
+            id,
+          ) +
+          "\\notayamark{prompt-end}{" +
+          id +
+          "}",
       );
       if (a.workspace && kind !== "worked") body.push("\\vspace{18pt}");
       const labelled =
@@ -673,27 +729,32 @@ export function author(dir: string) {
         "}{" +
         qlabel +
         "}{" +
-        t(q.solution, field(kind + ".solution")) +
+        t(q.solution, field(kind + ".solution"), answer) +
         "}{" +
         t(q.rationale, field(kind + ".rationale")) +
         "}{" +
         t(q.mistake, field(kind + ".mistake")) +
         "}";
-      if (kind === "worked") body.push(labelled);
-      else {
+      if (kind === "worked") {
+        const grid = c.workedGrid;
+        const visual = grid ? "\\nygrid{" + grid.rows + "}{" + grid.columns + "}" : "";
+        body.push("\\begin{nyworked}{" + visual + "}\n" + labelled + "\n\\end{nyworked}");
+      } else {
         if (kind === "guided")
           hints.push("\\textbf{Hint " + qlabel + "} " + t(c.guided.hint, field("guided.hint")));
         answers.push(labelled);
       }
     }
   }
-  body.push("% field: review", "\\topicheading{Recall and revisit}");
+  body.push("% field: review", "\\nyactivity{Quick check}{5}");
   if (a.review.length)
     body.push(
       "\\begin{enumerate}",
       ...a.review.map((r) => "\\item " + t(r.question, "review")),
       "\\end{enumerate}",
     );
+  else if (chapters.length === 1)
+    body.push(t(chapters[0][1].question, "chapters." + chapters[0][0] + ".question"));
   else
     body.push(
       "\\begin{enumerate}",
@@ -707,7 +768,10 @@ export function author(dir: string) {
       ...a.glossary.map((g) => "\\item[" + t(g.term, "glossary") + "] " + t(g.meaning, "glossary")),
       "\\end{description}",
     );
-  if (hints.length) body.push("\\hintkey{hints}{Hints}", ...hints);
+  if (hints.length > 1) body.push("\\hintkey{hints}{Hints}");
+  const solutionLink = "\\hyperref[solutions]{Solutions on page~\\pageref*{solutions}.}";
+  if (hints.length === 1) body.push("{\\small " + hints[0] + "\\qquad " + solutionLink + "}");
+  else if (hints.length) body.push(...hints, solutionLink);
   body.push("\\answerkey{solutions}{Solutions}", ...answers);
   if (a.review.length)
     body.push(
@@ -759,8 +823,9 @@ export function author(dir: string) {
   };
   writeFileSync(join(dir, "study.json"), JSON.stringify(study, null, 2) + "\n", { flag: "wx" });
   writeFileSync(join(dir, "main.tex"), body.join("\n\n") + "\n", { flag: "wx" });
+  return quality.warnings;
 }
-export function stage(src: string, out: string) {
+export function stage(src: string, out: string): Diagnostic[] {
   if (!existsSync(join(src, "guide.yaml")) && !existsSync(join(src, "study.json")))
     throw Error("Expected guide.yaml or study.json in " + src);
   if (existsSync(out) || (resolve(out) + sep).startsWith(resolve(src) + sep))
@@ -772,5 +837,6 @@ export function stage(src: string, out: string) {
       return true;
     },
   });
-  if (existsSync(join(out, "guide.yaml"))) author(out);
+  if (existsSync(join(out, "guide.yaml"))) return author(out);
+  return [];
 }

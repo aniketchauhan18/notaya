@@ -15,11 +15,21 @@ export type Finding = {
   y: number;
   preview?: string;
 };
-type Line = { left: number; right: number; top: number; bottom: number; text: string };
+type Word = { left: number; right: number; top: number; bottom: number; text: string };
+type Line = { left: number; right: number; top: number; bottom: number; text: string; words: Word[] };
 type Point = { page: number; folio: string; kind: string; id: string; x: number; y: number };
 const pt = 72 / 25.4;
 const scaled = (65536 * 72.27) / 72;
 const mm = (value: number) => Math.round((value / pt) * 100) / 100;
+const decodeXml = (s: string) =>
+  s
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
 
 export function textPages(xml: string) {
   return Array.from(
@@ -31,17 +41,28 @@ export function textPages(xml: string) {
         body.matchAll(
           /<line xMin="(-?[\d.]+)" yMin="(-?[\d.]+)" xMax="(-?[\d.]+)" yMax="(-?[\d.]+)">([\s\S]*?)<\/line>/g,
         ),
-        ([, l, t, r, b, words]): Line => ({
-          left: +l,
-          right: +r,
-          top: +t,
-          bottom: +b,
-          text: Array.from(words.matchAll(/<word [^>]+>([^<]*)<\/word>/g), (m) =>
-            m[1].replace(/&[^;]+;/g, "_"),
-          )
-            .join(" ")
-            .trim(),
-        }),
+        ([, l, t, r, b, rawWords]): Line => {
+          const words = Array.from(
+            rawWords.matchAll(
+              /<word xMin="(-?[\d.]+)" yMin="(-?[\d.]+)" xMax="(-?[\d.]+)" yMax="(-?[\d.]+)">([^<]*)<\/word>/g,
+            ),
+            ([, wl, wt, wr, wb, text]): Word => ({
+              left: +wl,
+              right: +wr,
+              top: +wt,
+              bottom: +wb,
+              text: decodeXml(text),
+            }),
+          );
+          return {
+            left: +l,
+            right: +r,
+            top: +t,
+            bottom: +b,
+            text: words.map((w) => w.text).join(" ").trim(),
+            words,
+          };
+        },
       ),
     }),
   );
@@ -324,7 +345,10 @@ export function checkLayout(
             "lines",
             "Keep the heading or filename with its content.",
           );
-        else if (following.length === 1)
+        else if (
+          following.length === 1 &&
+          !(m.id === "hints" && /[.!?]$/.test(following[0].text.trim()))
+        )
           report(
             "SHORT_OPENING",
             m,
@@ -394,6 +418,25 @@ export function checkLayout(
         "page",
         "Move the solution to a later page.",
       );
+  }
+  for (const e of study.exercises.filter((e) => e.kind === "worked")) {
+    const q = pick("exercise", e.id)[0],
+      answer = pick("exercise", e.answer)[0];
+    if (q && answer && answer.page > q.page) {
+      const promptLines = (pages[q.page - 1]?.lines ?? []).filter(
+        (l) => l.top > q.y - 2 && l.bottom < (pages[q.page - 1]?.height ?? 0) - 16 * pt,
+      );
+      if (promptLines.length <= 3)
+        report(
+          "STRANDED_WORKED",
+          q,
+          q.page,
+          answer.page,
+          "page",
+          "Keep a short worked prompt with the start of its solution.",
+          "review",
+        );
+    }
   }
   return { findings, summary, marks, profile };
 }
@@ -496,4 +539,207 @@ export async function navigation(pdf: Buffer, toc: string, result: ReturnType<ty
       message: "No readable contents entries.",
       y: 0,
     });
+}
+
+export type ExerciseSegment = {
+  kind: "prose" | "code";
+  text: string;
+  wrapped?: boolean;
+  ambiguous?: boolean;
+};
+
+export type ExerciseSpan = {
+  id: string;
+  field: "prompt" | "solution";
+  page: number;
+  text: string;
+  segments: ExerciseSegment[];
+  ambiguous: boolean;
+};
+
+export function exerciseBlocks(
+  xml: string,
+  raw: string,
+  exercises: Study["exercises"],
+): ExerciseSpan[] {
+  const pages = textPages(xml);
+  const marks = raw.trim() ? positions(raw, pages) : [];
+  type PageWord = Word & { page: number };
+  const afterPoint = (w: PageWord, ptMark: Point) =>
+    w.page > ptMark.page ||
+    (w.page === ptMark.page &&
+      !(w.bottom < ptMark.y - 4) &&
+      (!(ptMark.y >= w.top - 2 && ptMark.y <= w.bottom + 4) ||
+        (w.left + w.right) / 2 >= ptMark.x - 1));
+  const beforePoint = (w: PageWord, ptMark: Point) =>
+    w.page < ptMark.page ||
+    (w.page === ptMark.page &&
+      !(w.top > ptMark.y + 4) &&
+      (!(ptMark.y >= w.top - 2 && ptMark.y <= w.bottom + 4) ||
+        (w.left + w.right) / 2 <= ptMark.x + 1));
+
+  const span = (startKind: string, endKind: string, markerId: string) => {
+    const starts = marks.filter((m) => m.kind === startKind && m.id === markerId);
+    const ends = marks.filter((m) => m.kind === endKind && m.id === markerId);
+    if (starts.length !== 1 || ends.length !== 1 || starts[0].page > ends[0].page)
+      return { page: starts[0]?.page ?? 1, text: "", segments: [], ambiguous: true };
+    const start = starts[0],
+      end = ends[0];
+    const words: PageWord[] = [];
+    for (let p = start.page; p <= end.page; p++) {
+      const page = pages[p - 1];
+      if (!page) return { page: start.page, text: "", segments: [], ambiguous: true };
+      const bodyWords = page.lines
+        .filter((l) => l.top > 16 * pt && l.bottom < page.height - 16 * pt)
+        .flatMap((l) => l.words);
+      for (const w of bodyWords) {
+        const pw: PageWord = { ...w, page: p };
+        if (afterPoint(pw, start) && beforePoint(pw, end)) words.push(pw);
+      }
+    }
+
+    const codeStarts = marks.filter((m) => m.kind === "code-start" && m.id === markerId);
+    const codeEnds = marks.filter((m) => m.kind === "code-end" && m.id === markerId);
+    if (codeStarts.length !== codeEnds.length)
+      return {
+        page: start.page,
+        text: words.map((w) => w.text).join(" "),
+        segments: [{ kind: "prose" as const, text: words.map((w) => w.text).join(" ") }],
+        ambiguous: true,
+      };
+
+    if (!codeStarts.length) {
+      const text = words.map((w) => w.text).join(" ");
+      return {
+        page: start.page,
+        text,
+        segments: text ? [{ kind: "prose" as const, text }] : [],
+        ambiguous: false,
+      };
+    }
+
+    const multiWidths = words
+      .filter((w) => w.text.length >= 2)
+      .map((w) => (w.right - w.left) / w.text.length)
+      .sort((a, b) => a - b);
+    const docCharWidth = multiWidths.length ? multiWidths[Math.floor(multiWidths.length / 2)] : 0;
+
+    const segments: ExerciseSegment[] = [];
+    let cursor = 0;
+    for (let k = 0; k < codeStarts.length; k++) {
+      const cStart = codeStarts[k],
+        cEnd = codeEnds[k];
+      if (cStart.page > cEnd.page) {
+        segments.push({ kind: "code", text: "", ambiguous: true });
+        continue;
+      }
+      const proseBefore: PageWord[] = [];
+      while (cursor < words.length && !afterPoint(words[cursor], cStart)) {
+        proseBefore.push(words[cursor]);
+        cursor++;
+      }
+      if (proseBefore.length)
+        segments.push({ kind: "prose", text: proseBefore.map((w) => w.text).join(" ") });
+
+      const cWords: PageWord[] = [];
+      while (cursor < words.length && beforePoint(words[cursor], cEnd)) {
+        cWords.push(words[cursor]);
+        cursor++;
+      }
+      // Poppler can merge adjacent prose punctuation into the last code word.
+      // Count monospaced cells up to the marker so punctuation inside code survives.
+      const codeSpaces = marks.filter((m) => m.kind === "code-space" && m.id === markerId);
+      const exactSpace = codeSpaces[k]?.x ?? 0;
+      let trailingPunct = "";
+      const lastWord = cWords.at(-1);
+      if (
+        lastWord &&
+        lastWord.page === cEnd.page &&
+        cEnd.y >= lastWord.top - 2 &&
+        cEnd.y <= lastWord.bottom + 4 &&
+        lastWord.right > cEnd.x + 1
+      ) {
+        const chars = Array.from(lastWord.text);
+        const cells = (cEnd.x - lastWord.left) / exactSpace;
+        const count = Math.round(cells);
+        if (!exactSpace || count < 1 || count >= chars.length || Math.abs(cells - count) > 0.25) {
+          segments.push({ kind: "code", text: lastWord.text, ambiguous: true });
+          continue;
+        }
+        cWords[cWords.length - 1] = {
+          ...lastWord,
+          text: chars.slice(0, count).join(""),
+          right: cEnd.x,
+        };
+        trailingPunct = chars.slice(count).join("");
+      }
+
+      const ratios = cWords
+        .filter((w) => w.text.length >= 2)
+        .map((w) => (w.right - w.left) / w.text.length)
+        .sort((a, b) => a - b);
+      const charWidth =
+        exactSpace > 0
+          ? exactSpace
+          : ratios.length
+            ? ratios[Math.floor(ratios.length / 2)]
+            : cWords.length <= 1 && docCharWidth > 0
+              ? docCharWidth
+              : 0;
+
+      if (!charWidth) {
+        segments.push({ kind: "code", text: cWords.map((w) => w.text).join(" "), ambiguous: true });
+        continue;
+      }
+
+      let wrapped = false;
+      let codeText = "";
+      if (!cWords.length) {
+        const spaces = Math.max(0, Math.round((cEnd.x - cStart.x) / charWidth));
+        codeText = " ".repeat(spaces);
+      } else {
+        const first = cWords[0];
+        const lead =
+          first.page === cStart.page && cStart.y >= first.top - 2 && cStart.y <= first.bottom + 4
+            ? Math.max(0, Math.round((first.left - cStart.x) / charWidth))
+            : 0;
+        codeText = " ".repeat(lead) + first.text;
+        for (let i = 1; i < cWords.length; i++) {
+          const prev = cWords[i - 1],
+            curr = cWords[i];
+          if (curr.page === prev.page && curr.top <= prev.bottom - 2) {
+            const spaces = Math.max(1, Math.round((curr.left - prev.right) / charWidth));
+            codeText += " ".repeat(spaces) + curr.text;
+          } else {
+            wrapped = true;
+            codeText += " " + curr.text;
+          }
+        }
+        const last = cWords[cWords.length - 1];
+        const trail =
+          last.page === cEnd.page && cEnd.y >= last.top - 2 && cEnd.y <= last.bottom + 4
+            ? Math.max(0, Math.round((cEnd.x - last.right) / charWidth))
+            : 0;
+        codeText += " ".repeat(trail);
+      }
+      segments.push({ kind: "code", text: codeText, wrapped, ambiguous: false });
+      if (trailingPunct) segments.push({ kind: "prose", text: trailingPunct });
+    }
+    if (cursor < words.length) {
+      segments.push({ kind: "prose", text: words.slice(cursor).map((w) => w.text).join(" ") });
+    }
+
+    return {
+      page: start.page,
+      text: segments.map((s) => s.text).join(" "),
+      segments,
+      ambiguous: segments.some((s) => s.ambiguous),
+    };
+  };
+  const spans: ExerciseSpan[] = [];
+  for (const e of exercises) {
+    spans.push({ id: e.id, field: "prompt", ...span("prompt-start", "prompt-end", e.id) });
+    spans.push({ id: e.id, field: "solution", ...span("answer-start", "answer-end", e.answer) });
+  }
+  return spans;
 }

@@ -119,7 +119,7 @@ test("guide quality gate catches reused diagrams, repeated sentences and thin bo
   assert.ok(reused.errors.some((e) => /identical diagram/.test(e)));
   assert.ok(reused.errors.some((e) => /Sentence repeated/.test(e)));
   const thin = guideQuality([{ key: "a", bodyText: "One short line.", figureSpecs: [] }]);
-  assert.ok(thin.warnings.some((w) => /thin/.test(w)));
+  assert.ok(thin.warnings.some((w) => /thin/.test(w.message)));
   const clean = guideQuality([
     { key: "a", bodyText: long.repeat(3), figureSpecs: ["spec-a"] },
     {

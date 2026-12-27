@@ -40,9 +40,9 @@ npm run verify:guide -- build/cache/study.json build/cache/main.pdf
 
 Use a fresh output directory for each build. Replace each occurrence of the guide name in the commands with `history` for the no-figure example. The output contains the PDF, TeX, JSON record, auxiliary files and declared exports. Verification writes extracted text, page previews and `verification.json`. A build manifest detects changed files. Share the PDF and editable sources, keeping diagnostic files private where appropriate.
 
-The v2 study check connects every goal to a research question, records search decisions, distinguishes supporting and contrary evidence, and checks derivations and practice coverage. See the [research workflow](references/research/research.md). The guide check compares the compiled labels, citations, figures and exports and runs Poppler. A provisional guide cannot pass final verification. Review the actual sources and inspect every page before delivery. Automated checks cannot judge teaching quality. See [evaluation prompts](evals/prompts.md) and [review criteria](evals/review.md).
+The v2 study check connects every goal to a research question, records search decisions, distinguishes supporting and contrary evidence, and checks derivations and practice coverage. See the [research workflow](references/research/research.md). The guide check compares the compiled labels, citations, figures and exports and runs Poppler. A provisional guide cannot pass final verification. Review the actual sources and inspect every page before delivery. Automated checks cannot judge teaching quality. See the [review instructions](references/authoring.md#review-and-delivery).
 
-For release comparisons run `npm run evaluate -- evals/results.json`. The empty initial record deliberately reports incomplete. Keep completed evaluation records in a private copy outside the repository.
+For release comparisons run `npm run evaluate -- path/to/results.json` with a caller-provided results file. Keep evaluation records outside the repository.
 
 ## Typography and print checks
 
@@ -62,7 +62,7 @@ Then ask your agent for "study notes PDF with diagrams" and Notaya triggers.
 
 ### Portable installation
 
-From a source checkout run `npm ci` and `npm run package:skill`. Copy the entire `dist/notaya` directory into your skills folder. Keep its JavaScript chunks alongside the CLI. Run setup once in that directory. The compiled version needs Node 20+ and production dependencies. It uses the same TeX and Poppler tools as the source version.
+From a source checkout run `npm ci` and `npm run package:skill` (maintainers need `zip` and `unzip` to build and test `dist/notaya.zip`). Copy the entire `dist/notaya` directory (or extract `dist/notaya.zip`) into your skills folder. Keep its JavaScript chunks alongside the CLI. Run setup once in that directory (requires initial network access for npm dependencies and the Caveat font; use `npm run setup -- --diagrams` for diagram-only setups without TeX or Poppler). The compiled version needs Node 20+ and production dependencies. It uses the same TeX and Poppler tools as the source version.
 
 ```bash
 SKILL_ROOT=/absolute/path/to/notaya
@@ -77,9 +77,9 @@ The CLI resolves relative guide and output paths from your workspace. Set `NOTAY
 - **Diagrams**: spec JSON to Excalidraw-style SVG/PNG (roughjs + resvg).
   Layer containers, semantic arrows, text that never overflows its block.
 - **Pixel-perfect audit**: no line crosses a component, no shared lanes,
-  no title/footer collisions. The feedback loop repeats the geometry checks 50 times.
-- **Typography**: 13 pt Latin Modern Roman text with 20 mm side margins, distinct heading hierarchy,
-  flush-left paragraph starts, a dedicated contents page, letterspaced running header,
+  no title/footer collisions. The feedback loop audits geometry, pixel crossings, and text fit and checks deterministic rendering.
+- **Typography**: 12 pt Latin Modern Roman text with 22 mm side margins, distinct heading hierarchy,
+  flush-left paragraph starts, dedicated contents and fresh lesson pages in standard books, letterspaced running header,
   centred figures with handwritten Caveat labels, and no em dashes.
 - **Verification**: compile until references settle, check warnings, render pages, look at them.
 - **Editable exports**: every diagram also exports to native `.excalidraw`

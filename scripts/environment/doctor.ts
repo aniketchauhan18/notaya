@@ -81,8 +81,20 @@ export function doctor(args: string[]) {
     repair: full ? undefined : [install, "npm run setup"],
   };
   console.log(JSON.stringify(report, null, 2));
-  if (args.includes("--require") && (args[args.indexOf("--require") + 1] !== "full" || !full))
-    process.exitCode = 1;
+  if (args.includes("--require")) {
+    const target = args[args.indexOf("--require") + 1];
+    const ok =
+      target === "diagrams"
+        ? capabilities.node && capabilities.diagrams
+        : target === "compile"
+          ? capabilities.node && capabilities.compile
+          : target === "inspect"
+            ? capabilities.node && capabilities.inspect
+            : target === "full"
+              ? full
+              : false;
+    if (!ok) process.exitCode = 1;
+  }
 }
 if (
   process.argv[1]

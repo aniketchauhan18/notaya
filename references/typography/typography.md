@@ -8,7 +8,7 @@ For a one-page request omit the cover, abstract and contents. On narrow pages, s
 
 ## Standard guide defaults
 
-Open with a title, introduction and objectives on the first page. Short guides (six lessons or fewer from guide.yaml) put a compact contents list on that opening page; longer guides give the contents its own page. Lessons flow continuously. Hints get their own section before the solutions, and guided and independent answers stay at the back. Use Latin Modern Roman for document text, captions and running heads, and Latin Modern Typewriter for code so columns align. Use handwritten Caveat inside diagrams. Use size, weight and spacing for hierarchy. Mathematical symbols retain the matching Latin Modern math fonts.
+Open with a title, introduction and objectives on the first page. Follow the [profile rules](profiles.md) for contents and lesson breaks. Keep the first lesson off the contents page. Use Latin Modern Roman for document text, captions and running heads, and Latin Modern Typewriter for code so columns align. Use handwritten Caveat inside diagrams. Use size, weight and spacing for hierarchy. Mathematical symbols retain the matching Latin Modern math fonts.
 
 | Element | Treatment | Inspect |
 |---|---|---|
@@ -20,7 +20,7 @@ Open with a title, introduction and objectives on the first page. Short guides (
 | Subheadings | 13.5 pt and body-size bold Roman, unnumbered | Keep the hierarchy shallow and wording short |
 | Running heads | 9 pt tracked uppercase, short title and current lesson title | Titles must stay apart, with room above the header rule |
 | Figure caption | Centre the bold Roman label and caption together beneath the figure | Keep the caption on the figure page and explain the takeaway |
-| Navigation | Clickable contents (opening page for short guides), dotted leaders, right-aligned page numbers, PDF bookmarks | Verify destinations after the last compile |
+| Navigation | Clickable contents (opening page only for short compact guides), dotted leaders, right-aligned page numbers, PDF bookmarks | Verify destinations after the last compile |
 
 The PDF title and subject come from the first two arguments of \notesinfo. The last two are short running labels. Keep formatting commands out of metadata. For an intentional line break on the cover only, use the optional argument of \notescover.
 
@@ -98,51 +98,10 @@ Run `npm run review -- check NEW review.json` to validate the record.
 The check verifies consistency. It cannot authenticate the reviewer or
 replace a content review.
 
-Book reference lessons: professional book hierarchy part
-chapter section, running heads folio, generous margins,
-figure table captions numbered, sidebars key ideas,
-end chapter summary questions references, index glossary,
-consistent heading numbering, widow orphan control,
-justified text hyphenation, front matter contents lists.
-Do not copy copyrighted text layout exact, learn principles.
-Sampled 50 pages across book: chapter opener epigraph,
-numbered sections, stakeholder lists, discussion questions
-end chapter, sidebars, tactics catalog, patterns tradeoffs,
-documentation rationale, metrics. Apply epigraph optional,
-discussion questions, tradeoff tables, sidebar key idea.
-Example starts new line labelled Example. Definition,
-mechanism, example, mistake, summary separate paragraphs
-never paragraph continuation blob.
+## Lesson hierarchy
 
-Book typography rethink from sampled pages: running head
-section title left folio right thin rule, numbered bold
-section heading, justified serif body first-line indent
-except after heading list, bullet list hanging indent,
-sidebar separated grey rule smaller sans/serif, generous
-white space, narrow measure, hyphenation, paragraph rhythm.
-Example list sidebar start new block. Headings hierarchy
-clear size weight spacing. Captions below figures tables.
-Screenshot faults: bold labels too heavy same size body,
-Q1 repeated, worked answer heading awkward, code spacing
-wide, heading stranded bottom, thin content. Fix label
-small caps/bold smaller, Q numbering sequential, keep
-heading with next, code tight, richer content.
+Use one goal list in the introduction. Present definitions in prose with the term in bold. A short centred conclusion should express the rule or main insight. Explain the boundary and misconception in ordinary sentences. Reserve framed callouts for exceptional material in custom TeX.
 
-Research paper source lessons paragraph text: 11pt article,
-abstract block, section hierarchy, justified paragraphs
-first-line indent, itemize rules, verbatim code block,
-figure center caption label, citations bibliography.
-Paragraph indentation consistent, blank line separation,
-no bold label blob, example list code own block.
-LaTeX skill lessons: KOMA option, microtype protrusion
-expansion, booktabs no vertical, caption above table below
-figure, enumitem, label after caption, widow club 10000,
-float htbp centering, csquotes, en dash ranges.
-
-## Callouts, answers and references
-
-Three callout levels only: definition with a black left rule, remember with a thin frame, common mistake with a black left rule. Document text is black only; colour is reserved for code blocks and diagrams. Every block also has a word label, and all three can break across pages. Do not stack more than two boxes in a row.
-
-Questions are numbered Q1, Q2, Q3 in order. The worked answer sits beside its question; hints appear in their own section before the solutions so reading a hint does not reveal an answer; guided and independent answers use the same Q number with separate Answer, Why and Common mistake parts.
+Under Worked example, show one question number and keep the answer and reasoning with it. Practice groups the guided and independent questions. A 30 pt number column aligns wrapped prompts. Quick check invites recall. Follow it with a short hint or a Hints section for several questions, then link to Solutions. Keep answers on a fresh page, with matching numbers and no repeated boilerplate labels.
 
 References omit an unknown date instead of printing it, put the address on its own line with \url, and show the access date. Solutions and references are unnumbered. A line wider than the measure by more than 2 pt fails the build.

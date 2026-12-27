@@ -33,7 +33,7 @@ async function run() {
   }
   if (!src || !["init", "verify", "generate", "build", "validate", "diagrams"].includes(cmd))
     throw Error(
-      "Use init|validate|diagrams|build|generate|verify GUIDE [OUTPUT], doctor or review",
+      "Use init|validate|diagrams|build|generate|verify GUIDE [OUTPUT], sheet INPUT.txt OUTPUT, doctor [--require diagrams|compile|inspect|full] [--smoke], or review",
     );
   if (cmd === "init") return init(src);
   if (cmd === "verify") return verify(src);
@@ -43,11 +43,20 @@ async function run() {
   const tmp = mkdtempSync(join(tmpdir(), "notaya-author-"));
   try {
     const input = cmd === "diagrams" ? dest : join(tmp, "input");
-    stage(src, input);
+    const authorWarnings = stage(src, input);
     const { study, errors, warnings } = loadStudy(join(input, "study.json"));
+    for (const w of authorWarnings) {
+      if (!warnings.some((x) => x.code === w.code && x.path === w.path && x.message === w.message))
+        warnings.push(w);
+    }
     if (!study || errors.length || cmd === "validate") {
       log({ errors, warnings });
-      if (errors.length || warnings.length) process.exitCode = 1;
+      if (
+        !study ||
+        errors.length ||
+        warnings.some((w) => w.code === "PROVISIONAL" || w.code === "OPEN")
+      )
+        process.exitCode = 1;
       return;
     }
     if (cmd === "diagrams") {
@@ -55,7 +64,7 @@ async function run() {
       return log({ dest });
     }
     const start = performance.now();
-    const result = buildExample(input, dest, diagramCache());
+    const result = buildExample(input, dest, diagramCache(), authorWarnings);
     log({ ...result, dest, elapsedMs: Math.round(performance.now() - start) });
     if (cmd === "generate") {
       const report = await verify(dest);

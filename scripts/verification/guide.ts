@@ -1,10 +1,16 @@
 import { resource, fontPath } from "../core/paths.js";
+import { parseInline, type InlineToken } from "../authoring/author.js";
 import { manuscript } from "../authoring/manuscript.js";
 import { delivery } from "./delivery.js";
 import { profileStyle } from "../pdf/profiles.js";
 import { checkEquations } from "./calculation.js";
 import { passages } from "../research/passage.js";
-import { checkLayout, navigation } from "../pdf/layout-check.js";
+import {
+  checkLayout,
+  exerciseBlocks,
+  navigation,
+  type ExerciseSegment,
+} from "../pdf/layout-check.js";
 import { previews } from "../pdf/page-review.js";
 import { inspectTypography } from "../pdf/typography.js";
 import {
@@ -21,7 +27,7 @@ import {
 import { dirname, join, resolve, relative } from "node:path";
 import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { researchSummary, loadStudy, local, type Study } from "../research/study.js";
+import { researchSummary, loadStudy, local, type Study, type Diagnostic } from "../research/study.js";
 import { validateSpec, audit, pixelAudit, textOverflows, renderPng } from "../diagrams/diagrams.js";
 import { toExcalidraw } from "../diagrams/exports/export-excalidraw.js";
 import { toMermaid } from "../diagrams/exports/export-mermaid.js";
@@ -48,6 +54,187 @@ function manifest(root: string) {
 }
 
 const read = (path: string) => readFileSync(path, "utf8");
+export function normalizePrintedText(v: string) {
+  return v
+    .normalize("NFKC")
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/[−–]/g, "-")
+    .replace(/\u02dc/g, "~")
+    .replace(/\u00a0/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+export function expectedExerciseText(
+  raw: string,
+  calculations?: Study["calculations"],
+): { text: string; unresolved: boolean } {
+  let unresolved = false;
+  let tokens: InlineToken[];
+  try {
+    tokens = parseInline(raw);
+  } catch {
+    return { text: "", unresolved: true };
+  }
+  const render = (list: InlineToken[]): string =>
+    list
+      .map((tok) => {
+        switch (tok.kind) {
+          case "text":
+            return tok.value
+              .normalize("NFKC")
+              .replace(/[“”]/g, '"')
+              .replace(/[‘’]/g, "'")
+              .replace(/[−–]/g, "-")
+              .replace(/\u00a0/g, " ");
+          case "escape":
+          case "url":
+            return tok.value;
+          case "code":
+            return tok.value.normalize("NFKC");
+          case "value": {
+            const c = calculations?.find((x) => x.id === tok.id);
+            return c ? c.expected + (c.unit ? " " + c.unit : "") : "";
+          }
+          case "bold":
+          case "italic":
+            return render(tok.tokens);
+          case "math":
+            if (/\\[a-zA-Z]+/.test(tok.value)) unresolved = true;
+            return tok.value
+              .normalize("NFKC")
+              .replace(/[−–]/g, "-")
+              .replace(/\u00a0/g, " ");
+        }
+      })
+      .join("");
+  const text = render(tokens).replace(/\s+/g, " ").trim();
+  return { text, unresolved };
+}
+export function exerciseTextMatches(
+  actualRaw: string,
+  expectedRaw: string,
+  field: "prompt" | "solution",
+  calculations?: Study["calculations"],
+) {
+  const actual = normalizePrintedText(actualRaw);
+  const { text: expected, unresolved } = expectedExerciseText(expectedRaw, calculations);
+  if (unresolved) return true;
+  if (field === "prompt")
+    return actual === expected || (!expected.endsWith("?") && actual === expected + "?");
+  return actual === expected;
+}
+export function expectedExerciseSegments(
+  raw: string,
+  calculations?: Study["calculations"],
+): { segments: ExerciseSegment[]; unresolved: boolean } {
+  let unresolved = false;
+  let tokens: InlineToken[];
+  try {
+    tokens = parseInline(raw);
+  } catch {
+    return { segments: [], unresolved: true };
+  }
+  const segments: ExerciseSegment[] = [];
+  const pushProse = (text: string) => {
+    const clean = text
+      .normalize("NFKC")
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'")
+      .replace(/[−–]/g, "-")
+      .replace(/\u00a0/g, " ");
+    if (!clean) return;
+    const prev = segments[segments.length - 1];
+    if (prev && prev.kind === "prose") prev.text += clean;
+    else segments.push({ kind: "prose", text: clean });
+  };
+  const walk = (list: InlineToken[]) => {
+    for (const tok of list) {
+      switch (tok.kind) {
+        case "text":
+          pushProse(tok.value);
+          break;
+        case "escape":
+        case "url":
+          pushProse(tok.value);
+          break;
+        case "code":
+          segments.push({ kind: "code", text: tok.value.normalize("NFKC") });
+          break;
+        case "value": {
+          const c = calculations?.find((x) => x.id === tok.id);
+          pushProse(c ? c.expected + (c.unit ? " " + c.unit : "") : "");
+          break;
+        }
+        case "bold":
+        case "italic":
+          walk(tok.tokens);
+          break;
+        case "math":
+          if (/\\[a-zA-Z]+/.test(tok.value)) unresolved = true;
+          pushProse(tok.value);
+          break;
+      }
+    }
+  };
+  walk(tokens);
+  for (const s of segments) {
+    if (s.kind === "prose") s.text = s.text.replace(/\s+/g, " ").trim();
+  }
+  return {
+    segments: segments.filter((s) => s.kind === "code" || s.text.length > 0),
+    unresolved,
+  };
+}
+export function exerciseSegmentsMatch(
+  actualSegments: ExerciseSegment[],
+  expectedRaw: string,
+  field: "prompt" | "solution",
+  calculations?: Study["calculations"],
+): "match" | "mismatch" | "unverified" {
+  const { segments: expected, unresolved } = expectedExerciseSegments(expectedRaw, calculations);
+  if (unresolved) return "unverified";
+  const actualCode = actualSegments.filter((s) => s.kind === "code");
+  const expectedCode = expected.filter((s) => s.kind === "code");
+  if (!expectedCode.length && !actualCode.length) {
+    const actualText = actualSegments.map((s) => s.text).join(" ");
+    return exerciseTextMatches(actualText, expectedRaw, field, calculations) ? "match" : "mismatch";
+  }
+  if (actualCode.length !== expectedCode.length || actualCode.some((c) => c.ambiguous)) {
+    return "unverified";
+  }
+  for (let i = 0; i < expectedCode.length; i++) {
+    const actualText = actualCode[i].text.normalize("NFKC").replace(/\u02dc/g, "~");
+    const expectedText = expectedCode[i].text;
+    if (actualCode[i].wrapped && / {2,}|^ | $/.test(expectedText)) {
+      if (actualText !== expectedText) return "unverified";
+    } else if (actualText !== expectedText) {
+      return "mismatch";
+    }
+  }
+  const actualProse = normalizePrintedText(
+    actualSegments
+      .filter((s) => s.kind === "prose")
+      .map((s) => s.text)
+      .join(" "),
+  );
+  const expectedProse = normalizePrintedText(
+    expected
+      .filter((s) => s.kind === "prose")
+      .map((s) => s.text)
+      .join(" "),
+  );
+  if (actualProse === expectedProse) return "match";
+  if (
+    field === "prompt" &&
+    !expectedRaw.trim().endsWith("?") &&
+    (actualProse === (expectedProse ? expectedProse + "?" : "?") ||
+      actualProse === (expectedProse ? expectedProse + " ?" : "?"))
+  ) {
+    return "match";
+  }
+  return "mismatch";
+}
 const write = (path: string, value: unknown) =>
   writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
 type Figure = Study["figures"][number];
@@ -59,7 +246,12 @@ function figure(root: string, f: Figure) {
   if (defects.length) throw Error(f.id + ": " + defects.join(", "));
   return { base: path.slice(0, -".spec.json".length), spec };
 }
-export function buildExample(source: string, out: string, cache?: string) {
+export function buildExample(
+  source: string,
+  out: string,
+  cache?: string,
+  authorWarnings: Diagnostic[] = [],
+) {
   const root = resolve(out);
   if (existsSync(root)) throw Error("Choose a fresh output directory: " + root);
   const { study, errors } = loadStudy(join(source, "study.json"));
@@ -93,7 +285,11 @@ export function buildExample(source: string, out: string, cache?: string) {
         .join("\n"),
     );
   const result = buildPdf(join(root, "main.tex"));
-  write(join(root, "build.json"), { ...result, files: manifest(root) });
+  write(join(root, "build.json"), {
+    ...result,
+    ...(authorWarnings.length ? { authorWarnings } : {}),
+    files: manifest(root),
+  });
   return result;
 }
 export async function verifyGuide(path: string, pdf: string) {
@@ -119,6 +315,16 @@ export async function verifyGuide(path: string, pdf: string) {
         const full = local(root, file);
         if (!existsSync(full) || digest(full) !== hash)
           fail("STALE", file, "File changed or missing since build. Rebuild from source.");
+      }
+      if (Array.isArray(receipt.authorWarnings)) {
+        for (const w of receipt.authorWarnings as Diagnostic[]) {
+          if (
+            w &&
+            typeof w.code === "string" &&
+            !warnings.some((x) => x.code === w.code && x.path === w.path && x.message === w.message)
+          )
+            warnings.push(w);
+        }
       }
     } catch (e) {
       fail("RECEIPT", path, String(e));
@@ -228,7 +434,7 @@ export async function verifyGuide(path: string, pdf: string) {
       const inspection = inspectTypography(xml, run("pdffonts", [input]));
       typography = inspection.metrics;
       for (const family of typography.families)
-        if (!/^(LMRoman|LMMath|LMEX|LMSymbol|MSAM|MSBM)/.test(family))
+        if (!/^(LMRoman|LMMono|LMMath|LMEX|LMSymbol|MSAM|MSBM)/.test(family))
           warnings.push({
             code: "FONT_FAMILY",
             path: family,
@@ -242,6 +448,36 @@ export async function verifyGuide(path: string, pdf: string) {
         s,
         ratios,
       );
+      if (s.schemaVersion === 3) {
+        const rawLayout = existsSync(base + ".layout") ? read(base + ".layout") : "";
+        for (const span of exerciseBlocks(xml, rawLayout, s.exercises)) {
+          const ex = s.exercises.find((x) => x.id === span.id);
+          const rawExpected = ex?.[span.field];
+          if (!rawExpected) continue;
+          const verdict = span.ambiguous
+            ? "unverified"
+            : exerciseSegmentsMatch(span.segments, rawExpected, span.field, s.calculations);
+          if (verdict === "unverified") {
+            warnings.push({
+              code: "EXERCISE_UNVERIFIED",
+              path: span.id,
+              message:
+                "Review " +
+                span.field +
+                " on page " +
+                span.page +
+                "; boundaries or mathematical text could not be resolved",
+            });
+            continue;
+          }
+          if (verdict === "mismatch")
+            fail(
+              "EXERCISE_TEXT",
+              span.id,
+              "Printed " + span.field + " on page " + span.page + " does not match record",
+            );
+        }
+      }
       await navigation(
         readFileSync(input),
         existsSync(base + ".toc") ? read(base + ".toc") : "",
@@ -272,7 +508,10 @@ export async function verifyGuide(path: string, pdf: string) {
     : layout?.findings.some((f) => f.severity === "unavailable") ||
         warnings.some(
           (w) =>
-            w.code === "PROVISIONAL" || w.code === "OPEN" || w.code === "INSPECTOR_UNAVAILABLE",
+            w.code === "PROVISIONAL" ||
+            w.code === "OPEN" ||
+            w.code === "INSPECTOR_UNAVAILABLE" ||
+            w.code === "EXERCISE_UNVERIFIED",
         )
       ? "incomplete"
       : "passed";

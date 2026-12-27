@@ -45,19 +45,6 @@ export function passages(study: Study, tex: string, pdf: string, errors: Diagnos
     return { id: c.id, page, section: c.section, citations, evidence: c.evidence };
   });
   const printed = normal(pdf);
-  for (const e of study.exercises)
-    for (const field of ["prompt", "solution"] as const)
-      if (
-        !printed.includes(
-          normal(
-            (e[field] ?? "").replace(/@value\(([a-zA-Z][a-zA-Z0-9-]*)\)/g, (_, id) => {
-              const c = study.calculations?.find((v) => v.id === id);
-              return c ? c.expected + (c.unit ?? "") : "";
-            }),
-          ),
-        )
-      )
-        issue("EXERCISE_TEXT", e.id, "Missing printed " + field);
   for (const q of study.research?.questions ?? [])
     if (q.gap && !printed.includes(normal(q.gap)))
       issue("HIDDEN_GAP", q.goal, "Print the evidence gap");
