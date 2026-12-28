@@ -35,7 +35,7 @@ const cases: [string, string, (s: Study) => void][] = [
   ["derived without inputs", "INPUTS", (s) => (s.claims[3].inputs = [])],
   ["disputed without limit", "LIMIT", (s) => (s.claims[0].kind = "contested")],
   ["source only", "SOURCE_MODE", (s) => (s.sourceMode = "supplied")],
-  ["path traversal", "FILE", (s) => (s.figures[0].spec = "../../cache.spec.json")],
+  ["path traversal", "FILE", (s) => (s.figures[0].spec = "../../diagrams/architecture/cache.spec.json")],
   ["missing export", "EXPORTS", (s) => (s.figures[0].exports = ["png"])],
 ];
 for (const [name, code, change] of cases)

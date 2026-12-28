@@ -533,6 +533,7 @@ export function guideQuality(
   }
   return { errors, warnings };
 }
+export const compactContents = "\\shortcontents\\clearpage";
 export function author(dir: string) {
   const read = (file: string) => readFileSync(join(dir, file), "utf8");
   const a = input.parse(parse(read("guide.yaml")));
@@ -595,7 +596,7 @@ export function author(dir: string) {
     "\\begin{nyintro}{What you will be able to do}",
     ...chapters.map(([key, c]) => "\\item " + t(c.objective, "chapters." + key + ".objective")),
     "\\end{nyintro}",
-    a.profile === "compact" && chapters.length <= 6 ? "\\shortcontents\\clearpage" : "\\tableofcontents",
+    a.profile === "compact" && chapters.length <= 6 ? compactContents : "\\tableofcontents",
   );
   for (const [key, c] of chapters) {
     if (sections.length && (a.profile === "book" || a.profile === "print")) body.push("\\clearpage");

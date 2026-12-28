@@ -1,5 +1,5 @@
 import { resource, fontPath } from "../core/paths.js";
-import { parseInline, type InlineToken } from "../authoring/author.js";
+import { compactContents, parseInline, type InlineToken } from "../authoring/author.js";
 import { manuscript } from "../authoring/manuscript.js";
 import { delivery } from "./delivery.js";
 import { profileStyle } from "../pdf/profiles.js";
@@ -23,6 +23,7 @@ import {
   writeFileSync,
   readdirSync,
   mkdtempSync,
+  rmSync,
 } from "node:fs";
 import { dirname, join, resolve, relative } from "node:path";
 import { execFile } from "node:child_process";
@@ -252,6 +253,31 @@ function figure(root: string, f: Figure) {
   if (defects.length) throw Error(f.id + ": " + defects.join(", "));
   return { base: path.slice(0, -".spec.json".length), spec };
 }
+function compileGuide(root: string, study: Study) {
+  const tex = join(root, "main.tex");
+  if (study.profile !== "compact" || !existsSync(join(root, "guide.yaml"))) return buildPdf(tex);
+  const source = read(tex);
+  if (!source.split("\n").includes(compactContents)) return buildPdf(tex);
+
+  // Keep trial auxiliaries out of the final build, especially the previous .toc.
+  const trial = mkdtempSync(root + "-contents-");
+  try {
+    const result = buildPdf(tex, "pdflatex", trial);
+    const markers = read(join(trial, "main.layout")).split("\n");
+    const fits = ["contents-list", "contents-end"].every((kind) =>
+      markers.some((line) => line.startsWith("1|") && line.includes("|" + kind + "|opening|")),
+    );
+    if (fits) {
+      for (const file of readdirSync(trial)) copyFileSync(join(trial, file), join(root, file));
+      return result;
+    }
+    writeFileSync(tex, source.replace("\n" + compactContents + "\n", "\n\\tableofcontents\n"));
+    return buildPdf(tex);
+  } finally {
+    rmSync(trial, { recursive: true, force: true });
+  }
+}
+
 export function buildExample(
   source: string,
   out: string,
@@ -290,7 +316,7 @@ export function buildExample(
         )
         .join("\n"),
     );
-  const result = buildPdf(join(root, "main.tex"));
+  const result = compileGuide(root, study);
   write(join(root, "build.json"), {
     ...result,
     ...(authorWarnings.length ? { authorWarnings } : {}),
@@ -461,7 +487,7 @@ export async function verifyGuide(path: string, pdf: string) {
           });
       warnings.push(...inspection.warnings);
       pdfDigest = digest(input);
-      const checked = checkLayout(xml, rawLayout, s, ratios);
+      const checked = checkLayout(xml, rawLayout, s, ratios, existsSync(join(root, "guide.yaml")));
       if (s.schemaVersion === 3) {
         for (const span of exerciseBlocks(xml, rawLayout, s.exercises)) {
           const ex = s.exercises.find((x) => x.id === span.id);

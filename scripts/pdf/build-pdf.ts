@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 
 export const notesStyle = resource("assets/latex/notaya.sty");
 
-export function buildPdf(tex: string, engine = "pdflatex") {
+export function buildPdf(tex: string, engine = "pdflatex", output?: string) {
   const input = resolve(tex),
     cwd = dirname(input),
     name = basename(input, ".tex");
@@ -110,7 +110,7 @@ export function buildPdf(tex: string, engine = "pdflatex") {
       if (!pages || !statSync(file("pdf")).size) throw Error("Empty PDF or missing page count");
       const warnings = log.split("\n").filter((l) => /Overfull|Warning:/.test(l));
       for (const f of readdirSync(dir))
-        if (f.startsWith(name + ".")) copyFileSync(join(dir, f), join(cwd, f));
+        if (f.startsWith(name + ".")) copyFileSync(join(dir, f), join(output ?? cwd, f));
       return { ok: true, pages, pass, warnings };
     }
     throw Error("References, layout or generated files did not settle after 5 passes");

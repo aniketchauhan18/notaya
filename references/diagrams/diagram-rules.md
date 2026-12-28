@@ -4,7 +4,7 @@ Pastels: #a5d8ff #d0bfff #ffc9c9 #ffec99 #b2f2bb #99e9f2 #ffa8a8; boundary #e7f5
 Routing: elbows only; separate lanes in shared channels; feedback outside the whole
 diagram; bus + taps for fan-out/fan-in; single clean stroke, slight jitter; arrowheads
 aligned to final segment; labels in empty space, never clipped. Audit must pass:
-no segment crosses a box interior, no boxes overlap. View every PNG before delivery.
+no segment crosses a box interior, no boxes overlap and perpendicular connectors do not cross through each other. Shared endpoints and T junctions are allowed. View every PNG before delivery.
 
 Text fitting: fitLabel wraps + shrinks 42->26px; audit rejects overflow with
 grow-box guidance. Semantic mapping must be true, not grid-implied. Connector

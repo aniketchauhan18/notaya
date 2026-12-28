@@ -11,7 +11,7 @@ Choose the presentation before writing. Set profile in guide.yaml or study.json.
 | mobile | A5, 11pt, narrower margins and reduced title sizes |
 | one-page | Use the separate sheet command for supplied plain text, landscape A4 and two columns |
 
-YAML guides start Lesson 1 on a fresh page. Book, print and textbook also start each subsequent lesson on a fresh page. Mobile and compact let later lessons flow. Only compact guides of up to six chapters combine contents with the introduction. Hand-authored TeX can use the existing layout commands directly.
+YAML guides start Lesson 1 on a fresh page. Book, print and textbook also start each subsequent lesson on a fresh page. Mobile and compact let later lessons flow. Compact YAML guides with up to six chapters combine contents with the introduction when both fit on page one. If they overflow, the builder retries once with dedicated contents. Hand-authored TeX can use the existing layout commands directly.
 
 Use short running titles. For a school audience adjust prerequisites, vocabulary and worked examples. For interview revision prioritise explanations, trade-offs and mistakes. A one-page conversion has no front matter and must fit the limit. Check the raster image before delivery. Check print contrast on paper. Colour figures are retained.
 

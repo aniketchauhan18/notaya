@@ -121,7 +121,9 @@ export function pixelAudit(spec: DiagramSpec): string[] {
       errors.push(
         `edge label "${c.label}" on ${c.from}->${c.to} collides with a box; move boxes or shorten label`,
       );
-  // shared-lane overlap: collinear overlapping segments from different connectors
+  // A shared endpoint or a T junction is not an interior crossing.
+  const between = (value: number, a: number, b: number) =>
+    Math.min(a, b) < value && value < Math.max(a, b);
   const segs: { id: string; a: Point; b: Point }[] = [];
   for (const c of spec.connectors)
     for (let i = 0; i + 1 < c.points.length; i++)
@@ -130,6 +132,14 @@ export function pixelAudit(spec: DiagramSpec): string[] {
     for (let j = i + 1; j < segs.length; j++) {
       const s = segs[i],
         t = segs[j];
+      const [h, v] = s.a.y === s.b.y ? [s, t] : [t, s];
+      if (
+        h.a.y === h.b.y &&
+        v.a.x === v.b.x &&
+        between(v.a.x, h.a.x, h.b.x) &&
+        between(h.a.y, v.a.y, v.b.y)
+      )
+        errors.push(`connectors ${s.id} and ${t.id} cross at (${v.a.x}, ${h.a.y})`);
       if (s.a.y === s.b.y && t.a.y === t.b.y && s.a.y === t.a.y) {
         const overlap =
           Math.min(Math.max(s.a.x, s.b.x), Math.max(t.a.x, t.b.x)) -

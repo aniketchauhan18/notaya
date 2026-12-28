@@ -269,7 +269,7 @@
 \newcommand{\shortcontents}{%
   \par\addvspace{14pt}\notayamark{contents-list}{opening}%
   {\fontsize{13.5}{17}\selectfont\bfseries Contents\par}\nopagebreak
-  {\nyincontentstrue\@starttoc{toc}}\par}
+  {\nyincontentstrue\@starttoc{toc}}\par\notayamark{contents-end}{opening}}
 \newcommand{\topicheading}[1]{%
   \subsection*{#1}\notayamark{heading}{topic}\phantomsection\addcontentsline{toc}{subsection}{#1}}
 
@@ -289,17 +289,17 @@
 % Figures are sized by the caller and capped at 35 percent of the text
 % height so a tall diagram cannot push its caption off the page.
 % Figures are placed where the lesson discusses them, never floated into
-% a later lesson. Needspace keeps image and caption together.
+% a later lesson. TeX places the complete box using its natural height.
 \newcommand{\studyfigure}[4][.85\linewidth]{%
-  \par\Needspace{24\baselineskip}\addvspace{9pt}%
-  \begin{center}
+  \par\addvspace{9pt}%
+  \vbox{\hsize=\linewidth\centering\captionsetup{type=figure}
   \leavevmode\notayamark{image-left}{#2}%
   \includegraphics[width=#1,height=.35\textheight,keepaspectratio]{#3}%
   \notayamark{image-right}{#2}\par
   \notayamark{caption-start}{#2}%
-  \captionof{figure}{#4}\label{#2}%
+  \caption{#4}\label{#2}%
   \notayamark{caption-end}{#2}%
-  \end{center}\addvspace{3pt}}
+  \par}\addvspace{3pt}}
 \newcommand{\nyfigure}[4][.85\linewidth]{\studyfigure[#1]{#2}{#3}{#4}}
 \AddToHook{para/begin}{%
   \ifinner\else\ifnyincontents\else\ifnyinbox\else\ifdim\linewidth=\textwidth\ifdim\f@size pt=12pt\relax

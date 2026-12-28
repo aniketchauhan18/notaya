@@ -48,6 +48,9 @@ test(
     assert.match(pages[1], /Solutions and self-check/);
     assert.doesNotMatch(pages[1], /A program may ask|Your train timetable/);
     assert.match(pages[2], /A program may ask/);
+    const costPage = pages.find((p) => p.includes("Eight of ten requests hit"));
+    assert.match(costPage ?? "", /Ten checks take/);
+    assert.ok(!report.warnings.some((w) => ["SPARSE_PAGE", "STRANDED_WORKED"].includes(w.code)));
     // Compare the actual left edges of consecutive paragraphs in the finished PDF.
     const layout = spawnSync("pdftotext", ["-bbox-layout", join(root, "main.pdf"), "-"], {
       encoding: "utf8",

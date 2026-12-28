@@ -16,7 +16,14 @@ export type Finding = {
   preview?: string;
 };
 type Word = { left: number; right: number; top: number; bottom: number; text: string };
-type Line = { left: number; right: number; top: number; bottom: number; text: string; words: Word[] };
+type Line = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  text: string;
+  words: Word[];
+};
 type Point = { page: number; folio: string; kind: string; id: string; x: number; y: number };
 const pt = 72 / 25.4;
 const scaled = (65536 * 72.27) / 72;
@@ -59,7 +66,10 @@ export function textPages(xml: string) {
             right: +r,
             top: +t,
             bottom: +b,
-            text: words.map((w) => w.text).join(" ").trim(),
+            text: words
+              .map((w) => w.text)
+              .join(" ")
+              .trim(),
             words,
           };
         },
@@ -97,6 +107,7 @@ export function checkLayout(
   raw: string,
   study: Pick<Study, "figures" | "sections" | "exercises" | "profile">,
   ratios: Map<string, number>,
+  generated = false,
 ) {
   const profile = study.profile ?? "book",
     paper = profiles[profile];
@@ -156,6 +167,30 @@ export function checkLayout(
     report("PAGE_BUDGET", fallback, pages.length, 1, "pages", "Shorten the revision sheet.");
   const toc = roles.filter((r) => r.id === "contents");
   const combined = pick("contents-list");
+  const contentsEnd = Math.max(
+    0,
+    ...[...toc, ...combined, ...pick("contents-end")].map((m) => m.page),
+  );
+  const lessons = new Set(study.sections.map((s) => s.id));
+  if (generated && ["book", "textbook", "print"].includes(profile)) {
+    for (const m of pick("lesson").filter((m) => lessons.has(m.id))) {
+      const earlier = marks.some(
+        (p) =>
+          p.page === m.page &&
+          p.y < m.y &&
+          ["lesson", "exercise", "answer-start", "image-left"].includes(p.kind),
+      );
+      if (earlier)
+        report(
+          "CHAPTER_BREAK",
+          m,
+          m.page,
+          "fresh page",
+          "page",
+          "Start this lesson on a new page.",
+        );
+    }
+  }
   if (!toc.length && !combined.length && profile !== "one-page")
     report(
       "CONTENTS",
@@ -325,7 +360,7 @@ export function checkLayout(
         role.id === "contents"
       )
         report("MIXED_CONTENTS", m, m.kind, "contents only", "", "Start lessons on a fresh page.");
-      if (m.kind === "lesson" && toc.length && pageNo <= toc.at(-1)!.page)
+      if (m.kind === "lesson" && lessons.has(m.id) && pageNo <= contentsEnd)
         report(
           "LESSON_ORDER",
           m,
@@ -465,6 +500,8 @@ export async function navigation(pdf: Buffer, toc: string, result: ReturnType<ty
   const tree = names instanceof PDFDict && names.lookup(key("Dests"));
   if (tree instanceof PDFDict) walk(tree);
   const links: string[] = [];
+  const start = result.marks.find((m) => m.kind === "contents-list")?.page;
+  const end = result.marks.find((m) => m.kind === "contents-end")?.page ?? start;
   for (const [i, page] of pages.entries()) {
     const p = result.summary[i];
     if (!p) continue;
@@ -488,11 +525,8 @@ export async function navigation(pdf: Buffer, toc: string, result: ReturnType<ty
         message: "Review page geometry manually.",
         y: 0,
       });
-    if (
-      p.role !== "contents" &&
-      !result.marks.some((m) => m.kind === "contents-list" && m.page === i + 1)
-    )
-      continue;
+    const inCombined = start !== undefined && end !== undefined && i + 1 >= start && i + 1 <= end;
+    if (p.role !== "contents" && !inCombined) continue;
     const ann = page.node.Annots();
     if (ann)
       for (let j = 0; j < ann.size(); j++) {
@@ -726,7 +760,13 @@ export function exerciseBlocks(
       if (trailingPunct) segments.push({ kind: "prose", text: trailingPunct });
     }
     if (cursor < words.length) {
-      segments.push({ kind: "prose", text: words.slice(cursor).map((w) => w.text).join(" ") });
+      segments.push({
+        kind: "prose",
+        text: words
+          .slice(cursor)
+          .map((w) => w.text)
+          .join(" "),
+      });
     }
 
     return {

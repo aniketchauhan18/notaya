@@ -46,6 +46,7 @@ Request A, B, A. Nothing expires. Count checks and store reads. Who
 writes the copies?
 \end{practice}
 
+\clearpage
 \lesson{cost}{When does the extra step pay?}
 Measure elapsed time in milliseconds (ms), each one a thousandth of a
 second. Suppose a check costs 1~ms and reading the original takes 10~ms.
@@ -89,6 +90,7 @@ the 10 inside the product by 12. The direct read still costs 10.
 If checks and original reads run simultaneously, adding their durations
 can count the same time twice. Sketch the timeline first.
 
+\clearpage
 \lesson{fresh}{How can a hit be wrong?}
 A key tells you which item you found. It does not tell you whether
 the item changed. A copy that no longer represents the current value

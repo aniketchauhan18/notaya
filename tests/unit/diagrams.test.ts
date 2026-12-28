@@ -31,3 +31,15 @@ test("fitLabel shrinks long labels", () => {
 test("centerSpec is idempotent", () => {
   assert.deepEqual(centerSpec(centerSpec(base)), centerSpec(base));
 });
+
+test("crossed arrows fail in both orders while a junction stays valid", () => {
+  const spec = structuredClone(base);
+  const points = [{ x: 450, y: 420 }, { x: 450, y: 280 }];
+  spec.connectors.push({ from: "b", to: "a", points });
+  for (let i = 0; i < 2; i++) {
+    assert.match(pixelAudit(spec).join(" "), /cross at \(450, 350\)/);
+    spec.connectors.reverse();
+  }
+  points[1].y = 350;
+  assert.deepEqual(pixelAudit(spec), []);
+});
