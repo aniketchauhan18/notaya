@@ -1,8 +1,8 @@
 # Study records v1 through v3
 
-For new guides use the [v3 authoring workflow](../authoring.md). The v2 examples below remain supported. V3 extends the research fields with passage checks, source quality notes, learning steps and structured exercise content.
+For new guides use the [v3 authoring workflow](../authoring.md). The examples below use v3. The CLI still accepts v2 records. V3 extends the research fields with passage checks, source quality notes, learning steps and structured exercise content.
 
-Copy the [cache record](../../examples/learning/cache/study.json) or the [history record](../../examples/learning/history/study.json) and replace its content. The runtime schema in [study.ts](../../scripts/research/study.ts) controls field names. Use unique IDs starting with a letter. Keep inputs inside the guide directory. Use UTF-8, ISO dates and relative paths.
+Copy the [cache record](../../examples/learning/cache/study.json) or the [history record](../../examples/learning/history/study.json) and replace its content. The runtime schema in [schema.ts](../../scripts/research/schema.ts) controls field names. Use unique IDs starting with a letter. Keep inputs inside the guide directory. Use UTF-8, ISO dates and relative paths.
 
 - Record topic, audience, scope, exclusions, researchDate, gaps, stopReason, depth (quick, full, exhaustive) and sourceMode (web, supplied, mixed, provisional).
 - Concepts have a name, requires list and assumed flag. Assumed roots need no teaching step. List sections in teaching order. In steps, teach a concept once, then use it. Declare prior knowledge as assumptions only when the audience can reasonably supply it.

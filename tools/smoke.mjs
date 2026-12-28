@@ -5,6 +5,7 @@ import {
   rmSync,
   existsSync,
   readFileSync,
+  writeFileSync,
   readdirSync,
   symlinkSync,
 } from "node:fs";
@@ -47,11 +48,19 @@ try {
   node([join(root, "scripts/environment/fetch-font.js")], cwd, offlineEnv);
   node([join(root, "scripts/diagrams/verify.js"), spec], cwd, offlineEnv);
   node([join(root, "scripts/diagrams/feedback-loop.js"), spec], cwd, offlineEnv);
-  node([join(root, "scripts/diagrams/diagrams.js"), spec, join(cwd, "standalone.png")], cwd, offlineEnv);
+  node(
+    [join(root, "scripts/diagrams/diagrams.js"), spec, join(cwd, "standalone.png")],
+    cwd,
+    offlineEnv,
+  );
   assert.ok(existsSync(join(cwd, "standalone.png")));
   node([cli, "init", "draft"], cwd, offlineEnv);
   assert.ok(existsSync(join(cwd, "draft/guide.yaml")));
-  node([cli, "diagrams", join(root, "examples/diagrams/loan.yaml"), "diagram", "--latex"], cwd, offlineEnv);
+  node(
+    [cli, "diagrams", join(root, "examples/diagrams/loan.yaml"), "diagram", "--latex"],
+    cwd,
+    offlineEnv,
+  );
   assert.ok(existsSync(join(cwd, "diagram/diagram.pdf")));
   assert.match(readFileSync(join(cwd, "diagram/diagram.tex"), "utf8"), /figure-1\.png/);
   assert.ok(existsSync(join(cwd, "diagram/figure-1.png")));
@@ -78,10 +87,45 @@ try {
   assert.ok(existsSync(join(cwd, "output/main.pdf")));
   assert.ok(!existsSync(join(root, "build")));
 
+  const cliJson = (...args) =>
+    JSON.parse(
+      execFileSync(process.execPath, [cli, ...args, "--json"], {
+        cwd,
+        env: offlineEnv,
+        encoding: "utf8",
+      }),
+    );
+  assert.match(cliJson("export", "--help").message, /--sources/);
+  assert.equal(
+    cliJson("--version").version,
+    JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version,
+  );
+  cpSync(join(root, "examples/learning/tiles"), join(cwd, "rich guide"), { recursive: true });
+  const yaml = join(cwd, "rich guide/guide.yaml");
+  writeFileSync(
+    yaml,
+    readFileSync(yaml, "utf8").replace(
+      "Three sixes give eighteen spaces",
+      "Three sixes give $3 + 3 + 3 + 3 + 3 + 3 = 18$ spaces",
+    ),
+  );
+  writeFileSync(join(cwd, "rich guide/.private-note"), "keep private");
+  assert.equal(
+    cliJson("generate", "rich guide", "new folder/book", "--extras").extras.status,
+    "passed",
+  );
+  assert.deepEqual(cliJson("export", "new folder/book", "pdf only").files, ["main.pdf"]);
+  const bundle = cliJson("export", "new folder/book", "bundle", "--extras", "--sources");
+  assert.ok(bundle.files.includes("extras/solutions.pdf"));
+  assert.ok(!existsSync(join(cwd, "bundle/.private-note")));
+  node([join(root, "scripts/pdf/build-pdf.js"), "bundle/main.tex"], cwd, offlineEnv);
+
   // Verify diagram-only setup and execution with PDF programs absent from PATH.
   const diagramExtract = join(base, "diagram-only");
   mkdirSync(diagramExtract);
-  execFileSync("unzip", ["-q", resolve("dist/notaya.zip"), "-d", diagramExtract], { stdio: "inherit" });
+  execFileSync("unzip", ["-q", resolve("dist/notaya.zip"), "-d", diagramExtract], {
+    stdio: "inherit",
+  });
   const diagramRoot = join(diagramExtract, "notaya");
   const pdfTools = new Set([
     "pdflatex",
@@ -106,14 +150,19 @@ try {
     }
   }
   const noPdfEnv = { ...env, PATH: cleanBin };
+  execFileSync(process.execPath, [process.env.npm_execpath, "run", "setup", "--", "--diagrams"], {
+    cwd: diagramRoot,
+    env: noPdfEnv,
+    stdio: "inherit",
+  });
   execFileSync(
     process.execPath,
-    [process.env.npm_execpath, "run", "setup", "--", "--diagrams"],
-    { cwd: diagramRoot, env: noPdfEnv, stdio: "inherit" },
-  );
-  execFileSync(
-    process.execPath,
-    [join(diagramRoot, "scripts/notaya.mjs"), "diagrams", join(diagramRoot, "examples/diagrams/loan.yaml"), join(cwd, "diagram-no-pdf")],
+    [
+      join(diagramRoot, "scripts/notaya.mjs"),
+      "diagrams",
+      join(diagramRoot, "examples/diagrams/loan.yaml"),
+      join(cwd, "diagram-no-pdf"),
+    ],
     { cwd, env: { ...noPdfEnv, npm_config_offline: "true" }, stdio: "inherit" },
   );
   assert.ok(existsSync(join(cwd, "diagram-no-pdf/figure-1.png")));

@@ -34,7 +34,11 @@ export function cycleSpec(title: string, labels: string[], alt?: string): Diagra
     const a = (i / labels.length) * Math.PI * 2 - Math.PI / 2;
     return {
       id: `n${i}`,
-      x: Math.round(cx + r * Math.cos(a) - Math.max(labels.length > 8 ? 150 : 190, Math.min(260, label.length * 17 + 40)) / 2),
+      x: Math.round(
+        cx +
+          r * Math.cos(a) -
+          Math.max(labels.length > 8 ? 150 : 190, Math.min(260, label.length * 17 + 40)) / 2,
+      ),
       y: Math.round(cy + r * Math.sin(a) - 42),
       w: Math.max(labels.length > 8 ? 150 : 190, Math.min(260, label.length * 17 + 40)),
       h: 84,

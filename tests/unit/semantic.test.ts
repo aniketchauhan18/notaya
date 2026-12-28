@@ -16,6 +16,7 @@ test(
     const g = parse(readFileSync("examples/diagrams/loan.yaml", "utf8"));
     for (const direction of ["horizontal", "vertical"]) {
       const s = await layout({ ...g, direction });
+      assert.equal(s.direction, direction);
       assert.deepEqual([...audit(s), ...pixelAudit(s), ...textOverflows(s)], []);
       assert.deepEqual(
         s.connectors.map(({ from, to, label }) => ({ from, to, label })),
@@ -126,7 +127,9 @@ test(
     const labelById = new Map<string, string>();
     for (const el of ex.elements) {
       if (el.type === "text" && el.text) {
-        const container = ex.elements.find((b) => b.type !== "text" && b.id === (el as { containerId?: string }).containerId);
+        const container = ex.elements.find(
+          (b) => b.type !== "text" && b.id === (el as { containerId?: string }).containerId,
+        );
         if (container) labelById.set(container.id, el.text);
       }
     }
@@ -148,10 +151,7 @@ test(
     // Reversed edge preserves arrow count (2) but fails directional check.
     const reversedSpec = {
       ...spec,
-      connectors: [
-        { ...spec.connectors[0], from: "b", to: "a" },
-        spec.connectors[1],
-      ],
+      connectors: [{ ...spec.connectors[0], from: "b", to: "a" }, spec.connectors[1]],
     };
     const revMmd = toMermaid(reversedSpec);
     assert.equal((revMmd.match(/-->/g) ?? []).length, 2);

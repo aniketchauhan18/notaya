@@ -1,4 +1,5 @@
 title: Counting a tiled floor
+profile: compact
 scope: Work from counting individual squares to predicting the number of tiles in a rectangle. Assume you can add small whole numbers.
 researchDate: "2026-12-26"
 sourceMode: supplied
@@ -35,7 +36,7 @@ chapters:
     concept: Equal groups
     motivation: Imagine tiling a kitchen floor. How many tiles should you order?
     definition: Groups are equal when each contains the same number of items.
-    body: Lay a row of four squares. Place a second row of four below it. The rows match exactly. Each time you add another complete row, you add four more tiles.
+    body: Lay a row of four squares. Place a second row of four below it. The rows match exactly. Each time you add another complete row, you add four more tiles. After two rows you have eight tiles. A third row brings the count to twelve. Check by turning the drawing sideways. There are now four rows of three, and counting by threes gives the same total. Now cover one corner tile. The outer sides still measure three and four, but only eleven tiles are visible. Count two complete rows of four and the three remaining tiles to see why.
     boundary: If the rectangle has gaps, subtract one for each missing tile.
     misconception: Adding the side lengths does not count the tiles inside the rectangle.
     question: If two rows have different lengths, can you still use the same shortcut? Explain why.

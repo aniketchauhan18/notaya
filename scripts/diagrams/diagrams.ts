@@ -56,24 +56,17 @@ export function renderSvg(rawSpec: DiagramSpec): string {
     parts.push(
       `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"${c.dashed ? ' stroke-dasharray="12 10"' : ""}/>`,
     );
-    if (c.noArrow) {
-      if (c.label) {
-        const m = c.points[Math.floor(c.points.length / 2)];
+    if (!c.noArrow) {
+      const a = c.points[c.points.length - 2],
+        b = c.points[c.points.length - 1];
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      for (const da of [2.75, -2.75])
         parts.push(
-          `<text x="${m.x}" y="${m.y - 18}" text-anchor="middle" font-family="Caveat" font-size="36" fill="${color}">${esc(c.label)}</text>`,
+          `<line x1="${b.x}" y1="${b.y}" x2="${b.x + 20 * Math.cos(ang + da)}" y2="${b.y + 20 * Math.sin(ang + da)}" stroke="${color}" stroke-width="4"/>`,
         );
-      }
-      continue;
     }
-    const a = c.points[c.points.length - 2],
-      b = c.points[c.points.length - 1];
-    const ang = Math.atan2(b.y - a.y, b.x - a.x);
-    for (const da of [2.75, -2.75])
-      parts.push(
-        `<line x1="${b.x}" y1="${b.y}" x2="${b.x + 20 * Math.cos(ang + da)}" y2="${b.y + 20 * Math.sin(ang + da)}" stroke="${color}" stroke-width="4"/>`,
-      );
     if (c.label) {
-      const pos = edgeLabelPos(c, spec.boxes);
+      const pos = edgeLabelPos(c, spec.boxes, spec.width);
       parts.push(
         `<text x="${pos.x}" y="${pos.y}" text-anchor="middle" font-family="Caveat" font-size="30" fill="${color}" stroke="#ffffff" stroke-width="6" paint-order="stroke">${esc(c.label)}</text>`,
       );

@@ -16,7 +16,10 @@ function copyFixture(t: { after: (fn: () => void) => void }, folderName = "notay
   cpSync(".", dir, {
     recursive: true,
     filter: (p) =>
-      !p.includes("node_modules") && !p.includes(".git") && !p.includes("dist") && !p.includes("build"),
+      !p.includes("node_modules") &&
+      !p.includes(".git") &&
+      !p.includes("dist") &&
+      !p.includes("build"),
   });
   return dir;
 }
@@ -38,7 +41,10 @@ test("check.mjs rejects overlong description", (t) => {
   const skillPath = join(dir, "SKILL.md");
   writeFileSync(
     skillPath,
-    readFileSync(skillPath, "utf8").replace(/description: .*/, `description: "${"a".repeat(1025)}"`),
+    readFileSync(skillPath, "utf8").replace(
+      /description: .*/,
+      `description: "${"a".repeat(1025)}"`,
+    ),
   );
   const res = runCheck(dir);
   assert.notEqual(res.status, 0);
@@ -66,7 +72,10 @@ test("check.mjs rejects mismatched folder name in packaged distribution", (t) =>
 test("check.mjs rejects missing reference link", (t) => {
   const dir = copyFixture(t);
   const skillPath = join(dir, "SKILL.md");
-  writeFileSync(skillPath, readFileSync(skillPath, "utf8") + "\n[missing](references/does-not-exist.md)\n");
+  writeFileSync(
+    skillPath,
+    readFileSync(skillPath, "utf8") + "\n[missing](references/does-not-exist.md)\n",
+  );
   const res = runCheck(dir);
   assert.notEqual(res.status, 0);
   assert.match(res.stderr, /broken link/);

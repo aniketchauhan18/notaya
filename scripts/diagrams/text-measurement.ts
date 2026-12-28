@@ -47,14 +47,6 @@ export function textOverflows(spec: DiagramSpec): string[] {
   const errors: string[] = [];
   for (const box of spec.boxes) {
     const { lines, fontSize } = fitLabel(box.label, box.w, box.h, box.shape);
-    const labelShift =
-      box.shape === "person"
-        ? box.h * 0.3
-        : box.shape === "cylinder"
-          ? box.h * 0.1
-          : box.shape === "cube"
-            ? box.h * 0.12
-            : 0;
     const widest = Math.max(...lines.map((l) => l.length)) * fontSize * 0.38;
     if (widest > (INNER[box.shape ?? "rect"] ?? 0.94) * box.w - 20)
       errors.push(

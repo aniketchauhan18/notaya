@@ -125,7 +125,9 @@ test("guide quality gate catches reused diagrams, repeated sentences and thin bo
     {
       key: "b",
       bodyText:
-        "Branches redirect the program counter when a comparison between two registers holds true. ".repeat(4),
+        "Branches redirect the program counter when a comparison between two registers holds true. ".repeat(
+          4,
+        ),
       figureSpecs: ["spec-b"],
     },
   ]);

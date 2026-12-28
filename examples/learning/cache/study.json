@@ -1,17 +1,13 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "topic": "When does a cache help?",
   "audience": "Beginner who can average numbers",
   "depth": "full",
   "sourceMode": "web",
   "scope": "Single copy, serial reads and freshness",
-  "exclusions": [
-    "Distributed coordination"
-  ],
+  "exclusions": ["Distributed coordination"],
   "researchDate": "2026-12-26",
-  "gaps": [
-    "No production measurements"
-  ],
+  "gaps": ["No production measurements"],
   "stopReason": "Both paths and the consistency caveat documented. Remaining numerical results follow from explicit assumptions.",
   "sections": [
     {
@@ -47,23 +43,31 @@
       "id": "copy",
       "name": "A reusable copy",
       "assumed": false,
-      "requires": []
+      "requires": [],
+      "definition": "A cache stores a copy for later requests.",
+      "motivation": "Avoid repeating a slow read.",
+      "boundary": "The key must identify the right item.",
+      "misconception": "A hit need not be current."
     },
     {
       "id": "average",
       "name": "Mean request time",
       "assumed": false,
-      "requires": [
-        "copy"
-      ]
+      "requires": ["copy"],
+      "definition": "Total elapsed time divided by request count.",
+      "motivation": "Compare the two paths fairly.",
+      "boundary": "Here each request runs separately.",
+      "misconception": "Only misses pay for a check."
     },
     {
       "id": "stale",
       "name": "Stale value",
       "assumed": false,
-      "requires": [
-        "copy"
-      ]
+      "requires": ["copy"],
+      "definition": "A copy that no longer matches its original.",
+      "motivation": "Avoid relying on outdated information.",
+      "boundary": "Expiry limits age without guaranteeing correctness.",
+      "misconception": "Fast responses guarantee current data."
     }
   ],
   "goals": [
@@ -71,25 +75,19 @@
       "id": "g-paths",
       "section": "paths",
       "task": "Trace a hit and a miss",
-      "concepts": [
-        "copy"
-      ]
+      "concepts": ["copy"]
     },
     {
       "id": "g-cost",
       "section": "cost",
       "task": "Compare average times",
-      "concepts": [
-        "average"
-      ]
+      "concepts": ["average"]
     },
     {
       "id": "g-fresh",
       "section": "fresh",
       "task": "Detect an outdated result",
-      "concepts": [
-        "stale"
-      ]
+      "concepts": ["stale"]
     }
   ],
   "exercises": [
@@ -98,72 +96,96 @@
       "goal": "g-paths",
       "kind": "worked",
       "answer": "paths-worked-answer",
-      "rationale": "A miss adds an original read",
-      "mistake": "Skipping the first check"
+      "rationale": "A miss adds an original read.",
+      "mistake": "Avoid this mistake: skipping the first check.",
+      "prompt": "Start empty. Ask for route A twice.",
+      "solution": "First check, miss, read A, save A, return A. Second check, hit, return A. Two checks buy us one avoided read."
     },
     {
       "id": "paths-guided",
       "goal": "g-paths",
       "kind": "guided",
       "answer": "paths-guided-answer",
-      "rationale": "A miss adds an original read",
-      "mistake": "Skipping the first check"
+      "rationale": "A miss adds an original read.",
+      "mistake": "Avoid this mistake: skipping the first check.",
+      "hint": "List the keys after each request.",
+      "prompt": "Now request B. Which key is present?",
+      "solution": "Only A. The program checks B, misses and reads B."
     },
     {
       "id": "paths-independent",
       "goal": "g-paths",
       "kind": "independent",
       "answer": "paths-independent-answer",
-      "rationale": "A miss adds an original read",
-      "mistake": "Skipping the first check"
+      "rationale": "A miss adds an original read.",
+      "mistake": "Avoid this mistake: skipping the first check.",
+      "change": "Two distinct keys can now be stored.",
+      "prompt": "Start empty with room for two routes. Request A, B, A. Nothing expires. Count checks and store reads. Who writes the copies?",
+      "solution": "Three requests mean three checks. A and B each cause one store read and one copy written by the app. The last A hits. If you counted only two checks, retrace the common box in the first diagram."
     },
     {
       "id": "cost-worked",
       "goal": "g-cost",
       "kind": "worked",
       "answer": "cost-worked-answer",
-      "rationale": "Count every check once",
-      "mistake": "Charging only hits"
+      "rationale": "Count every check once.",
+      "mistake": "Avoid this mistake: charging only hits.",
+      "prompt": "Eight of ten requests hit. How long does the average request take?",
+      "solution": "Ten checks take 10 ms. Two misses add 20 ms. Dividing the total of 30 ms by ten gives 3 ms per request. Reading directly would average 10 ms."
     },
     {
       "id": "cost-guided",
       "goal": "g-cost",
       "kind": "guided",
       "answer": "cost-guided-answer",
-      "rationale": "Count every check once",
-      "mistake": "Charging only hits"
+      "rationale": "Count every check once.",
+      "mistake": "Avoid this mistake: charging only hits.",
+      "hint": "Count the checks even when every request hits.",
+      "prompt": "Set the hit rate to zero and then one.",
+      "solution": "Every request misses at zero, so it takes 11 ms. All hit at one, so it takes 1 ms. A reversed result usually means you charged hits for reading the original."
     },
     {
       "id": "cost-independent",
       "goal": "g-cost",
       "kind": "independent",
       "answer": "cost-independent-answer",
-      "rationale": "Count every check once",
-      "mistake": "Charging only hits"
+      "rationale": "Pay 4 ms for each check plus 10 ms for seven misses in ten requests. To save 4 ms per request, more than four in ten requests must avoid the 10 ms read.",
+      "mistake": "Avoid this mistake: charging only hits.",
+      "change": "The cost of checking rises to four milliseconds.",
+      "prompt": "The check now costs 4 ms. Three in ten requests hit. Does the cache help? Find the new break-even rate.",
+      "solution": "The cache is slower at 11 ms per request. The break-even hit rate is 0.4."
     },
     {
       "id": "fresh-worked",
       "goal": "g-fresh",
       "kind": "worked",
       "answer": "fresh-worked-answer",
-      "rationale": "Compare the two versions",
-      "mistake": "Treating fast as fresh"
+      "rationale": "Compare the two versions.",
+      "mistake": "Avoid this mistake: treating fast as fresh.",
+      "prompt": "At noon a timetable says 14:00. At 12:01 the operator changes it to 13:45. At 12:02 your photo still says 14:00. Is the photo a hit?",
+      "solution": "Yes, the requested copy exists. You could still miss the train. Our speed calculation never compared the returned value with the current one."
     },
     {
       "id": "fresh-guided",
       "goal": "g-fresh",
       "kind": "guided",
       "answer": "fresh-guided-answer",
-      "rationale": "Compare the two versions",
-      "mistake": "Treating fast as fresh"
+      "rationale": "Compare the two versions.",
+      "mistake": "Avoid this mistake: treating fast as fresh.",
+      "hint": "Compare the update time to the expiry time.",
+      "prompt": "Suppose copies expire five minutes after creation. Would the 12:02 lookup be safe?",
+      "solution": "No. Discarding the photo at 12:05 leaves a window of stale answers. A time limit constrains age, while checking the current version asks whether anything changed."
     },
     {
       "id": "fresh-independent",
       "goal": "g-fresh",
       "kind": "independent",
       "answer": "fresh-independent-answer",
-      "rationale": "Compare the two versions",
-      "mistake": "Treating fast as fresh"
+      "rationale": "Compare the two versions.",
+      "mistake": "Avoid this mistake: treating fast as fresh.",
+      "change": "A reservation must remain valid when other customers act.",
+      "prompt": "A ticket app shows one seat left. Another customer buys it. The app still has a copy. Which result can you use for browsing? What must happen before promising the seat?",
+      "solution": "A labelled estimate may be acceptable for browsing if the user understands it can change. To promise a seat, have the authoritative system check and reserve it as one indivisible action. Even checking immediately before a separate reservation leaves room for another buyer to intervene. The copy alone cannot give this guarantee."
     }
   ],
   "claims": [
@@ -219,10 +241,7 @@
       "statement": "Savings require more than one hit in ten",
       "kind": "derived",
       "conditions": "Mean cost below 10 ms",
-      "inputs": [
-        "lookup",
-        "inputs"
-      ],
+      "inputs": ["lookup", "inputs"],
       "reasoning": "Ten checks cost 10 ms. Avoiding one 10 ms read offsets that cost. A strict saving requires more than one avoided read."
     },
     {
@@ -249,7 +268,15 @@
       "creator": "Microsoft",
       "published": "unknown",
       "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
-      "accessed": "2026-12-26"
+      "accessed": "2026-12-26",
+      "quality": {
+        "type": "Vendor pattern guide",
+        "authority": "First-party architecture guidance",
+        "currency": "Use for the documented pattern, not current latency measurements.",
+        "relevance": "Read path and consistency",
+        "limitations": "Implementation choices vary.",
+        "access": "inspected"
+      }
     },
     {
       "id": "aws",
@@ -257,7 +284,15 @@
       "title": "Caching challenges and strategies",
       "published": "2019-12-05",
       "accessed": "2026-12-26",
-      "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/"
+      "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/",
+      "quality": {
+        "type": "Engineering essay",
+        "authority": "Service operators describing production experience",
+        "currency": "Use for the documented pattern, not current latency measurements.",
+        "relevance": "Reuse and stale reads",
+        "limitations": "Workloads differ from the invented timings.",
+        "access": "inspected"
+      }
     }
   ],
   "figures": [
@@ -265,31 +300,19 @@
       "id": "fig-0",
       "section": "paths",
       "question": "What happens after each check?",
-      "concepts": [
-        "copy"
-      ],
+      "concepts": ["copy"],
       "spec": "figures/paths.spec.json",
       "alt": "Every request checks the copy. A hit returns it. On a miss the app reads the original, stores a copy and returns the value.",
-      "exports": [
-        "png",
-        "excalidraw",
-        "mmd"
-      ]
+      "exports": ["png", "excalidraw", "mmd"]
     },
     {
       "id": "fig-1",
       "section": "fresh",
       "question": "When is a hit stale?",
-      "concepts": [
-        "stale"
-      ],
+      "concepts": ["stale"],
       "spec": "figures/time.spec.json",
       "alt": "The app copies A. The original changes to B. A later hit still returns A.",
-      "exports": [
-        "png",
-        "excalidraw",
-        "mmd"
-      ]
+      "exports": ["png", "excalidraw", "mmd"]
     }
   ],
   "research": {
@@ -297,9 +320,7 @@
       {
         "goal": "g-paths",
         "question": "Who fills a missing entry?",
-        "claims": [
-          "lookup"
-        ],
+        "claims": ["lookup"],
         "challenge": "A read-through cache can fill itself. Does that apply here?",
         "conclusion": "The application fills it in this model.",
         "status": "answered"
@@ -307,10 +328,7 @@
       {
         "goal": "g-cost",
         "question": "How often must requests repeat before checking a copy pays?",
-        "claims": [
-          "threshold",
-          "reuse"
-        ],
+        "claims": ["threshold", "reuse"],
         "challenge": "Test all misses and a nonzero cost of filling the cache.",
         "conclusion": "The illustrative threshold is 10% hits. It changes when costs change.",
         "status": "limited",
@@ -319,9 +337,7 @@
       {
         "goal": "g-fresh",
         "question": "Can a hit return a wrong answer?",
-        "claims": [
-          "old"
-        ],
+        "claims": ["old"],
         "challenge": "Consider a write to the original during a copy's lifetime.",
         "conclusion": "A hit proves presence. Accuracy requires a freshness check or a suitable policy.",
         "status": "answered"
@@ -331,17 +347,13 @@
       {
         "method": "web",
         "query": "Read Microsoft Cache-Aside pattern, Solution and Consistency",
-        "kept": [
-          "azure"
-        ],
+        "kept": ["azure"],
         "decision": "Defines the actor and update boundary. No measured latency inferred."
       },
       {
         "method": "web",
         "query": "Find hit rate in AWS Caching challenges and strategies",
-        "kept": [
-          "aws"
-        ],
+        "kept": ["aws"],
         "decision": "Tests the model against workload and staleness considerations. Excludes unrelated cache fleet operations."
       }
     ]

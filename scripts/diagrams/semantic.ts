@@ -1,3 +1,4 @@
+import { freshDirectory } from "../core/filesystem.js";
 import { fontPath } from "../core/paths.js";
 import { createRequire } from "node:module";
 import type { ELK as Engine, ElkNode } from "elkjs/lib/elk-api.js";
@@ -6,7 +7,7 @@ import { Resvg } from "@resvg/resvg-js";
 import { parse } from "yaml";
 import { z } from "zod";
 import { join } from "node:path";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import {
   audit,
   pixelAudit,
@@ -92,6 +93,7 @@ export async function layout(g: Graph) {
     });
     const spec: DiagramSpec = {
       title: g.title,
+      direction: direction === "DOWN" ? "vertical" : "horizontal",
       alt: g.alt,
       width,
       height: Math.ceil(r.height! + 270),
@@ -158,7 +160,7 @@ export async function semantic(path: string, out: string) {
         throw Error("Connect isolated nodes before splitting");
     }
   }
-  mkdirSync(out, { recursive: false });
+  freshDirectory(out);
   for (const [i, s] of specs.entries()) {
     validateSpec(s);
     const base = join(out, "figure-" + (i + 1));

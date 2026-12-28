@@ -1,5 +1,5 @@
 import { checkCalculations } from "../verification/calculation.js";
-import { schema, type Study, type Diagnostic } from "./schema.js";
+import { schema, type Diagnostic } from "./schema.js";
 import { reviewResearch } from "./evidence.js";
 export * from "./schema.js";
 export { researchSummary } from "./evidence.js";

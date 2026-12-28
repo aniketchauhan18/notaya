@@ -125,12 +125,8 @@ export function delivery(
     stage: status === "failed" ? "blocked" : status === "incomplete" ? "provisional" : "available",
     approval: "pending",
     checks: {
-      research:
-        study?.schemaVersion === 1
-          ? "unavailable"
-          : check(RESEARCH_CODES),
-      claimLocations:
-        study?.schemaVersion === 3 ? check(CLAIM_LOCATION_CODES) : "unavailable",
+      research: study?.schemaVersion === 1 ? "unavailable" : check(RESEARCH_CODES),
+      claimLocations: study?.schemaVersion === 3 ? check(CLAIM_LOCATION_CODES) : "unavailable",
       exerciseStructure: check(EXERCISE_CODES, true, new Set(["EXERCISE_UNVERIFIED"])),
       numerical: check(
         NUMERICAL_CODES,

@@ -45,6 +45,7 @@ export interface Container {
   border: string;
 }
 export interface DiagramSpec {
+  direction?: "horizontal" | "vertical";
   title: string;
   width?: number;
   height?: number;

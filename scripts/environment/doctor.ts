@@ -4,7 +4,10 @@ import { mkdtempSync, existsSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildPdf } from "../pdf/build-pdf.js";
-export function doctor(args: string[]) {
+export function doctor(
+  args: string[],
+  output: (report: unknown) => void = (report) => console.log(JSON.stringify(report, null, 2)),
+) {
   const probe = (cmd: string) =>
     spawnSync(process.platform === "win32" ? "where" : "which", [cmd], {
       encoding: "utf8",
@@ -80,7 +83,7 @@ export function doctor(args: string[]) {
     browsing: "Check on host",
     repair: full ? undefined : [install, "npm run setup"],
   };
-  console.log(JSON.stringify(report, null, 2));
+  output(report);
   if (args.includes("--require")) {
     const target = args[args.indexOf("--require") + 1];
     const ok =

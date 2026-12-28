@@ -64,17 +64,28 @@ export function fitHeight(spec: DiagramSpec): number {
 export function edgeLabelPos(
   c: Connector,
   boxes: Box[],
+  width = 1600,
 ): { x: number; y: number; w: number; h: number; collides: boolean } {
   const w = (c.label ?? "").length * 30 * 0.38 + 16;
   const h = 36;
-  let best = { x: 0, y: 0, len: -1 };
+  let best = { x: 0, y: 0, len: -1, vertical: false };
   for (let i = 0; i + 1 < c.points.length; i++) {
     const a = c.points[i],
       b = c.points[i + 1];
     const len = Math.hypot(b.x - a.x, b.y - a.y);
-    if (len > best.len) best = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, len };
+    if (len > best.len)
+      best = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, len, vertical: a.x === b.x };
   }
   const candidates: { x: number; y: number }[] = [];
+  // Keep labels beside a vertical run, including in editors with transparent text backgrounds.
+  if (best.vertical) {
+    const side = best.x < width / 2 ? -1 : 1;
+    for (const dy of [h / 3, -h / 2, h])
+      for (const sign of [side, -side]) {
+        const x = best.x + sign * (w / 2 + 14);
+        if (x - w / 2 >= 12 && x + w / 2 <= width - 12) candidates.push({ x, y: best.y + dy });
+      }
+  }
   for (const dy of [-26, 34, -52, 60])
     for (const dx of [0, -60, 60, -120, 120]) candidates.push({ x: best.x + dx, y: best.y + dy });
   for (const cand of candidates) {
@@ -117,7 +128,7 @@ export function pixelAudit(spec: DiagramSpec): string[] {
         errors.push(`connector ${c.from}->${c.to} segment ${i} is zero-length`);
     }
   for (const c of spec.connectors)
-    if (c.label && edgeLabelPos(c, spec.boxes).collides)
+    if (c.label && edgeLabelPos(c, spec.boxes, spec.width).collides)
       errors.push(
         `edge label "${c.label}" on ${c.from}->${c.to} collides with a box; move boxes or shorten label`,
       );

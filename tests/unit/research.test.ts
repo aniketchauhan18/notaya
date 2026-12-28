@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validateStudy, researchSummary, type Study } from "../../scripts/research/study.js";
-const dir = "examples/learning/history";
+const dir = "tests/fixtures/history-v2";
 function sample(): Study {
   return JSON.parse(readFileSync(dir + "/study.json", "utf8"));
 }

@@ -28,36 +28,32 @@ uniquely identify the timetable we want.
 
 The original record lives in a store. The application keeps a second
 place, the \textbf{cache}, for reusable copies. Finding a usable copy is
-a \textbf{hit}. Finding none is a \textbf{miss}. In the cache-aside
-pattern, the application itself reads the store on a miss and saves a
-copy for reuse~\cite{azure}.
+a \textbf{hit}. Finding none is a \textbf{miss}. In cache-aside, the application handles a miss. \label{lookup}The app loads a missing item and populates the cache~\cite{azure}.
 
 \studyfigure{fig-0}{figures/paths.png}{Both routes pay for the check. Only a miss reaches the original.}
 
-\task{paths-worked}{Worked case} Start empty. Ask for route A twice.
-\task{paths-worked-answer}{Trace} First check, miss, read A, save A, return A.
-Second check, hit, return A. Two checks buy us one avoided read.
+\task{paths-worked}{Worked case} \notayamark{prompt-start}{paths-worked}Start empty. Ask for route A twice.\notayamark{prompt-end}{paths-worked}
+\task{paths-worked-answer}{Trace} \notayamark{answer-start}{paths-worked-answer}First check, miss, read A, save A, return A.
+Second check, hit, return A. Two checks buy us one avoided read.\notayamark{answer-end}{paths-worked-answer}
 
-\task{paths-guided}{Try with a hint} Now request B. Which key is present?
-\task{paths-guided-answer}{Check} Only A. The program checks B, misses and reads B.
+\task{paths-guided}{Try with a hint} \notayamark{prompt-start}{paths-guided}Now request B. Which key is present?\notayamark{prompt-end}{paths-guided} Hint: List the keys after each request.
+\task{paths-guided-answer}{Check} \notayamark{answer-start}{paths-guided-answer}Only A. The program checks B, misses and reads B.\notayamark{answer-end}{paths-guided-answer}
 
-\begin{practice}{paths-independent}{Problem 1} Start empty with room for two routes.
+\begin{practice}{paths-independent}{Problem 1} \notayamark{prompt-start}{paths-independent}Start empty with room for two routes.
 Request A, B, A. Nothing expires. Count checks and store reads. Who
-writes the copies?
+writes the copies?\notayamark{prompt-end}{paths-independent}
 \end{practice}
 
 \clearpage
 \lesson{cost}{When does the extra step pay?}
 Measure elapsed time in milliseconds (ms), each one a thousandth of a
-second. Suppose a check costs 1~ms and reading the original takes 10~ms.
-Requests happen one at a time. Ignore the time to save and return data.
-These are hypothetical inputs. Reading directly skips the check.
+second. Here are our invented timings. \label{inputs}A check costs 1 ms and an original read costs 10 ms. Requests run one at a time. Ignore the time to save and return data. Reading directly skips the check.
 
-\task{cost-worked}{Worked case} Eight of ten requests hit. How long does
-the average request take?
-\task{cost-worked-answer}{Count first} Ten checks take 10~ms. Two misses
+\task{cost-worked}{Worked case} \notayamark{prompt-start}{cost-worked}Eight of ten requests hit. How long does
+the average request take?\notayamark{prompt-end}{cost-worked}
+\task{cost-worked-answer}{Count first} \notayamark{answer-start}{cost-worked-answer}Ten checks take 10~ms. Two misses
 add 20~ms. Dividing the total of 30~ms by ten gives 3~ms per request.
-Reading directly would average 10~ms.
+Reading directly would average 10~ms.\notayamark{answer-end}{cost-worked-answer}
 
 \topicheading{Turn the count into a rule}
 The hit rate $h$ is the fraction of requests that hit. Each request
@@ -67,23 +63,21 @@ happens. Only misses require a read.
   \text{mean time in ms} = 1 + 10(1-h).
 \]
 For savings, $1+10(1-h)<10$. Expanding gives $11-10h<10$, hence
-$1<10h$, or $h>0.1$. At exactly one hit in ten, the avoided read
-pays for all ten checks and saves nothing.
+$1<10h$, or $h>0.1$. \label{threshold}Savings require more than one hit in ten. At one hit, the avoided read pays for all ten checks.
 
-\task{cost-guided}{Try the extremes} Set $h$ to zero and then one.
-\task{cost-guided-answer}{Check} Every request misses at zero, so it takes
+\task{cost-guided}{Try the extremes} \notayamark{prompt-start}{cost-guided}Set the hit rate to zero and then one.\notayamark{prompt-end}{cost-guided} Hint: Count the checks even when every request hits.
+\task{cost-guided-answer}{Check} \notayamark{answer-start}{cost-guided-answer}Every request misses at zero, so it takes
 11~ms. All hit at one, so it takes 1~ms. A reversed result usually
-means you charged hits for reading the original.
+means you charged hits for reading the original.\notayamark{answer-end}{cost-guided-answer}
 
-\begin{practice}{cost-independent}{Problem 2} The check now costs 4~ms. Three in
-ten requests hit. Does the cache help? Find the new break-even rate.
+\begin{practice}{cost-independent}{Problem 2} \notayamark{prompt-start}{cost-independent}The check now costs 4~ms. Three in
+ten requests hit. Does the cache help? Find the new break-even rate.\notayamark{prompt-end}{cost-independent}
 \end{practice}
 
 \Needspace{8\baselineskip}
 \topicheading{Where the rule stops}
 If each query asks for a unique result, the previous copy has little
-chance to help~\cite{aws}. This is a workload question. The 10\% threshold
-above belongs only to our invented timings.
+chance to help. \label{reuse}Repeated use of the same results matters for the hit rate. See the workload discussion in~\cite{aws}. The 10\% threshold applies only to our example. No production timings or workload measurements.
 
 If each miss also spends 2~ms saving the copy before returning, replace
 the 10 inside the product by 12. The direct read still costs 10.
@@ -94,29 +88,28 @@ can count the same time twice. Sketch the timeline first.
 \lesson{fresh}{How can a hit be wrong?}
 A key tells you which item you found. It does not tell you whether
 the item changed. A copy that no longer represents the current value
-is \textbf{stale}. An update outside the application can leave an old
-copy untouched~\cite{azure,aws}.
+is \textbf{stale}. \label{old}An external update can leave a stale copy~\cite{azure,aws}.
 
 \studyfigure{fig-1}{figures/time.png}{Time runs left to right. The original changes between saving and reading the copy.}
 \FloatBarrier
 
 \Needspace{7\baselineskip}
-\task{fresh-worked}{Worked case} At noon a timetable says 14:00.
+\task{fresh-worked}{Worked case} \notayamark{prompt-start}{fresh-worked}At noon a timetable says 14:00.
 At 12:01 the operator changes it to 13:45. At 12:02 your photo still
-says 14:00. Is the photo a hit?
-\task{fresh-worked-answer}{Diagnosis} Yes, the requested copy exists.
+says 14:00. Is the photo a hit?\notayamark{prompt-end}{fresh-worked}
+\task{fresh-worked-answer}{Diagnosis} \notayamark{answer-start}{fresh-worked-answer}Yes, the requested copy exists.
 You could still miss the train. Our speed calculation never compared
-the returned value with the current one.
+the returned value with the current one.\notayamark{answer-end}{fresh-worked-answer}
 
-\task{fresh-guided}{Try a time limit} Suppose copies expire five minutes
-after creation. Would the 12:02 lookup be safe?
-\task{fresh-guided-answer}{Check} No. Discarding the photo at 12:05
+\task{fresh-guided}{Try a time limit} \notayamark{prompt-start}{fresh-guided}Suppose copies expire five minutes
+after creation. Would the 12:02 lookup be safe?\notayamark{prompt-end}{fresh-guided} Hint: Compare the update time to the expiry time.
+\task{fresh-guided-answer}{Check} \notayamark{answer-start}{fresh-guided-answer}No. Discarding the photo at 12:05
 leaves a window of stale answers. A time limit constrains age, while
-checking the current version asks whether anything changed.
+checking the current version asks whether anything changed.\notayamark{answer-end}{fresh-guided-answer}
 
-\begin{practice}{fresh-independent}{Problem 3} A ticket app shows one seat left.
+\begin{practice}{fresh-independent}{Problem 3} \notayamark{prompt-start}{fresh-independent}A ticket app shows one seat left.
 Another customer buys it. The app still has a copy. Which result can
-you use for browsing? What must happen before promising the seat?
+you use for browsing? What must happen before promising the seat?\notayamark{prompt-end}{fresh-independent}
 \end{practice}
 
 \topicheading{Teach it back}
@@ -128,23 +121,21 @@ A lookup takes 2~ms, a direct read 8~ms and every other request misses.
 Predict the average. Would your answer prove a displayed balance is current?
 
 \answerkey{solutions}{Solutions and self-check}
-\task{paths-independent-answer}{1. Trace} Three requests mean three checks.
+\task{paths-independent-answer}{1. Trace} \notayamark{answer-start}{paths-independent-answer}Three requests mean three checks.
 A and B each cause one store read and one copy written by the app. The
 last A hits. If you counted only two checks, retrace the common box
-in Figure~\ref{fig-0}.
+in the first diagram.\notayamark{answer-end}{paths-independent-answer}
 
-\task{cost-independent-answer}{2. Predict} Pay 4~ms every time and 10~ms
-on seven out of ten requests. The mean is $4+0.7(10)=11$ ms, slower
-than the 10~ms direct read. Equality requires $4+10(1-h)=10$, so
+\task{cost-independent-answer}{2. Predict} \notayamark{answer-start}{cost-independent-answer}The cache is slower at 11~ms per request. The break-even hit rate is 0.4.\notayamark{answer-end}{cost-independent-answer} Pay 4~ms every time and 10~ms on seven out of ten requests. The mean is $4+0.7(10)=11$ ms. Equality requires $4+10(1-h)=10$, so
 $h=0.4$. More than four hits in ten are needed for savings.
 If you used the earlier threshold, identify the input that changed.
 
-\task{fresh-independent-answer}{3. Decide} A labelled estimate may be
+\task{fresh-independent-answer}{3. Decide} \notayamark{answer-start}{fresh-independent-answer}A labelled estimate may be
 acceptable for browsing if the user understands it can change. To
 promise a seat, have the authoritative system check and reserve it as
 one indivisible action. Even checking immediately before a separate
 reservation leaves room for another buyer to intervene. The copy
-alone cannot give this guarantee.
+alone cannot give this guarantee.\notayamark{answer-end}{fresh-independent-answer}
 
 \begin{thebibliography}{9}\raggedright
 \bibitem{azure} Microsoft, Cache-Aside pattern. See Solution and the

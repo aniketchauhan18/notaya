@@ -67,3 +67,20 @@ test("caps unstable builds and rejects unsupported engine", (t) => {
   assert.throws(() => buildPdf("assets/latex/notes-template.tex", engine), /5 passes/);
   assert.throws(() => buildPdf("assets/latex/notes-template.tex", "tectonic"), /unsupported/);
 });
+
+test("times out a stalled engine and can retry", { skip: process.platform === "win32" }, (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "slow-tool-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const engine = join(dir, "slow");
+  writeFileSync(engine, "#!/bin/sh\nexec sleep 10\n", { mode: 0o700 });
+  const previous = process.env.NOTAYA_TIMEOUT_MS;
+  try {
+    process.env.NOTAYA_TIMEOUT_MS = "100";
+    assert.throws(() => buildPdf("assets/latex/notes-template.tex", engine), /ETIMEDOUT/);
+  } finally {
+    if (previous === undefined) delete process.env.NOTAYA_TIMEOUT_MS;
+    else process.env.NOTAYA_TIMEOUT_MS = previous;
+  }
+  if (spawnSync("which", ["pdflatex"]).status === 0)
+    assert.ok(buildPdf("assets/latex/notes-template.tex", "pdflatex", dir).ok);
+});

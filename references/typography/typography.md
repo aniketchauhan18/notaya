@@ -12,7 +12,7 @@ Open with a title, introduction and objectives on the first page. Follow the [pr
 
 | Element | Treatment | Inspect |
 |---|---|---|
-| Page | A4, 22 mm sides, 22 mm top, 24 mm bottom | About 166 mm text column, clear binding and footer |
+| Page | A4, 28 mm sides, 22 mm top, 24 mm bottom | About 154 mm text column, clear binding and footer |
 | Body | Upright Latin Modern, 12 pt body, line spread 1.1 | Comfortable tracking across a full line, no large word gaps |
 | Paragraph | Justified, zero first-line indent, 6 pt paragraph gap, ragged bottom | Align every paragraph with the left edge of its text block |
 | Opening | Centred 27 pt bold title, 14 pt Roman subtitle, objectives and short contents | Break a long title into meaningful phrases |

@@ -1,21 +1,16 @@
-import { resource, fontPath } from "../core/paths.js";
-import { compactContents, parseInline, type InlineToken } from "../authoring/author.js";
+import { previewHashes, previousPreview } from "../pdf/preview-cleanup.js";
+import { toolTimeout } from "../core/process.js";
+import { compactContents } from "../authoring/author.js";
 import { manuscript } from "../authoring/manuscript.js";
 import { delivery } from "./delivery.js";
 import { profileStyle } from "../pdf/profiles.js";
 import { checkEquations } from "./calculation.js";
 import { passages } from "../research/passage.js";
-import {
-  checkLayout,
-  exerciseBlocks,
-  navigation,
-  type ExerciseSegment,
-} from "../pdf/layout-check.js";
+import { checkLayout, exerciseBlocks, navigation } from "../pdf/layout-check.js";
 import { previews } from "../pdf/page-review.js";
 import { inspectTypography } from "../pdf/typography.js";
 import {
   cpSync,
-  mkdirSync,
   copyFileSync,
   existsSync,
   lstatSync,
@@ -35,224 +30,17 @@ import {
   type Study,
   type Diagnostic,
 } from "../research/study.js";
-import { validateSpec, audit, pixelAudit, textOverflows, renderPng } from "../diagrams/diagrams.js";
 import { toExcalidraw } from "../diagrams/exports/export-excalidraw.js";
 import { toMermaid } from "../diagrams/exports/export-mermaid.js";
 import { buildPdf, notesStyle } from "../pdf/build-pdf.js";
-import { createHash } from "node:crypto";
-
-// A digest binds the staged inputs, auxiliary data and exports to this run.
-// It detects accidental edits between compilation and verification.
-function digest(file: string) {
-  return createHash("sha256").update(readFileSync(file)).digest("hex");
-}
-function manifest(root: string) {
-  const files: Record<string, string> = {};
-  function collect(dir: string) {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) collect(path);
-      else if (entry.isFile() && path !== join(root, "build.json"))
-        files[relative(root, path)] = digest(path);
-    }
-  }
-  collect(root);
-  return files;
-}
-
+import { digest, manifest } from "./manifest.js";
+import { figure, renderFigures } from "./figures.js";
+import { exerciseSegmentsMatch } from "./exercises.js";
+export * from "./exercises.js";
+export { renderFigures } from "./figures.js";
 const read = (path: string) => readFileSync(path, "utf8");
-export function normalizePrintedText(v: string) {
-  return v
-    .normalize("NFKC")
-    .replace(/[“”]/g, '"')
-    .replace(/[‘’]/g, "'")
-    .replace(/[−–]/g, "-")
-    .replace(/\u02dc/g, "~")
-    .replace(/\u00a0/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-export function expectedExerciseText(
-  raw: string,
-  calculations?: Study["calculations"],
-): { text: string; unresolved: boolean } {
-  let unresolved = false;
-  let tokens: InlineToken[];
-  try {
-    tokens = parseInline(raw);
-  } catch {
-    return { text: "", unresolved: true };
-  }
-  const render = (list: InlineToken[]): string =>
-    list
-      .map((tok) => {
-        switch (tok.kind) {
-          case "text":
-            return tok.value
-              .normalize("NFKC")
-              .replace(/[“”]/g, '"')
-              .replace(/[‘’]/g, "'")
-              .replace(/[−–]/g, "-")
-              .replace(/\u00a0/g, " ");
-          case "escape":
-          case "url":
-            return tok.value;
-          case "code":
-            return tok.value.normalize("NFKC");
-          case "value": {
-            const c = calculations?.find((x) => x.id === tok.id);
-            return c ? c.expected + (c.unit ? " " + c.unit : "") : "";
-          }
-          case "bold":
-          case "italic":
-            return render(tok.tokens);
-          case "math":
-            if (/\\[a-zA-Z]+/.test(tok.value)) unresolved = true;
-            return tok.value
-              .normalize("NFKC")
-              .replace(/[−–]/g, "-")
-              .replace(/\u00a0/g, " ");
-        }
-      })
-      .join("");
-  const text = render(tokens).replace(/\s+/g, " ").trim();
-  return { text, unresolved };
-}
-export function exerciseTextMatches(
-  actualRaw: string,
-  expectedRaw: string,
-  field: "prompt" | "solution",
-  calculations?: Study["calculations"],
-) {
-  const actual = normalizePrintedText(actualRaw);
-  const { text: expected, unresolved } = expectedExerciseText(expectedRaw, calculations);
-  if (unresolved) return true;
-  if (field === "prompt")
-    return actual === expected || (!expected.endsWith("?") && actual === expected + "?");
-  return actual === expected;
-}
-export function expectedExerciseSegments(
-  raw: string,
-  calculations?: Study["calculations"],
-): { segments: ExerciseSegment[]; unresolved: boolean } {
-  let unresolved = false;
-  let tokens: InlineToken[];
-  try {
-    tokens = parseInline(raw);
-  } catch {
-    return { segments: [], unresolved: true };
-  }
-  const segments: ExerciseSegment[] = [];
-  const pushProse = (text: string) => {
-    const clean = text
-      .normalize("NFKC")
-      .replace(/[“”]/g, '"')
-      .replace(/[‘’]/g, "'")
-      .replace(/[−–]/g, "-")
-      .replace(/\u00a0/g, " ");
-    if (!clean) return;
-    const prev = segments[segments.length - 1];
-    if (prev && prev.kind === "prose") prev.text += clean;
-    else segments.push({ kind: "prose", text: clean });
-  };
-  const walk = (list: InlineToken[]) => {
-    for (const tok of list) {
-      switch (tok.kind) {
-        case "text":
-          pushProse(tok.value);
-          break;
-        case "escape":
-        case "url":
-          pushProse(tok.value);
-          break;
-        case "code":
-          segments.push({ kind: "code", text: tok.value.normalize("NFKC") });
-          break;
-        case "value": {
-          const c = calculations?.find((x) => x.id === tok.id);
-          pushProse(c ? c.expected + (c.unit ? " " + c.unit : "") : "");
-          break;
-        }
-        case "bold":
-        case "italic":
-          walk(tok.tokens);
-          break;
-        case "math":
-          if (/\\[a-zA-Z]+/.test(tok.value)) unresolved = true;
-          pushProse(tok.value);
-          break;
-      }
-    }
-  };
-  walk(tokens);
-  for (const s of segments) {
-    if (s.kind === "prose") s.text = s.text.replace(/\s+/g, " ").trim();
-  }
-  return {
-    segments: segments.filter((s) => s.kind === "code" || s.text.length > 0),
-    unresolved,
-  };
-}
-export function exerciseSegmentsMatch(
-  actualSegments: ExerciseSegment[],
-  expectedRaw: string,
-  field: "prompt" | "solution",
-  calculations?: Study["calculations"],
-): "match" | "mismatch" | "unverified" {
-  const { segments: expected, unresolved } = expectedExerciseSegments(expectedRaw, calculations);
-  if (unresolved) return "unverified";
-  const actualCode = actualSegments.filter((s) => s.kind === "code");
-  const expectedCode = expected.filter((s) => s.kind === "code");
-  if (!expectedCode.length && !actualCode.length) {
-    const actualText = actualSegments.map((s) => s.text).join(" ");
-    return exerciseTextMatches(actualText, expectedRaw, field, calculations) ? "match" : "mismatch";
-  }
-  if (actualCode.length !== expectedCode.length || actualCode.some((c) => c.ambiguous)) {
-    return "unverified";
-  }
-  for (let i = 0; i < expectedCode.length; i++) {
-    const actualText = actualCode[i].text.normalize("NFKC").replace(/\u02dc/g, "~");
-    const expectedText = expectedCode[i].text;
-    if (actualCode[i].wrapped && / {2,}|^ | $/.test(expectedText)) {
-      if (actualText !== expectedText) return "unverified";
-    } else if (actualText !== expectedText) {
-      return "mismatch";
-    }
-  }
-  const actualProse = normalizePrintedText(
-    actualSegments
-      .filter((s) => s.kind === "prose")
-      .map((s) => s.text)
-      .join(" "),
-  );
-  const expectedProse = normalizePrintedText(
-    expected
-      .filter((s) => s.kind === "prose")
-      .map((s) => s.text)
-      .join(" "),
-  );
-  if (actualProse === expectedProse) return "match";
-  if (
-    field === "prompt" &&
-    !expectedRaw.trim().endsWith("?") &&
-    (actualProse === (expectedProse ? expectedProse + "?" : "?") ||
-      actualProse === (expectedProse ? expectedProse + " ?" : "?"))
-  ) {
-    return "match";
-  }
-  return "mismatch";
-}
 const write = (path: string, value: unknown) =>
   writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
-type Figure = Study["figures"][number];
-function figure(root: string, f: Figure) {
-  const path = local(root, f.spec),
-    spec = validateSpec(JSON.parse(read(path)));
-  const defects = [...audit(spec), ...pixelAudit(spec), ...textOverflows(spec)];
-  if (spec.alt !== f.alt) defects.push("alt text differs");
-  if (defects.length) throw Error(f.id + ": " + defects.join(", "));
-  return { base: path.slice(0, -".spec.json".length), spec };
-}
 function compileGuide(root: string, study: Study) {
   const tex = join(root, "main.tex");
   if (study.profile !== "compact" || !existsSync(join(root, "guide.yaml"))) return buildPdf(tex);
@@ -283,6 +71,7 @@ export function buildExample(
   out: string,
   cache?: string,
   authorWarnings: Diagnostic[] = [],
+  extrasRequested = false,
 ) {
   const root = resolve(out);
   if (existsSync(root)) throw Error("Choose a fresh output directory: " + root);
@@ -320,6 +109,7 @@ export function buildExample(
   write(join(root, "build.json"), {
     ...result,
     ...(authorWarnings.length ? { authorWarnings } : {}),
+    ...(extrasRequested ? { extrasRequested } : {}),
     files: manifest(root),
   });
   return result;
@@ -330,6 +120,7 @@ export async function verifyGuide(path: string, pdf: string) {
   const fail = (code: string, path: string, message: string) => {
     errors.push({ code, path, message });
   };
+  let preview: string | undefined;
   let layout;
   let pdfDigest;
   let learning;
@@ -434,6 +225,7 @@ export async function verifyGuide(path: string, pdf: string) {
           await execute(cmd, args, {
             encoding: "utf8",
             env: { ...process.env, LC_ALL: "C" },
+            timeout: toolTimeout(),
             maxBuffer: 64 * 1024 * 1024,
           })
         ).stdout;
@@ -441,7 +233,7 @@ export async function verifyGuide(path: string, pdf: string) {
       if (!count) throw Error("No readable pages");
       // Independent, read-only inspections share the same PDF. Wait for all
       // children even on failure so no preview writer outlives verification.
-      const preview = mkdtempSync(join(root, "pages-"));
+      preview = mkdtempSync(join(root, "pages-"));
       const checks = await Promise.allSettled([
         run("pdftotext", [input, "-"]),
         run("pdftotext", ["-bbox-layout", input, "-"]),
@@ -526,6 +318,7 @@ export async function verifyGuide(path: string, pdf: string) {
       write(join(preview, "tiles.json"), tiles);
       layout = {
         index,
+        previewHashes: previewHashes(preview),
         pages: checked.summary,
         findings: checked.findings,
         figures: s.figures.length ? "checked" : "inapplicable",
@@ -572,46 +365,9 @@ export async function verifyGuide(path: string, pdf: string) {
     contentReview: "pending",
     visualReview: "pending",
   };
+  const old = layout ? previousPreview(root) : undefined;
   write(join(root, "verification.json"), report);
+  if (old) rmSync(old, { recursive: true, force: true });
+  if (preview && !layout) rmSync(preview, { recursive: true, force: true });
   return report;
-}
-export function renderFigures(root: string, study: Study, cache?: string) {
-  for (const f of study.figures) {
-    const { base, spec } = figure(root, f);
-    if (!cache) {
-      renderPng(spec, base + ".png");
-    } else {
-      const key = createHash("sha256").update(JSON.stringify(spec));
-      for (const path of [
-        ...(import.meta.url.endsWith(".ts")
-          ? ["diagrams", "geometry", "text-measurement"].map((name) =>
-              resource("scripts/diagrams", name + ".ts"),
-            )
-          : [resource("scripts/build-id")]),
-        resource("package-lock.json"),
-        fontPath,
-      ])
-        key.update(readFileSync(path));
-      const folder = join(cache, key.digest("hex"));
-      const files = [".png", ".svg"];
-      const receipt = join(folder, "hashes.json");
-      if (
-        existsSync(receipt) &&
-        files.every(
-          (ext) =>
-            existsSync(join(folder, "image" + ext)) &&
-            digest(join(folder, "image" + ext)) === JSON.parse(read(receipt))[ext],
-        )
-      ) {
-        for (const ext of files) copyFileSync(join(folder, "image" + ext), base + ext);
-      } else {
-        renderPng(spec, base + ".png");
-        mkdirSync(folder, { recursive: true });
-        for (const ext of files) copyFileSync(base + ext, join(folder, "image" + ext));
-        write(receipt, Object.fromEntries(files.map((ext) => [ext, digest(base + ext)])));
-      }
-    }
-    write(base + ".excalidraw", toExcalidraw(spec));
-    if (f.exports.includes("mmd")) writeFileSync(base + ".mmd", toMermaid(spec));
-  }
 }

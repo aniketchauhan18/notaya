@@ -1,3 +1,4 @@
+import { toolTimeout } from "../core/process.js";
 import { resource } from "../core/paths.js";
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join, resolve, delimiter } from "node:path";
@@ -35,6 +36,7 @@ export function buildPdf(tex: string, engine = "pdflatex", output?: string) {
       cwd: where,
       env,
       encoding: "utf8",
+      timeout: toolTimeout(),
       maxBuffer: 16 * 1024 * 1024,
     });
     if (result.error)

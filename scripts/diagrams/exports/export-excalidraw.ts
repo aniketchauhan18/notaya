@@ -70,17 +70,24 @@ export function toExcalidraw(rawSpec: DiagramSpec): object {
   seed = 7;
   const spec = centerSpec(rawSpec);
   const elements: El[] = [];
-  const boxIds = new Map<string, string>();
+  const boxes = new Map<string, El>();
+  const used = new Set(spec.boxes.map((b) => b.id));
+  function allocate(name: string) {
+    let id = name;
+    for (let i = 1; used.has(id); i++) id = name + "-" + i;
+    used.add(id);
+    return id;
+  }
 
-  elements.push(textEl("title", 0, 20, spec.width ?? 1600, spec.title, 36, null));
+  elements.push(textEl(allocate("title"), 0, 20, spec.width ?? 1600, spec.title, 36, null));
 
   for (const [i, c] of (spec.containers ?? []).entries()) {
-    const el = base(`container-${i}`, "rectangle", c.x, c.y, c.w, c.h);
+    const el = base(allocate(`container-${i}`), "rectangle", c.x, c.y, c.w, c.h);
     el.backgroundColor = c.fill;
     el.strokeColor = c.border;
     el.strokeStyle = "dashed";
     elements.push(el);
-    elements.push(textEl(`container-${i}-label`, c.x, c.y + 8, c.w, c.label, 20, null));
+    elements.push(textEl(allocate(`container-${i}-label`), c.x, c.y + 8, c.w, c.label, 20, null));
   }
 
   for (const b of spec.boxes) {
@@ -88,50 +95,65 @@ export function toExcalidraw(rawSpec: DiagramSpec): object {
       b.shape === "ellipse" ? "ellipse" : b.shape === "diamond" ? "diamond" : "rectangle";
     const el = base(b.id, type, b.x, b.y, b.w, b.h);
     el.backgroundColor = b.fill;
-    el.boundElements = [{ id: `${b.id}-text`, type: "text" }];
+    const textId = allocate(b.id + "-text");
+    el.boundElements = [{ id: textId, type: "text" }];
     elements.push(el);
-    boxIds.set(b.id, b.id);
-    elements.push(
-      textEl(`${b.id}-text`, b.x + 10, b.y + b.h / 2 - 20, b.w - 20, b.label, 24, b.id),
-    );
+    boxes.set(b.id, el);
+    elements.push(textEl(textId, b.x + 10, b.y + b.h / 2 - 20, b.w - 20, b.label, 24, b.id));
   }
 
   for (const [i, c] of spec.connectors.entries()) {
-    const [p0, ...rest] = c.points;
+    const [p0] = c.points;
     const points = c.points.map((p) => [p.x - p0.x, p.y - p0.y]);
     const xs = points.map((p) => p[0]),
       ys = points.map((p) => p[1]);
     const el = base(
-      `arrow-${i}`,
+      allocate(`arrow-${i}`),
       "arrow",
       p0.x,
       p0.y,
       Math.max(...xs) - Math.min(...xs),
       Math.max(...ys) - Math.min(...ys),
     );
-    el.roundness = { type: 2 };
+    el.roundness = null;
     el.strokeColor = c.color ?? "#1e1e1e";
     el.points = points;
     el.lastCommittedPoint = null;
-    el.startBinding = boxIds.has(c.from)
+    el.startBinding = boxes.has(c.from)
       ? { elementId: c.from, focus: 0, gap: 4, fixedPoint: null }
       : null;
-    el.endBinding = boxIds.has(c.to)
+    el.endBinding = boxes.has(c.to)
       ? { elementId: c.to, focus: 0, gap: 4, fixedPoint: null }
       : null;
     el.startArrowhead = null;
-    el.endArrowhead = "arrow";
+    el.endArrowhead = c.noArrow ? null : "arrow";
+    if (c.dashed) el.strokeStyle = "dashed";
+    if (c.noArrow && c.from === c.to) {
+      el.type = "line";
+      el.startBinding = el.endBinding = null;
+    } else
+      for (const id of new Set([c.from, c.to])) {
+        const box = boxes.get(id);
+        if (box) (box.boundElements as unknown[]).push({ id: el.id, type: "arrow" });
+      }
     elements.push(el);
     if (c.label) {
-      const { x, y, w } = edgeLabelPos(c, spec.boxes);
-      elements.push(textEl(`arrow-${i}-label`, x - w / 2, y - 25, w, c.label, 20, null));
+      const { x, y, w } = edgeLabelPos(c, spec.boxes, spec.width);
+      elements.push(textEl(allocate(`arrow-${i}-label`), x - w / 2, y - 25, w, c.label, 20, null));
     }
-    void rest;
   }
 
   if (spec.footer) {
     elements.push(
-      textEl("footer", 0, (spec.height ?? 920) - 70, spec.width ?? 1600, spec.footer, 24, null),
+      textEl(
+        allocate("footer"),
+        0,
+        (spec.height ?? 920) - 70,
+        spec.width ?? 1600,
+        spec.footer,
+        24,
+        null,
+      ),
     );
   }
 
@@ -145,10 +167,17 @@ export function toExcalidraw(rawSpec: DiagramSpec): object {
   };
 }
 
-if (process.argv[1]?.split(/[\\/]/).pop()?.match(/^export-excalidraw\.[tj]s$/)) {
+if (
+  process.argv[1]
+    ?.split(/[\\/]/)
+    .pop()
+    ?.match(/^export-excalidraw\.[tj]s$/)
+) {
   const [specPath, outPath] = process.argv.slice(2);
   if (!specPath || !outPath) {
-    console.error("Usage: npx tsx scripts/diagrams/exports/export-excalidraw.ts <spec.json> <out.excalidraw>");
+    console.error(
+      "Usage: npx tsx scripts/diagrams/exports/export-excalidraw.ts <spec.json> <out.excalidraw>",
+    );
     process.exit(2);
   }
   const spec = validateSpec(JSON.parse(readFileSync(specPath, "utf8")));

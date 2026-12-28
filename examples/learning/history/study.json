@@ -1,17 +1,13 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "topic": "Why did western imperial rule end?",
   "audience": "Beginner familiar with governments",
   "depth": "full",
   "sourceMode": "web",
   "scope": "Political change in the fifth-century West",
-  "exclusions": [
-    "Complete regional chronologies"
-  ],
+  "exclusions": ["Complete regional chronologies"],
   "researchDate": "2026-12-26",
-  "gaps": [
-    "Secondary accounts only. Relative importance of causes remains disputed."
-  ],
+  "gaps": ["Secondary accounts only. Relative importance of causes remains disputed."],
   "stopReason": "Sources cover chronology and competing mechanisms. Evidence cannot rank causes confidently.",
   "sections": [
     {
@@ -38,15 +34,21 @@
       "id": "office",
       "name": "Imperial office",
       "assumed": false,
-      "requires": []
+      "requires": [],
+      "definition": "A position that successive people can hold.",
+      "motivation": "Identify what changed in 476.",
+      "boundary": "An office can disappear while local customs persist.",
+      "misconception": "One date explains every regional change."
     },
     {
       "id": "capacity",
       "name": "Fiscal capacity",
       "assumed": false,
-      "requires": [
-        "office"
-      ]
+      "requires": ["office"],
+      "definition": "The ability to collect and direct resources.",
+      "motivation": "Explain how loss of revenue could affect defence.",
+      "boundary": "Other income may replace a loss.",
+      "misconception": "Two changes in sequence prove causation."
     }
   ],
   "goals": [
@@ -54,17 +56,13 @@
       "id": "g-event",
       "section": "event",
       "task": "Distinguish an event from a process",
-      "concepts": [
-        "office"
-      ]
+      "concepts": ["office"]
     },
     {
       "id": "g-pressure",
       "section": "pressure",
       "task": "Compare rival explanations",
-      "concepts": [
-        "capacity"
-      ]
+      "concepts": ["capacity"]
     }
   ],
   "exercises": [
@@ -73,48 +71,64 @@
       "goal": "g-event",
       "kind": "worked",
       "answer": "event-worked-answer",
-      "rationale": "A ruler and a society can change at different rates",
-      "mistake": "Treating a date as a cause"
+      "rationale": "A ruler and a society can change at different rates.",
+      "mistake": "Avoid this mistake: treating a date as a cause.",
+      "prompt": "Does a date for the end of an office tell us when its government stopped controlling every province?",
+      "solution": "No. A government can lose the ability to enforce orders in one province while still appointing officials elsewhere. We would need local evidence of enforcement or payments, alongside the list of officeholders."
     },
     {
       "id": "event-guided",
       "goal": "g-event",
       "kind": "guided",
       "answer": "event-guided-answer",
-      "rationale": "A ruler and a society can change at different rates",
-      "mistake": "Treating a date as a cause"
+      "rationale": "A ruler and a society can change at different rates.",
+      "mistake": "Avoid this mistake: treating a date as a cause.",
+      "hint": "Separate the maker of the pot from the tax collector.",
+      "prompt": "Suppose someone found a Roman-style pot in a later settlement. Which question could the pot help answer?",
+      "solution": "Its form and date might help trace craft traditions. It cannot identify who collected taxes there. The same object can be relevant to one question and weak evidence for another."
     },
     {
       "id": "event-independent",
       "goal": "g-event",
       "kind": "independent",
       "answer": "event-independent-answer",
-      "rationale": "A ruler and a society can change at different rates",
-      "mistake": "Treating a date as a cause"
+      "rationale": "A ruler and a society can change at different rates.",
+      "mistake": "Avoid this mistake: treating a date as a cause.",
+      "change": "The evidence concerns legal wording after 476.",
+      "prompt": "Imagine a securely dated local record from 490 showing continued use of a Roman legal formula. What would it challenge? Does it disprove the conventional date?",
+      "solution": "The record would challenge a claim that every Roman administrative practice disappeared in 476. A successor government could retain a useful formula. Evidence of who authorised the record would be more informative about the office. Revisit the difference between an office, a person and a practice in the first lesson."
     },
     {
       "id": "pressure-worked",
       "goal": "g-pressure",
       "kind": "worked",
       "answer": "pressure-worked-answer",
-      "rationale": "Test predictions against evidence",
-      "mistake": "Attributing every change to one cause"
+      "rationale": "Test predictions against evidence.",
+      "mistake": "Avoid this mistake: attributing every change to one cause.",
+      "prompt": "How could a territorial loss make later losses more likely?",
+      "solution": "Less income could mean fewer supplies, making other territory harder to defend. This is an inference. Replacement income or cheaper arrangements could interrupt the chain. It explains how a shock might spread without establishing the initial cause."
     },
     {
       "id": "pressure-guided",
       "goal": "g-pressure",
       "kind": "guided",
       "answer": "pressure-guided-answer",
-      "rationale": "Test predictions against evidence",
-      "mistake": "Attributing every change to one cause"
+      "rationale": "Test predictions against evidence.",
+      "mistake": "Avoid this mistake: attributing every change to one cause.",
+      "hint": "Find the link between income and supplies.",
+      "prompt": "What if supplies remained steady after the loss?",
+      "solution": "The proposed supply mechanism would need revision. Other effects of the conflict could still matter."
     },
     {
       "id": "pressure-independent",
       "goal": "g-pressure",
       "kind": "independent",
       "answer": "pressure-independent-answer",
-      "rationale": "Test predictions against evidence",
-      "mistake": "Attributing every change to one cause"
+      "rationale": "Test predictions against evidence.",
+      "mistake": "Avoid this mistake: attributing every change to one cause.",
+      "change": "A second province provides a comparison.",
+      "prompt": "Suppose records show that tax receipts fell before troop supplies fell in one province. A neighbour kept both stable despite similar raids. Which evidence would you seek next? Can the sequence alone settle the argument?",
+      "solution": "The ordering fits the proposed chain. Look for accounts showing how supplies were paid for, whether transfers made up the shortfall next door, and whether the two provinces kept equally complete records. Fighting could have disrupted both collection and transport. A time sequence alone cannot exclude that alternative."
     }
   ],
   "claims": [
@@ -189,7 +203,15 @@
       "creator": "Donald L. Wasson",
       "published": "2018-04-12",
       "url": "https://www.worldhistory.org/article/835/fall-of-the-western-roman-empire/",
-      "accessed": "2026-12-26"
+      "accessed": "2026-12-26",
+      "quality": {
+        "type": "Historical overview",
+        "authority": "Named author in a history encyclopedia",
+        "currency": "Historical interpretation as published in 2018-04-12.",
+        "relevance": "Date convention",
+        "limitations": "Broad chronology cannot establish local conditions.",
+        "access": "inspected"
+      }
     },
     {
       "id": "gillett",
@@ -197,7 +219,15 @@
       "creator": "Andrew Gillett",
       "published": "2007",
       "url": "https://scholarworks.iu.edu/journals/index.php/tmr/article/view/16453",
-      "accessed": "2026-12-26"
+      "accessed": "2026-12-26",
+      "quality": {
+        "type": "Scholarly book review",
+        "authority": "Historian reviewing competing accounts",
+        "currency": "Historical interpretation as published in 2007.",
+        "relevance": "Taxation and military explanations",
+        "limitations": "A single review mediates the books discussed.",
+        "access": "inspected"
+      }
     }
   ],
   "figures": [],
@@ -206,9 +236,7 @@
       {
         "goal": "g-event",
         "question": "What can the date 476 establish?",
-        "claims": [
-          "year"
-        ],
+        "claims": ["year"],
         "challenge": "Could local practices continue after a political change?",
         "conclusion": "The date marks a political transition. It cannot date every local change.",
         "status": "answered"
@@ -216,10 +244,7 @@
       {
         "goal": "g-pressure",
         "question": "Can outside pressure alone account for the loss of control?",
-        "claims": [
-          "tax",
-          "shock"
-        ],
+        "claims": ["tax", "shock"],
         "challenge": "How far do decisions inside the empire and lost revenue modify this account?",
         "conclusion": "A chain from territorial losses to reduced resources is plausible. Relative importance remains disputed.",
         "status": "limited",
@@ -230,17 +255,13 @@
       {
         "method": "web",
         "query": "Read Wasson on the fall of the Western Roman Empire",
-        "kept": [
-          "wasson"
-        ],
+        "kept": ["wasson"],
         "decision": "Use for conventional chronology only."
       },
       {
         "method": "web",
         "query": "Western Roman Empire fall interpretations taxes army north africa 476 continuity historians site:edu OR site:ac.uk OR site:openstax.org",
-        "kept": [
-          "gillett"
-        ],
+        "kept": ["gillett"],
         "decision": "Use the review to compare interpretations. Books discussed were not read directly."
       }
     ]

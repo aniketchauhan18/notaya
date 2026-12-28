@@ -90,7 +90,10 @@ for (const mode of ["short", "long", "broken"])
     assert.equal(result.marks.filter((m) => m.kind === "image-left").length, 2);
     for (const id of ["first", "second"]) {
       const markers = result.marks.filter((m) => m.id === id);
-      assert.deepEqual(markers.map((m) => m.kind), ["image-left", "image-right", "caption-start", "caption-end"]);
+      assert.deepEqual(
+        markers.map((m) => m.kind),
+        ["image-left", "image-right", "caption-start", "caption-end"],
+      );
       assert.equal(new Set(markers.map((m) => m.page)).size, 1);
       assert.equal(readFileSync(base + ".aux", "utf8").split("\\newlabel{" + id + "}").length, 2);
     }

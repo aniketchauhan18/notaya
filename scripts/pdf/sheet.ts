@@ -1,3 +1,5 @@
+import { toolTimeout } from "../core/process.js";
+import { freshDirectory } from "../core/filesystem.js";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -11,7 +13,7 @@ import { previews } from "./page-review.js";
 export function sheet(src: string, out: string) {
   const text = readFileSync(src, "utf8").trim();
   if (!text) throw Error("Supply the text to typeset");
-  mkdirSync(out);
+  freshDirectory(out);
   const tex = join(out, "main.tex"),
     pdf = join(out, "main.pdf");
   writeFileSync(
@@ -37,14 +39,22 @@ export function sheet(src: string, out: string) {
   const build = buildPdf(tex);
   if (build.pages !== 1 || /Overfull/.test(readFileSync(join(out, "main.log"), "utf8")))
     throw Error("PAGE_BUDGET: shorten the sheet before delivery");
-  const xml = execFileSync("pdftotext", ["-bbox-layout", pdf, "-"], { encoding: "utf8" });
+  const xml = execFileSync("pdftotext", ["-bbox-layout", pdf, "-"], {
+    timeout: toolTimeout(),
+    encoding: "utf8",
+  });
   const size = /<page width="([\d.]+)" height="([\d.]+)">/.exec(xml);
   if (!size || Math.abs(Number(size[1]) - 842) > 1 || Math.abs(Number(size[2]) - 595) > 1)
     throw Error("Unexpected sheet geometry");
-  const inspection = inspectTypography(xml, execFileSync("pdffonts", [pdf], { encoding: "utf8" }));
+  const inspection = inspectTypography(
+    xml,
+    execFileSync("pdffonts", [pdf], { timeout: toolTimeout(), encoding: "utf8" }),
+  );
   const dir = join(out, "pages");
   mkdirSync(dir);
-  execFileSync("pdftoppm", ["-png", "-r", "100", pdf, join(dir, "page")]);
+  execFileSync("pdftoppm", ["-png", "-r", "100", pdf, join(dir, "page")], {
+    timeout: toolTimeout(),
+  });
   const result = {
     profile: "one-page",
     pages: 1,

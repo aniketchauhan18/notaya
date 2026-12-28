@@ -5,7 +5,7 @@ const standard = defaults.document;
 export const profiles = {
   book: standard,
   textbook: { ...standard },
-  compact: { ...standard, left: 25, right: 25, size: 11 },
+  compact: { ...standard, left: 34, right: 34, size: 11 },
   mobile: {
     ...standard,
     width: 148,

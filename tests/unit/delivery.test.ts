@@ -52,7 +52,13 @@ test("delivery marks exerciseStructure failed on EXERCISE_TEXT mismatch", () => 
   const result = delivery(
     "failed",
     studyV3,
-    [{ code: "EXERCISE_TEXT", path: "q1", message: "Printed solution on page 3 does not match record" }],
+    [
+      {
+        code: "EXERCISE_TEXT",
+        path: "q1",
+        message: "Printed solution on page 3 does not match record",
+      },
+    ],
     [],
     math,
   );

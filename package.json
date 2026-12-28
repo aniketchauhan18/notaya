@@ -9,7 +9,7 @@
     "doctor": "tsx scripts/environment/doctor.ts",
     "build": "tsx scripts/pdf/build-pdf.ts",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \"examples/**/*.json\"",
+    "format": "prettier --write \"scripts/**/*.{ts,mjs}\" \"tools/**/*.mjs\" \"tests/**/*.ts\" \"*.json\" \"examples/**/*.json\"",
     "test": "tsx --test tests/*/*.test.ts",
     "verify:study": "tsx scripts/research/verify-study.ts",
     "build:example": "tsx scripts/cli/build-example.ts",
@@ -20,7 +20,8 @@
     "notaya": "tsx scripts/notaya.ts",
     "package:skill": "node tools/package.mjs",
     "check:skill": "node tools/check.mjs",
-    "test:install": "node tools/smoke.mjs"
+    "test:install": "node tools/smoke.mjs",
+    "format:check": "prettier --check \"scripts/**/*.{ts,mjs}\" \"tools/**/*.mjs\" \"tests/**/*.ts\" \"*.json\" \"examples/**/*.json\""
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

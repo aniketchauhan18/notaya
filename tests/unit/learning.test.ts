@@ -34,3 +34,14 @@ test("authoring links evidence, prerequisites and changed-condition exercises", 
   passages(load(), tex.replace("\\cite{notes}", "\\cite{other}"), tex, issues);
   assert.ok(issues.some((i) => i.code === "CLAIM_CITATION"));
 });
+
+for (const name of ["history", "cache"])
+  test(name + " v3 catches a citation removed from its claim", () => {
+    const root = "examples/learning/" + name;
+    const s = validateStudy(JSON.parse(readFileSync(root + "/study.json", "utf8")), root).study!;
+    assert.equal(s.schemaVersion, 3);
+    const tex = readFileSync(root + "/main.tex", "utf8");
+    const issues: Diagnostic[] = [];
+    passages(s, tex.replace(/\\cite\{[^}]+\}/, ""), tex, issues);
+    assert.ok(issues.some((e) => e.code === "CLAIM_CITATION"));
+  });

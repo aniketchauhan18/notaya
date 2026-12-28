@@ -1,6 +1,23 @@
 name: CI
 on: [push, pull_request]
 jobs:
+  cli:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run notaya -- --help
+      - run: npm run notaya -- --version --json
+      - run: npm run notaya -- init "build/nested draft"
+      - run: npm run notaya -- validate examples/learning/tiles --json
+      - run: node --import tsx --test tests/unit/diagram-exports.test.ts
   check:
     runs-on: ubuntu-latest
     steps:
@@ -11,6 +28,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run format:check
       - run: npm run check:skill
       - run: npm test
       - run: npx tsx scripts/diagrams/audit-lines.ts examples/diagrams/architecture/cache.spec.json

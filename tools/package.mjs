@@ -48,8 +48,14 @@ const runtime = (text) =>
     .replaceAll("tsx scripts/", "node scripts/")
     .replace(/(scripts\/[\w/-]+)\.ts\b/g, "$1.js")
     .replaceAll("scripts/notaya.js", "scripts/notaya.mjs")
-    .replace(/npm --prefix "\$SKILL_ROOT" run notaya -- /g, 'node "$SKILL_ROOT/scripts/notaya.mjs" ')
-    .replace(/npm --prefix "\$SKILL_ROOT" run build -- /g, 'node "$SKILL_ROOT/scripts/pdf/build-pdf.js" ')
+    .replace(
+      /npm --prefix "\$SKILL_ROOT" run notaya -- /g,
+      'node "$SKILL_ROOT/scripts/notaya.mjs" ',
+    )
+    .replace(
+      /npm --prefix "\$SKILL_ROOT" run build -- /g,
+      'node "$SKILL_ROOT/scripts/pdf/build-pdf.js" ',
+    )
     .replace(/npm run build -- /g, 'node "$SKILL_ROOT/scripts/pdf/build-pdf.js" ')
     .replace(/npm run doctor\b/g, 'node "$SKILL_ROOT/scripts/environment/doctor.js"');
 for (const f of files) {

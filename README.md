@@ -10,7 +10,9 @@ Notaya is an open-source skill for anyone who wants to learn or teach a subject.
 | --- | --- | --- |
 | [![Cache hits and misses illustrated with two paths and a worked example](examples/gallery/cache.png)](examples/gallery/cache.png) | [![Three rows of four tiles with a worked example and practice questions](examples/gallery/tiles.png)](examples/gallery/tiles.png) | [![A history lesson comparing the end of an office with changes in everyday life](examples/gallery/history.png)](examples/gallery/history.png) |
 
-Select a page to read it at full size, or explore the sources for [caching](examples/learning/cache/main.tex), [math](examples/learning/tiles/guide.yaml) and [history](examples/learning/history/main.tex).
+Select a page to read it at full size. Explore the complete examples in [Cache, 6 pages](examples/learning/cache/), [Tiles, 3 pages](examples/learning/tiles/) and [History, 5 pages](examples/learning/history/).
+
+[Use with an assistant](#use-with-an-assistant) · [Build a guide](#build-from-the-command-line) · [Share a PDF](#share-a-verified-guide) · [Diagram gallery](#diagram-gallery)
 
 ## Use with an assistant
 
@@ -43,9 +45,27 @@ npm run notaya -- diagrams examples/diagrams/loan.yaml build/loan --latex
 
 Open `build/tiles/main.pdf` for the guide, `build/sheet/main.pdf` for the single-page version or `build/loan/diagram.pdf` for the diagram. The `--latex` option adds a PDF and TeX source alongside the editable diagram files.
 
+The last command turns [this short YAML file](examples/diagrams/loan.yaml) into a flowchart. Edit the labels or change the direction to `vertical` and rebuild in a fresh folder.
+
+[![A catalogue check leads to recording a loan if the book is available or offering a hold if it is on loan.](examples/gallery/loan.png)](examples/diagrams/loan.yaml)
+
 To create your own guide, follow the [authoring workflow](references/authoring.md) and choose a [page profile](references/typography/profiles.md). Compact guides with up to six chapters combine the introduction and contents when both fit on the first page.
 
 Setup runs `npm ci` and checks the toolchain. On x64 Linux with APT it can extract Poppler locally. For an isolated test environment, run `docker build -t notaya .` and `docker run --rm notaya`.
+
+### Share a verified guide
+
+Treat the build directory as private. It may contain everything in the original guide folder, including unrelated files. Export to a new directory outside the build. The first command below uses the Tiles build from the quick start.
+
+```bash
+npm run notaya -- export build/tiles delivery/tiles
+npm run notaya -- generate examples/learning/tiles build/practice --extras
+npm run notaya -- export build/practice delivery/practice --sources --extras
+```
+
+The default export contains only `main.pdf`. Add `--sources` for editable TeX and supported local dependencies. Custom bibliographies may need manual selection. Add `--extras` for separately verified exercises, solutions, flashcards, revision plans and JSON data, including source metadata. Review source files and metadata before sharing them. The CLI checks the build digests and reports pending independent approval.
+
+For automation, run `npm run --silent notaya -- generate examples/learning/tiles build/automated --json`. This writes one JSON document to stdout. Exit code 0 means success, 1 indicates failed or incomplete checks, and 2 indicates invalid arguments or a runtime error. Use `--help`, `generate --help` and `--version` for discovery. Set `NOTAYA_TIMEOUT_MS` to adjust the two-minute default per PDF tool call.
 
 ### Existing TeX projects
 
@@ -59,7 +79,7 @@ npm run verify:guide -- build/cache/study.json build/cache/main.pdf
 
 Use a fresh output directory for each build. Replace each occurrence of the guide name in the commands with `history` for the no-figure example. The output contains the PDF, TeX, JSON record, auxiliary files and declared exports. Verification writes extracted text, page previews and `verification.json`. A build manifest detects changed files. Share the PDF and editable sources, keeping diagnostic files private where appropriate.
 
-The v2 study check connects every goal to a research question, records search decisions, distinguishes supporting and contrary evidence, and checks derivations and practice coverage. See the [research workflow](references/research/research.md). The guide check compares the compiled labels, citations, figures and exports and runs Poppler. A provisional guide cannot pass final verification. Review the actual sources and inspect every page before delivery. Automated checks cannot judge teaching quality. See the [review instructions](references/authoring.md#review-and-delivery).
+The v3 examples verify claim locations and exercise text in the PDF. The study check connects every goal to a research question, records search decisions, distinguishes supporting and contrary evidence, and checks derivations and practice coverage. See the [research workflow](references/research/research.md). The guide check compares the compiled labels, citations, figures and exports and runs Poppler. A provisional guide cannot pass final verification. Review the actual sources and inspect every page before delivery. Automated checks cannot judge teaching quality. See the [review instructions](references/authoring.md#review-and-delivery).
 
 For release comparisons run `npm run evaluate -- path/to/results.json` with a caller-provided results file. Keep evaluation records outside the repository.
 
@@ -102,6 +122,7 @@ npx tsx scripts/diagrams/exports/export-mermaid.ts "$spec" build/cache.mmd
 |---|---|
 | `SKILL.md` | Agent instructions and triggers |
 | `agents/` | Codex discovery metadata |
+| [Developer architecture](docs/architecture.md) | Pipeline, module responsibilities and release checks |
 | `tools/` | Distribution build, link validation and isolated installation tests |
 | `scripts/` | TypeScript pipeline: diagrams, audit, feedback loop, doctor, build |
 | `references/` | Diagram rules, spec format, typography, troubleshooting |

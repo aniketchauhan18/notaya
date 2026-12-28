@@ -4,9 +4,9 @@ Choose the presentation before writing. Set profile in guide.yaml or study.json.
 
 | Profile | Layout |
 |---|---|
-| book | Default A4, 12pt Latin Modern, 22mm sides, each lesson on a new page |
+| book | Default A4, 12pt Latin Modern, 28mm sides, each lesson on a new page |
 | textbook | Book with fresh lesson pages and section-based equation numbers |
-| compact | A4, 11pt, tighter paragraph and line spacing, 25mm sides |
+| compact | A4, 11pt, tighter paragraph and line spacing, 34mm sides |
 | print | A4, extra binding and bottom clearance, black links, greyscale-safe code |
 | mobile | A5, 11pt, narrower margins and reduced title sizes |
 | one-page | Use the separate sheet command for supplied plain text, landscape A4 and two columns |

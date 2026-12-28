@@ -23,8 +23,14 @@ test(
     assert.ok(report.typography?.fonts);
     const signoff = join(dir, "review.json");
     const review = (mode: string) =>
-      spawnSync(process.execPath, ["--import", "tsx", "scripts/verification/review.ts", mode, root, signoff])
-        .status;
+      spawnSync(process.execPath, [
+        "--import",
+        "tsx",
+        "scripts/verification/review.ts",
+        mode,
+        root,
+        signoff,
+      ]).status;
     assert.equal(review("prepare"), 0);
     const signed = JSON.parse(readFileSync(signoff, "utf8"));
     signed.reviewer = "test";

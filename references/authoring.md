@@ -52,3 +52,9 @@ The optional extras directory contains exercises, solutions, paired task data, c
 Read verification.json and open layout.index. Fix failures first. Resolve research and inspection gaps or describe the result as provisional. A passed machine check permits delivery with review status disclosed. It does not grant independent approval. For [visual review](typography/typography.md#visual-review) use the existing prepare and check commands.
 
 For separate content review, run `npm run review -- content OUT content.json` outside the generated report. The reviewer records author and reviewer names, evidence for every area or why it does not apply, and findings with severity, location, evidence, correction and resolved status. Resolve material defects in the source and rebuild. Preserve manualEquations and digests. Only an independent reviewer can set decision to approved. Run `npm run review -- approve OUT content.json visual.json` to check both records against the current PDF and build inputs. Identity is self-declared. Keep private records outside Git. The automated report stays separate from the approval decision.
+
+## Sharing files
+
+Keep each build private. It can include unrelated notes, logs, working TeX files and research material. Run `npm run notaya -- export BUILD NEW_DEST` to deliver only the verified guide PDF. Use `--sources` to include the editable TeX, its supported local inputs and declared figure files. Review their contents before sharing. Custom bibliographies and unrecognized dependencies require manual selection.
+
+Request `--extras` during generation and again during export for the exercises, solutions, flashcards, revision schedule and JSON data. The latter includes source metadata. Run `npm run notaya -- verify BUILD` to recheck the guide and its requested extras. An extras failure blocks that bundle. Main-only export remains available if the guide itself passed. Independent approval is a separate decision.
